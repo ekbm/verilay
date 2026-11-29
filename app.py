@@ -159,7 +159,7 @@ load_dotenv()
 GITHUB_TOKEN      = os.getenv("GITHUB_TOKEN", "")
 # Stamped on every cached analysis (verilay_scancache.py). BUMP IT whenever a rule, a prompt, the scoring or the
 # way results are built changes, so no reused result can ever come from older logic.
-ANALYSIS_VERSION = "2026-11-29.1"   # item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
+ANALYSIS_VERSION = "2026-11-29.2"   # .2: item 66 (a role checked in code but given out elsewhere is a note)  # .1: item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
 app = Flask(__name__)
@@ -1246,6 +1246,51 @@ def demote_no_signin_on_device(layers, data):
                 f["on_device_note"] = True
                 if ON_DEVICE_TRADEOFF_NOTE not in str(f.get("detail") or ""):
                     f["detail"] = (str(f.get("detail") or "").rstrip() + " " + ON_DEVICE_TRADEOFF_NOTE).strip()
+                had = True
+        if had and not any(isinstance(f, dict) and f.get("severity") in ("critical", "warning") for f in fs):
+            layer["status"] = "passing"
+    return layers
+
+
+# Item 66 (29 Nov 2026, accuracy check v22: practice app 15 marked critical in 5 of 6 scans): "Staff-only booking list
+# relies on a custom claim that is not set anywhere in these files", while its own detail said "this check is sound".
+# Roles and custom claims are normally given out from an admin tool, script or console, not from the app's code, so not
+# finding where one is set is expected. Only when the role IS checked: a missing check, or a role the user can set
+# themselves, stays a problem.
+_ROLE_SET_ELSEWHERE = _re.compile(
+    r"(?i)\b(?:claim|role|permission|admin flag)s?\b[^.]{0,120}\b(?:managed |set |granted |assigned )?outside "
+    r"(?:the|these|this) (?:files?|code)\b|"
+    r"\bno code\b[^.]{0,60}\bsets?\b[^.]{0,30}\b(?:claim|role|permission)s?\b|"
+    r"\b(?:claim|role|permission)s?\b[^.]{0,40}\b(?:is |are )?(?:not|never|isn'?t|aren'?t) (?:set|assigned|granted|given)\b"
+    r"[^.]{0,30}\banywhere\b|"
+    r"\b(?:claim|role|permission)s?\b[^.]{0,60}\bdepends? on (?:setup|configuration|how (?:it|they) (?:is|are) set)\b")
+_ROLE_REALLY_OPEN = _re.compile(
+    r"(?i)\b(?:not|never|isn'?t|aren'?t|no|without|missing|skips?)\s+(?:\w+\s+){0,2}(?:checked|checks?|checking|enforced|"
+    r"verified (?:on|by) the server)\b|"
+    r"\b(?:user|client|browser|anyone|caller|customer)s?\b[^.]{0,30}\b(?:can|could) (?:set|change|edit|choose|pick|grant)\b|"
+    r"\bfrom the (?:request|client|browser|body|form|query)\b|\blocal ?storage\b|\bself[- ]assign")
+ROLE_ELSEWHERE_NOTE = ("Roles like this are normally given out from an admin tool, script or console, not from the app's code, "
+                       "so not finding where it is set here is expected. Check who has the role in that tool.")
+
+
+def demote_role_set_elsewhere(layers):
+    """A role or custom claim that the code checks, where only the place it's given out is outside the files read,
+    becomes a note (severity 'info'), not a warning or critical."""
+    for layer in layers or []:
+        if not isinstance(layer, dict):
+            continue
+        fs = (layer.get("expert") or {}).get("findings") or []
+        had = False
+        for f in fs:
+            if not (isinstance(f, dict) and f.get("severity") in ("critical", "warning")):
+                continue
+            title, detail = str(f.get("title") or ""), str(f.get("detail") or "")
+            if (_ROLE_SET_ELSEWHERE.search(title + " " + detail) and not _ROLE_REALLY_OPEN.search(detail)
+                    and not _ROLE_REALLY_OPEN.search(title)):
+                f["severity"] = "info"
+                f["role_elsewhere_note"] = True
+                if ROLE_ELSEWHERE_NOTE not in detail:
+                    f["detail"] = (detail.rstrip() + " " + ROLE_ELSEWHERE_NOTE).strip()
                 had = True
         if had and not any(isinstance(f, dict) and f.get("severity") in ("critical", "warning") for f in fs):
             layer["status"] = "passing"
@@ -5050,6 +5095,7 @@ def analyse_stream():
             cap_example_file_findings(partial["layers"], scan_findings)   # placeholders in .env.example: not critical (item 27)
             demote_coverage_notes(partial["layers"])                      # "not fully reviewed" is a note, not a warning (item 45)
             demote_no_signin_on_device(partial["layers"], s1)               # on-device app: "no sign-in" is a note (item 58)
+            demote_role_set_elsewhere(partial["layers"])                  # role checked, given out elsewhere: a note (item 66)
             align_layer_status(partial["layers"])
             mark_repeated_findings(partial["layers"])
             for _layer in partial["layers"]:
