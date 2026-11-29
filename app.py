@@ -8807,6 +8807,61 @@ def save_report_route():
         return jsonify({"error": str(e)}), 500
 
 
+# ── "Have you scanned this app before?" (29 Nov 2026, item 64, question 1) ─────────────────────────────────────────
+# BusAwake re-scanned from another browser, so the report couldn't say what changed (item 63). When this browser has no
+# earlier scan of a GitHub app but Verilay has one, the report asks "Was that you? Paste your earlier report link".
+# Privacy: the answer is only yes/no, never a date, grade or link, and only to the owner of the new report. Private
+# reports, deleted ones, accuracy-check scans and Verilay's own apps never count. A pasted link can only be compared when
+# it is the same app and not private: anyone holding a report link can already open it, so comparing shows nothing new.
+SEEN_BEFORE_DAYS = 90
+
+
+def _same_repo(a, b):
+    a, b = str(a or "").strip().lower(), str(b or "").strip().lower()
+    return bool(a) and a == b
+
+
+def seen_before(report_id, data):
+    """True when another, non-private report of the same GitHub app exists from the last SEEN_BEFORE_DAYS days."""
+    d = data or {}
+    repo = str(d.get("repo") or "").strip()
+    if (not repo or "/" not in repo or d.get("private") or d.get("preview_only") or d.get("eval")
+            or str(d.get("input_method") or "github") != "github" or appcount_excluded(repo) or not _HAS_SUPABASE):
+        return False
+    since = (_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(days=SEEN_BEFORE_DAYS)).isoformat()
+    def on(v):
+        return str(v or "").lower() in ("true", "1")
+    # Read on, page by page, past test scans and private or deleted reports (never "fetch N, then drop": 13 Nov rule).
+    try:
+        for start in range(0, 400, 50):
+            rows = (_sb.table("reports").select("id,private:data->>private,deleted:data->>deleted,eval:data->>eval")
+                    .eq("repo", repo).neq("id", report_id).gte("created_at", since)
+                    .order("created_at", desc=True).range(start, start + 49).execute().data) or []
+            if any(not on(r.get("private")) and not on(r.get("deleted")) and not on(r.get("eval")) for r in rows):
+                return True
+            if len(rows) < 50:
+                return False
+    except Exception as e:
+        print(f"[seen-before] lookup skipped: {type(e).__name__}", flush=True)
+    return False
+
+
+def link_compare_ok(old_data, new_data):
+    """A report reached only by its pasted link may be compared when it is the same app and could be opened anyway."""
+    o, n = old_data or {}, new_data or {}
+    return (_same_repo(o.get("repo"), n.get("repo")) and not o.get("private") and not o.get("owner_only")
+            and not o.get("eval") and not o.get("preview_only"))
+
+
+@app.route("/report/<rid>/seen-before", methods=["POST"])
+def seen_before_route(rid):
+    rid = str(rid or "")[:40]
+    if not _can_write_report(rid):
+        return jsonify({"seen": False}), 403
+    data, _o = _report_auth_info(rid)
+    return jsonify({"seen": bool(data and seen_before(rid, data))})
+
+
 @app.route("/compare-report", methods=["POST"])
 def compare_report_route():
     """Compare a new report with an earlier one from the same person and keep the result on the new report.
@@ -8818,7 +8873,8 @@ def compare_report_route():
     new_id, old_id = str(body.get("report_id") or "")[:40], str(body.get("previous_id") or "")[:40]
     if not new_id or not old_id or new_id == old_id:
         return jsonify({"error": "Choose an earlier scan to compare with."}), 400
-    if not _can_write_report(new_id) or not _can_write_report(old_id, header="X-Previous-Token"):
+    by_link = bool(body.get("by_link"))      # item 64: the earlier report's link was pasted in
+    if not _can_write_report(new_id) or not (by_link or _can_write_report(old_id, header="X-Previous-Token")):
         return jsonify({"error": "Only scans made in this browser, or by your account, can be compared."}), 403
     new_data, _o1 = _report_auth_info(new_id)
     old_data, _o2 = _report_auth_info(old_id)
@@ -8826,6 +8882,8 @@ def compare_report_route():
         return jsonify({"error": "One of these reports has expired or was deleted."}), 404
     if new_data.get("private") or old_data.get("private"):
         return jsonify({"error": "Private reports can't be compared yet."}), 403
+    if by_link and not link_compare_ok(old_data, new_data):
+        return jsonify({"error": "That link is for a different app, or a report that can't be compared."}), 403
     result = comparemod.compare(old_data, new_data)
     prev_at = ""
     try:
@@ -8840,6 +8898,8 @@ def compare_report_route():
                    "before": comparemod.scan_meta(old_data, prev_at or old_data.get("generated_at")),
                    "after": comparemod.scan_meta(new_data, new_data.get("generated_at") or made_at)})
     result["why"] = comparemod.explain(result, old_data, new_data)   # why the grade changed, in plain words (item 65)
+    if by_link:
+        result["by_link"] = True             # admin: how often the "scanned before?" question gets used
     new_data["comparison"] = result
     try:
         if _HAS_SUPABASE:

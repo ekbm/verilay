@@ -340,6 +340,90 @@ function mergeAccountScans(cands, scans, report, newId) {
   cands.sort(function(a, b) { return (b._same - a._same) || (new Date(b.timestamp) - new Date(a.timestamp)); });
   return cands.slice(0, 12);
 }
+// ── "Have you scanned this app before?" (29 Nov 2026, item 64) ──────────────────────────────────────────────────
+// This browser has no earlier scan of this GitHub app, but Verilay has one (maybe another browser or phone). One question
+// card, two answers: paste the earlier report link (runs the comparison and "why the grade changed") or "No, first time".
+// The server only says yes/no; it never shows anyone else's report.
+var SEEN_NO_KEY = 'verilay_seen_before_no';
+function _seenNoList() { try { return JSON.parse(localStorage.getItem(SEEN_NO_KEY) || '[]'); } catch (e) { return []; } }
+function _reportIdFromText(t) {
+  var m = String(t || '').match(/report\/([0-9a-f]{8,40})/i) || String(t || '').trim().match(/^([0-9a-f]{12})$/i);
+  return m ? m[1].toLowerCase() : '';
+}
+function compareSuccessHTML(r, whenLabel) {
+  var adv = sizeAdviceText(currentReport);
+  return '<strong>Since your scan' + (whenLabel ? ' on ' + esc(whenLabel) : '') + ':</strong> ' + esc(r.headline || '') +
+    ' <a href="' + esc(r.page || ('/compare/' + savedReportId)) + '" target="_blank" rel="noopener" style="color:#085041;font-weight:600">' +
+    'See what changed &rarr;</a>' +
+    ((r.why || []).length ? '<div style="font-size:12.5px;margin-top:4px"><strong>' +
+      (r.grade_before && r.grade_after && r.grade_before !== r.grade_after ? 'Why the grade changed' : 'What changed') +
+      '</strong><ul style="margin:2px 0 0 18px;padding:0">' + r.why.map(function(w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></div>' : '') +
+    (adv ? '<div style="font-size:12.5px;margin-top:3px">' + esc(adv) + '</div>' : '');
+}
+// Moses (29 Nov): suggest signing in, so the next comparison happens by itself from any browser or phone. Signing in
+// already links this browser's scans to the account (/claim-reports), so the tip is true as soon as they sign in.
+function signInTipHTML() {
+  return '<div class="signin-tip" style="font-size:12.5px;margin-top:6px">&#128161; <a href="/login?next=' +
+    encodeURIComponent('/report/' + savedReportId) + '" style="color:inherit;font-weight:600">Sign in free with your email</a>' +
+    ' and your scans follow you to any browser or phone, so next time Verilay compares them by itself.</div>';
+}
+async function showSeenBeforeQuestion(anchor, signedIn) {
+  var rep = currentReport || {};
+  if (!savedReportId || rep.private || rep.preview_only || (rep.input_method && rep.input_method !== 'github')) return false;
+  var repoKey = String(rep.repo || '').toLowerCase();
+  if (!repoKey || repoKey.indexOf('/') === -1 || _seenNoList().indexOf(repoKey) !== -1) return false;
+  var seen = false;
+  try {
+    var s = await fetch('/report/' + encodeURIComponent(savedReportId) + '/seen-before',
+      {method: 'POST', headers: reportHeaders(savedReportId, {'Content-Type': 'application/json'})}).then(function(x) { return x.json(); });
+    seen = !!(s && s.seen);
+  } catch (e) {}
+  if (!seen || document.getElementById('compare-card')) return false;
+  var card = document.createElement('div');
+  card.id = 'compare-card';
+  card.style.cssText = 'font-size:13.5px;color:#3C3489;background:#EEEDFE;border:0.5px solid #AFA9EC;border-radius:8px;' +
+    'padding:.6rem .85rem;margin-bottom:10px;line-height:1.55';
+  card.innerHTML = '<strong>This app was scanned before. Was that you?</strong> Maybe in another browser or on your phone. ' +
+    'Paste your earlier report link to see what changed and why the grade moved.' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' +
+    '<input id="seen-link" type="text" inputmode="url" placeholder="https://verilay.dev/report/..." aria-label="Earlier report link" ' +
+    'style="flex:1;min-width:180px;border:0.5px solid #AFA9EC;border-radius:6px;padding:5px 8px;font-size:13px;font-family:inherit">' +
+    '<button id="seen-go" type="button" style="background:#534AB7;color:white;border:none;border-radius:6px;padding:5px 12px;' +
+    'font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Compare</button>' +
+    '<button id="seen-no" type="button" style="background:none;border:none;color:#534AB7;font-size:13px;cursor:pointer;' +
+    'text-decoration:underline;font-family:inherit">No, first time</button></div>' +
+    '<div id="seen-msg" style="font-size:12.5px;color:#A32D2D;margin-top:4px"></div>' + (signedIn ? '' : signInTipHTML());
+  anchor.parentNode.insertBefore(card, anchor.nextSibling);
+  try { if (typeof plausible === 'function') plausible('Seen Before Shown'); } catch (e) {}
+  document.getElementById('seen-no').onclick = function() {
+    try { var l = _seenNoList(); l.push(repoKey); localStorage.setItem(SEEN_NO_KEY, JSON.stringify(l.slice(-50))); } catch (e) {}
+    try { if (typeof plausible === 'function') plausible('Seen Before No'); } catch (e) {}
+    card.remove();
+  };
+  document.getElementById('seen-go').onclick = async function() {
+    var msg = document.getElementById('seen-msg');
+    var oldId = _reportIdFromText(document.getElementById('seen-link').value);
+    if (!oldId) { msg.textContent = 'Paste the full report link, for example https://verilay.dev/report/1a2b3c4d5e6f'; return; }
+    if (oldId === savedReportId) { msg.textContent = 'That is this report. Paste the link of the earlier one.'; return; }
+    msg.style.color = '#3C3489'; msg.textContent = 'Comparing\u2026';
+    try {
+      var r = await fetch('/compare-report', {method: 'POST', headers: reportHeaders(savedReportId, {'Content-Type': 'application/json'}),
+        body: JSON.stringify({report_id: savedReportId, previous_id: oldId, by_link: true})}).then(function(x) { return x.json(); });
+      if (r && !r.error && r.comparable) {
+        try { if (typeof plausible === 'function') plausible('Seen Before Compared'); } catch (e) {}
+        card.style.cssText = 'font-size:13.5px;color:#085041;background:#E1F5EE;border:0.5px solid #9FE1CB;border-radius:8px;' +
+          'padding:.55rem .85rem;margin-bottom:10px;line-height:1.55';
+        card.innerHTML = compareSuccessHTML(r, r.previous_at ? _compareWhen(r.previous_at) : '') + (signedIn ? '' : signInTipHTML());
+        return;
+      }
+      msg.style.color = '#A32D2D';
+      msg.textContent = (r && (r.error || r.reason)) || 'Those two scans could not be compared.';
+    } catch (e) {
+      msg.style.color = '#A32D2D'; msg.textContent = 'Could not compare just now. Try again in a moment.';
+    }
+  };
+  return true;
+}
 async function showCompareOffer() {
   var cands = (window._compareCandidates || []).slice();
   var anchor = document.getElementById('verdict-banner');
@@ -352,6 +436,8 @@ async function showCompareOffer() {
     if (signedIn) cands = mergeAccountScans(cands, mine.scans, currentReport, savedReportId);
   } catch (e) {}
   window._compareCandidates = cands;
+  // Item 64: no earlier scan of THIS app here, but Verilay has one: ask, before the general offer.
+  if (!cands.some(function(h) { return h._same; }) && await showSeenBeforeQuestion(anchor, signedIn)) return;
   if (!cands.length) return;
   var old = document.getElementById('compare-card');
   if (old) old.remove();
