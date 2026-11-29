@@ -159,7 +159,7 @@ load_dotenv()
 GITHUB_TOKEN      = os.getenv("GITHUB_TOKEN", "")
 # Stamped on every cached analysis (verilay_scancache.py). BUMP IT whenever a rule, a prompt, the scoring or the
 # way results are built changes, so no reused result can ever come from older logic.
-ANALYSIS_VERSION = "2026-11-26.1"   # item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
+ANALYSIS_VERSION = "2026-11-29.1"   # item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
 app = Flask(__name__)
@@ -1194,8 +1194,38 @@ def on_device_app(data):
     return not any(int(scope.get(k) or 0) for k in ("backend_functions", "database_functions", "sql_files", "tables"))
 
 
+# Item 62 (29 Nov 2026, BusAwake 8cae03b87e56 B -> 1ec139246411 C): the user fixed every point, added a passphrase lock,
+# and the next scan raised four different warnings: the new lock "cannot be recovered", place search "sends typed text to an
+# outside service" (its own detail: "sanitised and length-capped"), and phone links checked only by "the phone validator".
+# On an on-device app these are design choices or points already handled, so they become notes. Real gaps stay warnings.
+_ON_DEVICE_TRADEOFF = _re.compile(
+    r"(?i)\b(?:cannot|can'?t|could not|couldn'?t) be recovered\b|\bno (?:way to )?recover(?:y|ing)?\b|"
+    r"\bforgotten (?:passphrase|password|pin)\b|\bonly (?:gate|lock|protection)\b|"
+    r"\b(?:sends?|sent|sending) (?:the )?(?:user'?s |typed |search )*(?:text|query|queries|search(?:es)?) to an? "
+    r"(?:outside|external|third[- ]party) service\b|"
+    r"\b(?:outside|external|third[- ]party) service calls? (?:are |is )?made straight from the browser\b|"
+    r"\bno server in between\b")
+_ALREADY_HANDLED = _re.compile(
+    r"(?i)\b(?:is|are|was|were|already|being) (?:already )?(?:sanitis|sanitiz|escap|validat|length[- ]capp|encrypt)\w*\b|"
+    r"\bsanitised and length[- ]capped\b|\bbeyond the (?:\w+ )?(?:validator|validation|escap\w*|check)\b")
+_STILL_OPEN = _re.compile(r"(?i)\b(?:not|never|isn'?t|aren'?t|wasn'?t|weren'?t|no|without|missing|skips?|bypass\w*)\s+"
+                          r"(?:\w+\s+){0,2}(?:sanitis|sanitiz|escap|validat|encrypt)\w*")
+ON_DEVICE_TRADEOFF_NOTE = ("On an app that keeps its data on the device, this is a design choice or something the code already "
+                           "handles, not a problem to fix. Change it only if it matters for your users.")
+
+
+def _on_device_tradeoff(f):
+    title = str(f.get("title") or "")
+    detail = str(f.get("detail") or "")
+    if _ON_DEVICE_TRADEOFF.search(title) or _ON_DEVICE_TRADEOFF.search(detail[:300]):
+        return True
+    text = title + " " + detail
+    return bool(_ALREADY_HANDLED.search(text)) and not _STILL_OPEN.search(text)
+
+
 def demote_no_signin_on_device(layers, data):
-    """On an on-device app, "no sign-in" findings become one note (severity 'info'), not warnings."""
+    """On an on-device app, "no sign-in" findings (item 58) and design trade-offs or already-handled points (item 62)
+    become notes (severity 'info'), not warnings."""
     if not on_device_app(data):
         return layers
     for layer in layers or []:
@@ -1210,6 +1240,12 @@ def demote_no_signin_on_device(layers, data):
                 f["on_device_note"] = True
                 if ON_DEVICE_NOTE not in str(f.get("detail") or ""):
                     f["detail"] = (str(f.get("detail") or "").rstrip() + " " + ON_DEVICE_NOTE).strip()
+                had = True
+            elif isinstance(f, dict) and f.get("severity") == "warning" and _on_device_tradeoff(f):   # item 62: never criticals
+                f["severity"] = "info"
+                f["on_device_note"] = True
+                if ON_DEVICE_TRADEOFF_NOTE not in str(f.get("detail") or ""):
+                    f["detail"] = (str(f.get("detail") or "").rstrip() + " " + ON_DEVICE_TRADEOFF_NOTE).strip()
                 had = True
         if had and not any(isinstance(f, dict) and f.get("severity") in ("critical", "warning") for f in fs):
             layer["status"] = "passing"
@@ -4799,6 +4835,7 @@ def analyse_stream():
                 s1["size_advice"] = _adv
             s1["file_breakdown"] = categorise_files(tree if tree else list(files.keys()))
             s1["files_analysed"] = sorted(files.keys())
+            s1["analysis_version"] = ANALYSIS_VERSION   # so a comparison can say the rules changed between scans (item 65)
             # Attach the scan here, not just to the saved report — otherwise the
             # verified-findings block only appears when someone reopens a saved
             # report, and is invisible during the live analysis.
@@ -8756,6 +8793,7 @@ def compare_report_route():
                    "made_at": made_at,
                    "before": comparemod.scan_meta(old_data, prev_at or old_data.get("generated_at")),
                    "after": comparemod.scan_meta(new_data, new_data.get("generated_at") or made_at)})
+    result["why"] = comparemod.explain(result, old_data, new_data)   # why the grade changed, in plain words (item 65)
     new_data["comparison"] = result
     try:
         if _HAS_SUPABASE:

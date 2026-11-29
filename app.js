@@ -385,8 +385,12 @@ async function showCompareOffer() {
         card.innerHTML = '<strong>Since your scan on ' + esc(_compareWhen(best.timestamp)) + ':</strong> ' + esc(r.headline || '') +
           ' <a href="' + esc(r.page || ('/compare/' + savedReportId)) + '" target="_blank" rel="noopener" style="color:#085041;font-weight:600">' +
           'See what changed &rarr;</a>' +
-          ((r.new_found || []).length ? '<div style="font-size:12.5px;margin-top:3px">A newly raised point can be one an earlier scan missed, ' +
-            'not something your fix broke: the AI reads the code fresh each time.</div>' : '') +
+          // Item 65 (29 Nov 2026): why the grade changed, in plain words, worked out on the server from both reports.
+          ((r.why || []).length ? '<div style="font-size:12.5px;margin-top:4px"><strong>' +
+            (r.grade_before && r.grade_after && r.grade_before !== r.grade_after ? 'Why the grade changed' : 'What changed') +
+            '</strong><ul style="margin:2px 0 0 18px;padding:0">' + r.why.map(function(w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></div>'
+          : ((r.new_found || []).length ? '<div style="font-size:12.5px;margin-top:3px">A newly raised point can be one an earlier scan missed, ' +
+            'not something your fix broke: the AI reads the code fresh each time.</div>' : '')) +
           (adv ? '<div style="font-size:12.5px;margin-top:3px">' + esc(adv) + '</div>' : '');
         return;
       }

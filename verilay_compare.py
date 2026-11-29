@@ -229,11 +229,89 @@ def render_html(result):
                  "differently between scans, so check the list before treating anything as fixed.")
     note_html = ('<div style="background:#F6F5F2;border-radius:8px;padding:.6rem .8rem;margin-top:1rem;font-size:12px;'
                  'color:#6b6966;line-height:1.55">' + "".join(f'<div style="margin:.15rem 0">{n}</div>' for n in notes) + '</div>')
-    return (f'<div class="card" id="comparison">{head}{grade}'
+    return (f'<div class="card" id="comparison">{head}{grade}{_why_html(result)}'
             f'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">{tiles}</div>{groups}{note_html}</div>')
 
 
 _GRADE_ORDER = "ABCDF"
+
+
+# ── Why the grade changed (29 Nov 2026, item 65) ───────────────────────────────────────────────────────────────────
+# Moses, after BusAwake went B -> C having fixed everything: "it should be smarter to know that an app was graded B and
+# now C, what changed, and if a new file is checked and found another problem; advise the user better on why." Worked
+# out from the two reports alone (no AI call): what was fixed, where the new points are (files read for the first time,
+# or files read both times), how serious they are, and whether the scan itself changed (files read, rules version).
+def _names(files, n=3):
+    files = [f.rsplit("/", 1)[-1] for f in files if f]
+    uniq = list(dict.fromkeys(files))
+    return ", ".join(uniq[:n]) + (f" and {len(uniq) - n} more" if len(uniq) > n else "")
+
+
+def _pl(n, one, many):
+    return f"{n} {one if n == 1 else many}"
+
+
+def explain(result, old=None, new=None):
+    """A few plain sentences on why the grade moved (or didn't). [] when the scans can't be compared, or when another
+    wording already covers it (earlier scan incomplete, free vs Pro)."""
+    if situation(result) != "rescan":
+        return []
+    old, new = old or {}, new or {}
+    gone, still, added = (result.get(k) or [] for k in ("no_longer_found", "still_found", "new_found"))
+    gb, ga = result.get("grade_before"), result.get("grade_after")
+    ib = _GRADE_ORDER.find(str(gb or "?")[:1].upper())
+    ia = _GRADE_ORDER.find(str(ga or "?")[:1].upper())
+    out = []
+    if gone and not still:
+        out.append(f"Everything the earlier scan raised is no longer found ({len(gone)}): your fixes look like they worked.")
+    elif gone:
+        out.append(f"{len(gone)} of the earlier points {'is' if len(gone) == 1 else 'are'} no longer found; "
+                   f"{len(still)} {'is' if len(still) == 1 else 'are'} still there.")
+    elif still and not added:
+        out.append("The same points were found again, so nothing has changed yet in the code these scans looked at.")
+    if added:
+        read_before = _files(old)
+        first_time = [n for n in added if n.get("file") and read_before and n["file"] not in read_before]
+        rest = [n for n in added if n not in first_time]
+        if first_time:
+            out.append(f"{_pl(len(first_time), 'new point is', 'new points are')} in files the earlier scan didn't read "
+                       f"({_names([n['file'] for n in first_time])}): new files, or ones it skipped last time. "
+                       "That's this scan seeing more, not your fix breaking something.")
+        if rest:
+            where = _names([n["file"] for n in rest if n.get("file")])
+            out.append(f"{_pl(len(rest), 'new point is', 'new points are')} in code both scans read"
+                       + (f" ({where})" if where else "") + ". The AI reads your code fresh each time, so it can be "
+                       "something the earlier scan missed, or something in code you just added or changed. "
+                       "If you edited those files, look there first.")
+        crit = [n for n in added if n.get("severity") == "critical"]
+        out.append(f"{_pl(len(crit), 'new point is', 'new points are')} critical: start there." if crit
+                   else "None of the new points is critical.")
+    if ib != -1 and ia != -1 and ia > ib:
+        if gone and not still:
+            out.append(f"So the grade went from {gb} to {ga} because of the new points, not because your fixes failed.")
+        elif added:
+            out.append(f"The grade went from {gb} to {ga} because more points were raised this time.")
+    elif ib != -1 and ia != -1 and ia < ib:
+        out.append(f"The grade went up from {gb} to {ga} because fewer or less serious problems were found.")
+    b, a = result.get("before") or {}, result.get("after") or {}
+    if b.get("files") and a.get("files") and b["files"] != a["files"]:
+        out.append(f"This scan read {a['files']} files; the earlier one read {b['files']}.")
+    vb, va = str(old.get("analysis_version") or ""), str(new.get("analysis_version") or "")
+    if vb and va and vb != va:
+        out.append("Verilay's checking rules were improved between these two scans, which can change what gets raised.")
+    return out
+
+
+def _why_html(result):
+    import html as _h
+    why = (result or {}).get("why") or []
+    if not why:
+        return ""
+    gb, ga = result.get("grade_before"), result.get("grade_after")
+    title = "Why the grade changed" if gb and ga and gb != ga else "What changed"
+    return ('<div class="cwhy" style="background:#F6F5F2;border-left:4px solid #534AB7;border-radius:8px;padding:.6rem .85rem;'
+            f'margin:.9rem 0;font-size:13.5px;line-height:1.55;color:#1a1917"><div style="font-weight:700;margin-bottom:.2rem">{title}</div>'
+            + "".join(f'<div style="margin:.2rem 0">{_h.escape(w)}</div>' for w in why) + '</div>')
 
 
 def improved(result):
@@ -380,7 +458,7 @@ def render_page_body(result, repo=""):
                  else 'Nothing changed between these two scans.</div>')
     tiles = ('<div class="ctiles">' + _tile(len(gone), "No longer found", "#085041", "#E1F5EE")
              + _tile(len(still), "Still there", "#633806", "#FAEEDA") + _tile(len(new), "New", "#A32D2D", "#FCEBEB") + '</div>')
-    return top + head + tiles + _groups_html(result) + _notes_html(result)
+    return top + head + _why_html(result) + tiles + _groups_html(result) + _notes_html(result)
 
 
 def _groups_html(result, labels=None):
@@ -437,4 +515,6 @@ def summary_text(result):
         lines.append("Not compared (one scan did not check them): " + ", ".join(result["not_compared"]))
     if result.get("files_note"):
         lines.append(result["files_note"])
+    for w in result.get("why") or []:
+        lines.append("Why: " + w)
     return "\n".join(lines)
