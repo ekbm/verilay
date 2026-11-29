@@ -238,7 +238,10 @@ def get_scan_total():
     if time.time() - _SCAN_TOTAL["at"] < 600:
         return _SCAN_TOTAL["n"]
     try:
-        n = _sb.table("reports").select("id", count="exact").limit(1).execute().count or 0
+        # Real scans only (29 Nov 2026): about 670 of ~1,200 saved reports were the accuracy check's own test scans
+        # (data.eval = true), which made "1,200+ scans" mostly Verilay scanning itself.
+        n = (_sb.table("reports").select("id", count="exact").is_("data->>eval", "null")
+             .limit(1).execute().count or 0)
         _SCAN_TOTAL.update(n=int(n), at=time.time())
     except Exception as e:
         print(f"[home] scan total unavailable: {type(e).__name__}", flush=True)
@@ -1294,6 +1297,18 @@ def demote_role_set_elsewhere(layers):
                 had = True
         if had and not any(isinstance(f, dict) and f.get("severity") in ("critical", "warning") for f in fs):
             layer["status"] = "passing"
+    return layers
+
+
+def apply_note_rules(layers, step1=None, secret_findings=None):
+    """Every "this is a note, not a problem" rule, in one place (29 Nov 2026, item 68). Run on each area BEFORE it is
+    streamed to the browser, and again on the full report before counting: the browser works out the grade from what it
+    was sent, so a rule applied only at the end left the screen on C while the saved report said B (BusAwake
+    1882153f512d). Every rule skips findings that are already notes, so running twice changes nothing."""
+    cap_example_file_findings(layers, secret_findings)        # placeholders in .env.example: not critical (item 27)
+    demote_coverage_notes(layers)                             # "not fully reviewed" is a note, not a warning (item 45)
+    demote_no_signin_on_device(layers, step1)                 # on-device app: "no sign-in", trade-offs are notes (58, 62)
+    demote_role_set_elsewhere(layers)                         # role checked, given out elsewhere: a note (item 66)
     return layers
 
 
@@ -4994,7 +5009,7 @@ def analyse_stream():
                         if s2_err:
                             yield json.dumps({"event":"step2_error","data":s2_err}) + "\n"
                         else:
-                            align_layer_status(s2.get("layers")); mask_emails(s2)   # area colour = worst finding; emails masked (item 34)
+                            apply_note_rules(s2.get("layers"), s1, scan_findings); align_layer_status(s2.get("layers")); mask_emails(s2)   # area colour = worst finding; emails masked (item 34)
                             yield json.dumps({"event":"step2","data":s2}) + "\n"
                         f2 = None
                     if f3 is not None and f3.done():
@@ -5006,7 +5021,7 @@ def analyse_stream():
                             yield json.dumps({"event":"step3_error","data":s3_err}) + "\n"
                         else:
                             s3 = apply_osv_library_fallback(s3, osv_vulns, osv_checked)
-                            align_layer_status(s3.get("layers")); mask_emails(s3)   # area colour = worst finding; emails masked (item 34)
+                            apply_note_rules(s3.get("layers"), s1, scan_findings); align_layer_status(s3.get("layers")); mask_emails(s3)   # area colour = worst finding; emails masked (item 34)
                             yield json.dumps({"event":"step3","data":s3}) + "\n"
                         f3 = None
                     if disc["done"] and not disc["sent"]:
@@ -5031,7 +5046,7 @@ def analyse_stream():
                 if f2 is not None:
                     try:
                         s2 = f2.result(timeout=10)
-                        align_layer_status(s2.get("layers")); mask_emails(s2)   # area colour = worst finding; emails masked (item 34)
+                        apply_note_rules(s2.get("layers"), s1, scan_findings); align_layer_status(s2.get("layers")); mask_emails(s2)   # area colour = worst finding; emails masked (item 34)
                         yield json.dumps({"event":"step2","data":s2}) + "\n"
                     except Exception as e:
                         s2_err = _layer_failure_text(e, _STEP2_LAYERS)
@@ -5040,7 +5055,7 @@ def analyse_stream():
                     try:
                         s3 = f3.result(timeout=10)
                         s3 = apply_osv_library_fallback(s3, osv_vulns, osv_checked)
-                        align_layer_status(s3.get("layers")); mask_emails(s3)   # area colour = worst finding; emails masked (item 34)
+                        apply_note_rules(s3.get("layers"), s1, scan_findings); align_layer_status(s3.get("layers")); mask_emails(s3)   # area colour = worst finding; emails masked (item 34)
                         yield json.dumps({"event":"step3","data":s3}) + "\n"
                     except Exception as e:
                         s3_err = _layer_failure_text(e, _STEP3_LAYERS)
@@ -5092,10 +5107,7 @@ def analyse_stream():
             # step 1's separate guess, so the header can never contradict the layers
             # and the grade is a deterministic result of counting, not a re-rolled judgment.
             _crit = _warn = _pass = 0
-            cap_example_file_findings(partial["layers"], scan_findings)   # placeholders in .env.example: not critical (item 27)
-            demote_coverage_notes(partial["layers"])                      # "not fully reviewed" is a note, not a warning (item 45)
-            demote_no_signin_on_device(partial["layers"], s1)               # on-device app: "no sign-in" is a note (item 58)
-            demote_role_set_elsewhere(partial["layers"])                  # role checked, given out elsewhere: a note (item 66)
+            apply_note_rules(partial["layers"], s1, scan_findings)          # notes, not problems (items 27, 45, 58, 62, 66); also run per area before streaming
             align_layer_status(partial["layers"])
             mark_repeated_findings(partial["layers"])
             for _layer in partial["layers"]:

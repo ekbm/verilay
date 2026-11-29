@@ -381,16 +381,16 @@ async function showSeenBeforeQuestion(anchor, signedIn) {
   if (!seen || document.getElementById('compare-card')) return false;
   var card = document.createElement('div');
   card.id = 'compare-card';
-  card.style.cssText = 'font-size:13.5px;color:#3C3489;background:#EEEDFE;border:0.5px solid #AFA9EC;border-radius:8px;' +
+  card.style.cssText = 'font-size:13.5px;color:#0C447C;background:#E6F1FB;border:0.5px solid #B5D4F4;border-radius:8px;' +
     'padding:.6rem .85rem;margin-bottom:10px;line-height:1.55';
   card.innerHTML = '<strong>This app was scanned before. Was that you?</strong> Maybe in another browser or on your phone. ' +
     'Paste your earlier report link to see what changed and why the grade moved.' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' +
     '<input id="seen-link" type="text" inputmode="url" placeholder="https://verilay.dev/report/..." aria-label="Earlier report link" ' +
-    'style="flex:1;min-width:180px;border:0.5px solid #AFA9EC;border-radius:6px;padding:5px 8px;font-size:13px;font-family:inherit">' +
-    '<button id="seen-go" type="button" style="background:#534AB7;color:white;border:none;border-radius:6px;padding:5px 12px;' +
+    'style="flex:1;min-width:180px;border:0.5px solid #B5D4F4;border-radius:6px;padding:5px 8px;font-size:13px;font-family:inherit">' +
+    '<button id="seen-go" type="button" style="background:#185FA5;color:white;border:none;border-radius:6px;padding:5px 12px;' +
     'font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">Compare</button>' +
-    '<button id="seen-no" type="button" style="background:none;border:none;color:#534AB7;font-size:13px;cursor:pointer;' +
+    '<button id="seen-no" type="button" style="background:none;border:none;color:#185FA5;font-size:13px;cursor:pointer;' +
     'text-decoration:underline;font-family:inherit">No, first time</button></div>' +
     '<div id="seen-msg" style="font-size:12.5px;color:#A32D2D;margin-top:4px"></div>' + (signedIn ? '' : signInTipHTML());
   anchor.parentNode.insertBefore(card, anchor.nextSibling);
@@ -405,7 +405,7 @@ async function showSeenBeforeQuestion(anchor, signedIn) {
     var oldId = _reportIdFromText(document.getElementById('seen-link').value);
     if (!oldId) { msg.textContent = 'Paste the full report link, for example https://verilay.dev/report/1a2b3c4d5e6f'; return; }
     if (oldId === savedReportId) { msg.textContent = 'That is this report. Paste the link of the earlier one.'; return; }
-    msg.style.color = '#3C3489'; msg.textContent = 'Comparing\u2026';
+    msg.style.color = '#0C447C'; msg.textContent = 'Comparing\u2026';
     try {
       var r = await fetch('/compare-report', {method: 'POST', headers: reportHeaders(savedReportId, {'Content-Type': 'application/json'}),
         body: JSON.stringify({report_id: savedReportId, previous_id: oldId, by_link: true})}).then(function(x) { return x.json(); });
