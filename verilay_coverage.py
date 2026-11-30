@@ -1,94 +1,30 @@
-"""The Coverage map (admin only, 30 Nov 2026).
+"""The Coverage map (admin only): how ready Verilay is for each kind of front end, back end, database, sign-in and
+AI builder, built from real scans (test scans and Verilay's own apps left out). No AI call.
 
-Moses: "add in admin page where I can check Verilay is stronger in what platforms and what yet to be working on", then
-"make the admin view simpler in terms of Verilay ready for type of auth, db, front end, back end".
-
-Four cards: Front end, Back end, Database, Sign-in. In each, every technology gets a traffic light (Ready / Partly ready
-/ Not yet) and one plain reason. Built from real scans only (accuracy-check test scans, Verilay's own apps and deleted
-reports left out), from what each saved report already holds: the stack the scan detected, the grade and the date.
-No AI call.
-
-Each technology scores up to 4 points:
-  1. seen in real scans
-  2. a practice app for it in the accuracy check
-  3. its common problems are tested there
-  4. no open false-alarm items in the change list
-4 = Ready, 2-3 = Partly ready, 0-1 = Not yet. An area's % weights its technologies by how many real scans used them;
-the overall % is the average of the four areas. A planning number, not a security guarantee.
-
-The hand-kept facts (practice apps, fixes, open items, latest accuracy check) are in TECH and LATEST_CHECK: update them
-on release day.
+Each technology scores up to 4 points (seen in real scans, a practice app, its common problems tested, nothing
+open); a part's % weights its technologies by real scans; a builder's % averages its scans. The hand-kept
+facts come from the private verilay-pro package (coverage_facts.py).
 """
 import html as _html
 import re as _re
 import time as _time
 
-LATEST_CHECK = {"date": "30 Nov 2026", "apps": 32, "found": "38 of 38", "fully_right": "62 of 64", "false_alarms": "2 of 42"}
+
+# The hand-kept facts (scores, technologies with practice apps and open items, builder gaps, practice-app numbers) live
+# in the private verilay-pro package, so they are not readable in this public repository. Without it the page still
+# works and says the facts aren't loaded.
+try:
+    from verilay_pro.coverage_facts import LATEST_CHECK, TECH, PLATFORMS, PRACTICE_APPS
+    FACTS_LOADED = True
+except Exception:                                              # the private package isn't available
+    LATEST_CHECK = {"date": "–", "apps": 0, "found": "–", "fully_right": "–", "false_alarms": "–"}
+    TECH, PLATFORMS, PRACTICE_APPS, FACTS_LOADED = [], [], {}, False
 
 AREAS = [("frontend", "Front end", "what people see: web pages and phone apps"),
          ("backend", "Back end", "the server code behind the app"),
          ("database", "Database", "where the app keeps its data"),
          ("auth", "Sign-in", "how people log in")]
 
-# One technology per row. "match": words looked for in the scan's stack names (whole words, lower case).
-# "cat": stack categories that also count (optional). practice / fixes / open: hand-kept, plain words.
-TECH = [
-    # Front end
-    {"key": "web", "area": "frontend", "label": "Web apps (React, Vue, Next.js, plain HTML…)",
-     "match": ["react", "next.js", "nextjs", "vue", "svelte", "angular", "vite", "html", "html5", "css", "tailwind",
-               "tailwind css", "jquery", "bootstrap", "leaflet", "astro", "nuxt", "remix", "shadcn", "three.js", "typescript", "javascript",
-               "tanstack", "tanstack start", "tanstack router"],   # Lovable apps since 13 May 2026 use TanStack Start
-     "practice": "most practice apps", "tested": True, "fixes": "13, 21, 22, 26, 45, 57, 65, 68", "open": ""},
-    {"key": "phone", "area": "frontend", "label": "Phone apps (Flutter, Android, iOS, React Native)",
-     "match": ["flutter", "dart", "kotlin", "android", "swift", "swiftui", "ios", "react native", "expo", "capacitor", "webview"],
-     "practice": "", "tested": False, "fixes": "58, 62", "open": ""},
-    # Back end
-    {"key": "node", "area": "backend", "label": "Node.js (Express, NestJS…)",
-     "match": ["node", "node.js", "express", "nestjs", "fastify", "koa", "hono", "deno", "bun"],
-     "practice": "apps 01, 02, 09-13, 16-24", "tested": True, "fixes": "9 Nov one problem counted once, 21, 55", "open": ""},
-    {"key": "nextjs_server", "area": "backend", "label": "Next.js server code (server actions, API routes)",
-     "match": ["next.js", "nextjs", "next.js app router", "server actions"],
-     "practice": "apps 27, 28 (30 Nov)", "tested": True, "fixes": "", "open": ""},
-    {"key": "python", "area": "backend", "label": "Python (FastAPI, Flask, Django)",
-     "match": ["python", "flask", "fastapi", "django", "gunicorn", "uvicorn", "pydantic", "streamlit", "gradio"],
-     "practice": "app 25 (30 Nov)", "tested": True, "fixes": "17, 70", "open": ""},
-    {"key": "php", "area": "backend", "label": "PHP (Laravel, CodeIgniter, WordPress)",
-     "match": ["php", "laravel", "codeigniter", "wordpress", "symfony", "drupal"],
-     "practice": "app 26 (30 Nov), DVWA", "tested": True, "fixes": "67", "open": ""},
-    {"key": "serverless", "area": "backend", "label": "Cloud functions (Firebase, Supabase Edge)",
-     "match": ["firebase-functions", "firebase functions", "cloud functions", "edge functions", "supabase edge functions"],
-     "practice": "apps 15, 29, 30", "tested": True, "fixes": "44, 66, 67", "open": ""},
-    {"key": "other_backend", "area": "backend", "label": "Java, C#, Go, Ruby and others",
-     "match": ["java", "spring", "spring boot", "c#", ".net", "asp.net", "go", "golang", "gin", "ruby", "rails", "rust", "elixir"],
-     "practice": "", "tested": False, "fixes": "", "open": ""},
-    # Database
-    {"key": "supabase_db", "area": "database", "label": "Supabase (incl. Bolt Database, built on it)", "match": ["supabase", "bolt database"],
-     "practice": "apps 07, 08", "tested": True, "fixes": "row-rules note (8 Nov), 30", "open": ""},
-    {"key": "firebase_db", "area": "database", "label": "Firebase (Firestore)", "match": ["firestore", "cloud firestore", "firebase"],
-     "practice": "apps 06, 15", "tested": True, "fixes": "44", "open": ""},
-    {"key": "sql", "area": "database", "label": "Own SQL database (Postgres, MySQL, SQLite)",
-     "match": ["postgres", "postgresql", "mysql", "mariadb", "sqlite", "sqlalchemy", "prisma", "drizzle", "sequelize", "knex", "pdo",
-               "neon", "replit database"],
-     "practice": "apps 12, 17-26", "tested": True, "fixes": "12 Nov injection checks", "open": ""},
-    {"key": "base44_db", "area": "database", "label": "Base44 entities (its own data platform)", "match": ["base44", "base44 entities"],
-     "practice": "apps 31, 32 (30 Nov)", "tested": True, "fixes": "7 (named in fix prompts), 72 (rules read as facts)",
-     "open": ""},
-    {"key": "nosql", "area": "database", "label": "MongoDB and other NoSQL", "match": ["mongodb", "mongoose", "dynamodb", "redis", "couchdb"],
-     "practice": "", "tested": False, "fixes": "", "open": ""},
-    {"key": "on_device", "area": "database", "label": "Data kept on the phone or in the browser", "match": ["localstorage", "indexeddb", "service worker"],
-     "practice": "", "tested": False, "fixes": "58, 62, 68", "open": ""},
-    # Sign-in
-    {"key": "supabase_auth", "area": "auth", "label": "Supabase Auth", "match": ["supabase auth", "supabase"],
-     "practice": "apps 07, 08", "tested": True, "fixes": "", "open": ""},
-    {"key": "firebase_auth", "area": "auth", "label": "Firebase Auth", "match": ["firebase auth", "firebase authentication", "firebase"],
-     "practice": "app 15", "tested": True, "fixes": "66 (staff roles)", "open": ""},
-    {"key": "own_login", "area": "auth", "label": "Own login (sessions, JWT, Passport)",
-     "match": ["jwt", "pyjwt", "jsonwebtoken", "passport", "express-session", "session", "bcrypt", "flask-login", "codeigniter shield", "pyotp"],
-     "practice": "apps 09, 17-25", "tested": True, "fixes": "55", "open": ""},
-    {"key": "hosted_login", "area": "auth", "label": "Login services (Clerk, Auth0, NextAuth)",
-     "match": ["clerk", "auth0", "nextauth", "next-auth", "auth.js", "kinde", "cognito", "okta", "lucia", "replit auth"],
-     "practice": "", "tested": False, "fixes": "", "open": ""},
-]
 
 
 def _names(stack):
@@ -214,67 +150,8 @@ def build(rows, excluded=lambda repo: False):
             "timeline": timeline, "builders": _by_builder(scan_keys, {t["key"]: t["points"] for t in techs}, {t["key"]: t["label"] for t in techs})}
 
 
-# ── By AI builder (30 Nov 2026, step 1 of PLATFORM-COVERAGE-PLAN.md) ───────────────────────────────────────────────
-# Each scan's "Built with" (free text from the scan) is grouped into one platform. A platform's readiness = the average,
-# over its real scans, of how ready Verilay is for the technologies that scan used (no stack recognised = 0), so it
-# follows real use by itself. "usual" and "gap" are hand-kept from each platform's own docs (confirmed 30 Nov 2026).
-PLATFORMS = [
-    {"key": "lovable", "label": "Lovable", "words": ["lovable"],
-     "usual": "React + Vite (apps made before 13 May 2026) or TanStack Start (newer, renders on the server); built-in backend "
-              "(managed Postgres, login, storage, functions) or your own Supabase",
-     "gap": "newer server-rendered apps and the built-in backend have no practice app",
-     "source": "docs.lovable.dev"},
-    {"key": "bolt", "label": "Bolt", "words": ["bolt", "bolt.new", "stackblitz"],
-     "usual": "React/Vite or Next.js; Bolt Database (built on Supabase) or your own Supabase; Supabase sign-in; server functions",
-     "gap": "none known: Supabase database, sign-in and server functions are all practised (apps 07, 08, 29, 30)", "source": "support.bolt.new"},
-    {"key": "v0", "label": "v0 (Vercel)", "words": ["v0", "v0.dev", "v0.app", "vercel v0"],
-     "usual": "Next.js (server actions, API routes); Supabase or Neon; Supabase Auth, Clerk or NextAuth",
-     "gap": "login services (Clerk, NextAuth) have no practice app yet; Next.js server code is practised (apps 27, 28)", "source": "vercel.com/docs/integrations"},
-    {"key": "replit", "label": "Replit", "words": ["replit"],
-     "usual": "React or plain web + Node/Express or Python; managed Postgres (Neon); Replit Auth or Clerk",
-     "gap": "Replit Auth / Clerk have no practice app", "source": "docs.replit.com"},
-    {"key": "base44", "label": "Base44", "words": ["base44"],
-     "usual": "React on Base44's platform; data in 'entities' with row and field rules (base44/entities/*.jsonc); "
-              "backend functions (a service role there skips every rule)",
-     "gap": "access rules now read as facts (item 72): open rules found, safe apps graded fairly; service-role functions not yet practised", "source": "docs.base44.com"},
-    {"key": "firebase_studio", "label": "Firebase Studio", "words": ["firebase studio", "project idx", "idx"],
-     "usual": "Next.js only; Cloud Firestore + Firebase Authentication; Firebase App Hosting",
-     "gap": "none known: Next.js server code (apps 27, 28) and Firebase (06, 15) are practised", "source": "firebase.google.com/docs/studio"},
-    {"key": "ai_studio", "label": "Google AI Studio", "words": ["ai studio", "google ai studio", "gemini canvas"],
-     "usual": "React front end + Node.js server (Gemini key on the server since 14 May 2026); Cloud Run; or a native Android app",
-     "gap": "older apps with the key in the browser are covered (app 05); the Node server pattern has no practice app",
-     "source": "ai.google.dev/gemini-api/docs/aistudio-build-mode"},
-    {"key": "rork", "label": "Rork", "words": ["rork"],
-     "usual": "new apps: native Swift, Kotlin or web (Expo/React Native for older projects); Rork Cloud, Supabase or Firebase",
-     "gap": "phone apps have no practice app", "source": "docs.rork.com"},
-    {"key": "flutterflow", "label": "FlutterFlow", "words": ["flutterflow"],
-     "usual": "Flutter; Firebase or Supabase (Supabase Edge Functions can have 'Verify JWT' switched off)",
-     "gap": "phone apps have no practice app; its Supabase functions are practised (apps 29, 30)", "source": "docs.flutterflow.io"},
-    {"key": "ai_editor", "label": "AI code editors (Cursor, Windsurf, Claude Code, Copilot)",
-     "words": ["cursor", "windsurf", "claude code", "claude", "copilot", "codex", "cline", "aider"],
-     "usual": "anything; often Next.js + Supabase or Postgres + Clerk", "gap": "depends on the stack (see the parts above)",
-     "source": ""},
-    {"key": "other_builder", "label": "Other AI builders", "words": ["bubble", "create.xyz", "anything", "a0", "softgen",
-                                                                    "tempo", "same.new", "mocha", "emergent", "chatgpt", "gemini"],
-     "usual": "varies", "gap": "not studied yet", "source": ""},
-]
 
 
-# Practice apps (accuracy check, eval/cases.md) built the way each builder builds. Moses (30 Nov): "add how many practice
-# apps are there for each AI platform". Hand-kept: update when practice apps are added.
-PRACTICE_APPS = {
-    "lovable": ["07", "08", "29", "30"],          # React + Supabase database, sign-in and functions
-    "bolt": ["07", "08", "29", "30"],             # Bolt Database is built on Supabase
-    "v0": ["07", "08", "27", "28"],               # Next.js server code + Supabase
-    "replit": ["09", "10", "11", "12", "13", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25"],  # Node/Express, Python
-    "base44": ["31", "32"],
-    "firebase_studio": ["06", "15", "27", "28"],  # Next.js + Firebase
-    "ai_studio": ["04", "05"],                    # browser apps, Gemini key
-    "rork": [],
-    "flutterflow": ["29", "30"],                  # its Supabase functions
-    "ai_editor": ["all"],                         # any stack: every practice app applies
-    "other_builder": [],
-}
 
 
 def _practice_text(key):
@@ -387,6 +264,9 @@ def render(m):
     e = _html.escape
     if m is None:
         return '<div class="card">The scans could not be read just now (see the Railway log line "[coverage]").</div>'
+    if not FACTS_LOADED:
+        return ('<div class="card">The Coverage map facts live in the private verilay-pro package, which is not loaded '
+                'here (see /platform-health).</div>')
     o = m["overall"]
     head = (f'<div class="card"><div class="note">How ready Verilay is, by part of an app (real scans only)</div>'
             f'<div style="font-size:36px;font-weight:800;line-height:1.2">{o:.0f}%</div>'

@@ -61,7 +61,7 @@ EXAMPLE_FILES = (".env.example", ".env.sample", ".env.template", "env.example")
 
 _DOC_SUFFIXES = (".md", ".mdx", ".markdown", ".rst", ".txt", ".html", ".htm")
 
-# Item 70 (30 Nov 2026, dc32d5c1ae9c: 7 of 9 "critical leaks" were example passwords and key headers in Markdown guides
+# Item 70 (30 Nov 2026, from a real scan: 7 of 9 "critical leaks" were example passwords and key headers in Markdown guides
 # for AI agents): in a written document, the generic patterns (a database address with a password, a private-key header,
 # "looks like a password", a JWT) are usually examples. They become ONE warning per document: "check whether it's real".
 # Provider keys with a distinctive shape (Stripe live, AWS, Anthropic, OpenAI, GitHub, Supabase secret...) keep their

@@ -257,7 +257,7 @@ _GRADE_ORDER = "ABCDF"
 
 
 # ── Why the grade changed (29 Nov 2026, item 65) ───────────────────────────────────────────────────────────────────
-# Moses, after BusAwake went B -> C having fixed everything: "it should be smarter to know that an app was graded B and
+# Moses, after a user's app went B -> C having fixed everything: "it should be smarter to know that an app was graded B and
 # now C, what changed, and if a new file is checked and found another problem; advise the user better on why." Worked
 # out from the two reports alone (no AI call): what was fixed, where the new points are (files read for the first time,
 # or files read both times), how serious they are, and whether the scan itself changed (files read, rules version).

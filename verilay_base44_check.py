@@ -1,7 +1,7 @@
 """Base44 access rules, read as facts (30 Nov 2026, change-list item 72; step 3 of PLATFORM-COVERAGE-PLAN.md).
 
-Why: a Base44 app with exactly the right rule ("read": {"created_by": "{{user.email}}"}) was called critical in both
-accuracy-check scans (practice app 32): the AI saw a page calling PatientNote.list() with no filter and said access
+Why: a Base44 app with exactly the right rule ("read": {"created_by": "{{user.email}}"}) could be called critical: the
+AI saw a page calling PatientNote.list() with no filter and said access
 "rests entirely on Base44 enforcing these rules". Base44 does enforce them, on its servers (docs.base44.com, entity
 security): a denied list() simply returns fewer records. So, like the key scanner, this reads the rule files with fixed
 code and hands the AI the facts.

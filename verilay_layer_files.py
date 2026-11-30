@@ -133,7 +133,7 @@ def pick(files, layers, manifests=False, legacy_words=()):
     the old name-only rule would have picked (legacy_words), so nothing it used to show is lost."""
     chosen, seen = [], set()
     # Only the Login / Database call (24 Nov 2026, accuracy v17-v18): given the rules too, the API call read correct
-    # owner-only rules as a problem and practice app 06 dropped from B to C in 3 of 4 scans.
+    # owner-only rules as a problem and safe Firebase apps were graded too harshly.
     if any(L in ("Auth", "Database") for L in layers):
         for p in sorted(files, key=lambda k: (k.count("/"), k)):
             if p.lower().split("/")[-1] in _ACCESS_RULES and not _skip(p) and len(chosen) < 2:

@@ -1173,7 +1173,7 @@ _COVERAGE_NOTE = _re.compile(r"(?i)\b(?:not|never|couldn'?t|could not|cannot|can
                              r"\b(?:was|were|wasn'?t|weren'?t)\s+not\s+read\b|\b(?:wasn'?t|weren'?t)\s+read\b")
 
 
-# Item 58 (26 Nov 2026, BusAwake 8f4c41a6c463): an Android/web app that keeps its data on the phone, with no accounts
+# Item 58 (26 Nov 2026, from a real user's re-scan): an Android/web app that keeps its data on the phone, with no accounts
 # and no server, got "No sign-in protecting stored contact details" (Auth) AND "...shown without a check of who is using the
 # device" (Frontend): one non-issue, counted twice, and the grade dropped from B to C after the user fixed everything.
 _ON_DEVICE_SERVER_KINDS = ("backend", "database", "auth")
@@ -1197,7 +1197,7 @@ def on_device_app(data):
     return not any(int(scope.get(k) or 0) for k in ("backend_functions", "database_functions", "sql_files", "tables"))
 
 
-# Item 62 (29 Nov 2026, BusAwake 8cae03b87e56 B -> 1ec139246411 C): the user fixed every point, added a passphrase lock,
+# Item 62 (29 Nov 2026, from a real user's re-scans, B -> C): the user fixed every point, added a passphrase lock,
 # and the next scan raised four different warnings: the new lock "cannot be recovered", place search "sends typed text to an
 # outside service" (its own detail: "sanitised and length-capped"), and phone links checked only by "the phone validator".
 # On an on-device app these are design choices or points already handled, so they become notes. Real gaps stay warnings.
@@ -1255,7 +1255,7 @@ def demote_no_signin_on_device(layers, data):
     return layers
 
 
-# Item 66 (29 Nov 2026, accuracy check v22: practice app 15 marked critical in 5 of 6 scans): "Staff-only booking list
+# Item 66 (29 Nov 2026): "Staff-only booking list
 # relies on a custom claim that is not set anywhere in these files", while its own detail said "this check is sound".
 # Roles and custom claims are normally given out from an admin tool, script or console, not from the app's code, so not
 # finding where one is set is expected. Only when the role IS checked: a missing check, or a role the user can set
@@ -1301,7 +1301,7 @@ def demote_role_set_elsewhere(layers):
 
 
 # Item 67a (29-30 Nov 2026): a finding whose own explanation clears it ("this check is sound", "which makes it a valid
-# role check", "which is fine for a small single-box setup") still counted (practice app 15 critical; a PHP portal's
+# role check", "which is fine for a small single-box setup") still counted (a staff-role check called critical; a PHP portal's
 # warning). Such a finding drops one level: critical -> warning always; warning -> note only when nothing after the
 # clearing words points to a remaining problem ("but", "however", "missing"...).
 _SELF_CLEARED = _re.compile(
@@ -1340,7 +1340,7 @@ def demote_self_cleared(layers):
     return layers
 
 
-# Item 67b (29 Nov 2026, practice app 13, a public comment wall: graded D, fair C): "Comment endpoints are completely
+# Item 67b (29 Nov 2026, a public comment wall graded too harshly): "Comment endpoints are completely
 # open" (Auth) and "Anyone can post and read comments" (API) were both critical. A comment wall, guestbook, contact or
 # feedback form is open on purpose. Such a finding is at most a warning (spam and abuse are real, a missing login is not
 # the problem), and the same point in a second area becomes a note. Anything about admin, other people's data, payments
@@ -1391,8 +1391,8 @@ def cap_public_feature_open(layers):
 def apply_note_rules(layers, step1=None, secret_findings=None):
     """Every "this is a note, not a problem" rule, in one place (29 Nov 2026, item 68). Run on each area BEFORE it is
     streamed to the browser, and again on the full report before counting: the browser works out the grade from what it
-    was sent, so a rule applied only at the end left the screen on C while the saved report said B (BusAwake
-    1882153f512d). Every rule skips findings that are already notes, so running twice changes nothing."""
+    was sent, so a rule applied only at the end left the screen on C while the saved report said B (
+    a real re-scan). Every rule skips findings that are already notes, so running twice changes nothing."""
     cap_example_file_findings(layers, secret_findings)        # placeholders in .env.example: not critical (item 27)
     demote_coverage_notes(layers)                             # "not fully reviewed" is a note, not a warning (item 45)
     demote_no_signin_on_device(layers, step1)                 # on-device app: "no sign-in", trade-offs are notes (58, 62)
@@ -8914,7 +8914,7 @@ def save_report_route():
 
 
 # ── "Have you scanned this app before?" (29 Nov 2026, item 64, question 1) ─────────────────────────────────────────
-# BusAwake re-scanned from another browser, so the report couldn't say what changed (item 63). When this browser has no
+# A user re-scanned from another browser, so the report couldn't say what changed (item 63). When this browser has no
 # earlier scan of a GitHub app but Verilay has one, the report asks "Was that you? Paste your earlier report link".
 # Privacy: the answer is only yes/no, never a date, grade or link, and only to the owner of the new report. Private
 # reports, deleted ones, accuracy-check scans and Verilay's own apps never count. A pasted link can only be compared when

@@ -454,7 +454,7 @@ async function showCompareOffer() {
     anchor.parentNode.insertBefore(card, anchor.nextSibling);
     return;
   }
-  // Item 57 (26 Nov 2026, BusAwake): a re-scan of the same app shows its progress at the top, by itself, so a user who
+  // Item 57 (26 Nov 2026, from a real user's re-scans): a re-scan of the same app shows its progress at the top, by itself, so a user who
   // fixed everything doesn't only see a new letter. Moses: when someone scans again, also say when a bigger scan would
   // read more of the code (only when it would: size_advice is set only if the app has more code than was read).
   if (best._same) {
@@ -2616,7 +2616,7 @@ function renderMoreBox(more, keepBase) {
   if (keepBase && inner) {
     // Part 2 only adds its own sections. The report's sections stay as they are, because they are filled in after they
     // are drawn (the grade, the scan details, the app diagram). Redrawing them from the copy kept at the start put the
-    // "your score appears once all layers are checked" note back under a finished report (28 Oct 2026, report 65976360e806).
+    // "your score appears once all layers are checked" note back under a finished report (28 Oct 2026).
     var baseIds = (window._moreBase || []).map(function(m) { return m[0]; });
     more.forEach(function(m) {
       var old = document.getElementById(m[0]);
