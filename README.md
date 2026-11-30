@@ -183,12 +183,6 @@ Verilay is a trust and validation tool. Being open source means anyone can inspe
 
 ---
 
-## Roadmap
-
-See [ROADMAP.md](ROADMAP.md) for what's shipped and what's next.
-
----
-
 ## Contributing
 
 Verilay is open source and welcomes contributions.

@@ -8434,7 +8434,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #534AB7;outline-offset:2p
 
 @app.route("/changelog")
 def changelog():
-    return """<!DOCTYPE html>
+    import verilay_changelog_recent as _clr   # newest entries live in their own file
+    return _clr.inject("""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -8477,7 +8478,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #534AB7;outline-offset:2p
     <h1 style="font-size:26px;font-weight:700;margin-bottom:.5rem">Changelog</h1>
     <p style="color:#6b6966;font-size:14px">Every improvement, fix and new feature — in plain English.</p>
   </div>
-
+<!--RECENT_ENTRIES-->
   <div class="entry">
     <div style="font-size:12px;color:#6b6966;margin-bottom:.35rem">November 3, 2026</div>
     <div style="font-weight:700;font-size:16px;margin-bottom:.5rem">Your plan</div>
@@ -8808,7 +8809,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #534AB7;outline-offset:2p
   </div>
 </div>
 </body>
-</html>"""
+</html>""")
 
 
 @app.route("/sitemap.xml")
