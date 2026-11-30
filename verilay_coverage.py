@@ -23,7 +23,7 @@ import html as _html
 import re as _re
 import time as _time
 
-LATEST_CHECK = {"date": "30 Nov 2026", "apps": 32, "found": "38 of 38", "fully_right": "59 of 64", "false_alarms": "5 of 42"}
+LATEST_CHECK = {"date": "30 Nov 2026", "apps": 32, "found": "38 of 38", "fully_right": "62 of 64", "false_alarms": "2 of 42"}
 
 AREAS = [("frontend", "Front end", "what people see: web pages and phone apps"),
          ("backend", "Back end", "the server code behind the app"),
@@ -71,8 +71,8 @@ TECH = [
                "neon", "replit database"],
      "practice": "apps 12, 17-26", "tested": True, "fixes": "12 Nov injection checks", "open": ""},
     {"key": "base44_db", "area": "database", "label": "Base44 entities (its own data platform)", "match": ["base44", "base44 entities"],
-     "practice": "apps 31, 32 (30 Nov)", "tested": True, "fixes": "7 (named in fix prompts)",
-     "open": "72 (Verilay doesn't yet understand Base44's access rules, so it flags safe apps)"},
+     "practice": "apps 31, 32 (30 Nov)", "tested": True, "fixes": "7 (named in fix prompts), 72 (rules read as facts)",
+     "open": ""},
     {"key": "nosql", "area": "database", "label": "MongoDB and other NoSQL", "match": ["mongodb", "mongoose", "dynamodb", "redis", "couchdb"],
      "practice": "", "tested": False, "fixes": "", "open": ""},
     {"key": "on_device", "area": "database", "label": "Data kept on the phone or in the browser", "match": ["localstorage", "indexeddb", "service worker"],
@@ -236,7 +236,7 @@ PLATFORMS = [
     {"key": "base44", "label": "Base44", "words": ["base44"],
      "usual": "React on Base44's platform; data in 'entities' with row and field rules (base44/entities/*.jsonc); "
               "backend functions (a service role there skips every rule)",
-     "gap": "Verilay finds open rules (app 31) but doesn't yet understand Base44's access rules, so it flags safe apps too (app 32, item 72); service-role functions not practised", "source": "docs.base44.com"},
+     "gap": "access rules now read as facts (item 72): open rules found, safe apps graded fairly; service-role functions not yet practised", "source": "docs.base44.com"},
     {"key": "firebase_studio", "label": "Firebase Studio", "words": ["firebase studio", "project idx", "idx"],
      "usual": "Next.js only; Cloud Firestore + Firebase Authentication; Firebase App Hosting",
      "gap": "none known: Next.js server code (apps 27, 28) and Firebase (06, 15) are practised", "source": "firebase.google.com/docs/studio"},
