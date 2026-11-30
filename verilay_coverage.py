@@ -211,7 +211,7 @@ def build(rows, excluded=lambda repo: False):
     overall = sum(known) / len(known) if known else 0.0
     timeline = sorted((t["first"], t["label"], dict((a, l) for a, l, _d in AREAS)[t["area"]]) for t in techs if t["first"])
     return {"real_scans": len(real), "unmatched": unmatched, "overall": overall, "areas": areas, "techs": techs,
-            "timeline": timeline, "builders": _by_builder(scan_keys, {t["key"]: t["points"] for t in techs})}
+            "timeline": timeline, "builders": _by_builder(scan_keys, {t["key"]: t["points"] for t in techs}, {t["key"]: t["label"] for t in techs})}
 
 
 # ── By AI builder (30 Nov 2026, step 1 of PLATFORM-COVERAGE-PLAN.md) ───────────────────────────────────────────────
@@ -260,6 +260,32 @@ PLATFORMS = [
 ]
 
 
+# Practice apps (accuracy check, eval/cases.md) built the way each builder builds. Moses (30 Nov): "add how many practice
+# apps are there for each AI platform". Hand-kept: update when practice apps are added.
+PRACTICE_APPS = {
+    "lovable": ["07", "08", "29", "30"],          # React + Supabase database, sign-in and functions
+    "bolt": ["07", "08", "29", "30"],             # Bolt Database is built on Supabase
+    "v0": ["07", "08", "27", "28"],               # Next.js server code + Supabase
+    "replit": ["09", "10", "11", "12", "13", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25"],  # Node/Express, Python
+    "base44": ["31", "32"],
+    "firebase_studio": ["06", "15", "27", "28"],  # Next.js + Firebase
+    "ai_studio": ["04", "05"],                    # browser apps, Gemini key
+    "rork": [],
+    "flutterflow": ["29", "30"],                  # its Supabase functions
+    "ai_editor": ["all"],                         # any stack: every practice app applies
+    "other_builder": [],
+}
+
+
+def _practice_text(key):
+    apps = PRACTICE_APPS.get(key, [])
+    if apps == ["all"]:
+        return "all of them (these tools build any kind of app)"
+    if not apps:
+        return "none yet"
+    return f"{len(apps)} (" + ", ".join(apps) + ")"
+
+
 def platform_of(built_with):
     """The platform key for a scan's "Built with" text, or "unknown"."""
     b = str(built_with or "").lower()
@@ -271,13 +297,18 @@ def platform_of(built_with):
     return "unknown"
 
 
-def _by_builder(scan_keys, points):
-    acc = {p["key"]: {"scans": 0, "ready": 0.0, "grades": [], "first": None, "apps": set()} for p in PLATFORMS}
-    acc["unknown"] = {"scans": 0, "ready": 0.0, "grades": [], "first": None, "apps": set()}
+def _by_builder(scan_keys, points, labels=None):
+    labels = labels or {}
+    acc = {p["key"]: {"scans": 0, "ready": 0.0, "grades": [], "first": None, "apps": set(), "pull": {}} for p in PLATFORMS}
+    acc["unknown"] = {"scans": 0, "ready": 0.0, "grades": [], "first": None, "apps": set(), "pull": {}}
     for r, keys in scan_keys:
         k = platform_of(r.get("built"))
         a = acc[k]
         a["scans"] += 1
+        # what keeps this scan below fully ready (a technology counts once per scan)
+        weak = [x for x in dict.fromkeys(keys) if points.get(x, 0) < 4] if keys else ["__none__"]
+        for x in weak:
+            a["pull"][x] = a["pull"].get(x, 0) + 1
         a["apps"].add(str(r.get("repo") or "").lower())
         a["ready"] += (sum(points.get(x, 0) for x in keys) / (4 * len(keys))) if keys else 0.0
         g = _GRADE.get(str(r.get("score") or "")[:1].upper())
@@ -291,7 +322,11 @@ def _by_builder(scan_keys, points):
                            "gap": "", "source": ""}]:
         a = acc[p["key"]]
         pct = (a["ready"] / a["scans"] * 100) if a["scans"] else None
-        out.append(dict(p, scans=a["scans"], apps=len(a["apps"] - {""}), first=a["first"], pct=pct,
+        pull = sorted(a["pull"].items(), key=lambda kv: (-kv[1], kv[0]))
+        pull = [((labels.get(x, x.replace("new:", "")) if x != "__none__" else "stack Verilay couldn't recognise"), n)
+                for x, n in pull]
+        out.append(dict(p, scans=a["scans"], apps=len(a["apps"] - {""}), first=a["first"], pct=pct, pulling=pull,
+                        practice_text=_practice_text(p["key"]),
                         avg=(sum(a["grades"]) / len(a["grades"])) if a["grades"] else None))
     seen = sorted([o for o in out if o["scans"]], key=lambda o: -o["scans"])
     return seen + [o for o in out if not o["scans"] and o["key"] != "unknown"]
@@ -396,6 +431,11 @@ def render(m):
                f'<div style="display:flex;align-items:center;gap:8px"><span class="pill" style="background:{bg};color:{fg}">{dot} {lab}</span>'
                f'<div style="font-size:20px;font-weight:800">{_pct(b["pct"])}</div><span class="chev">&#9662;</span></div></div></summary>'
                f'<div class="row"><div><div><strong>Usually builds with:</strong> {e(b["usual"])}{src}</div>'
+               f'<div style="margin-top:.2rem"><strong>Practice apps:</strong> {e(b.get("practice_text", ""))}</div>'
+               + (f'<div style="margin-top:.2rem"><strong>Pulling it down:</strong> '
+                  + e(", ".join(f"{lbl} ({n} scan{'' if n == 1 else 's'})" for lbl, n in b["pulling"][:4])) + '</div>'
+                  if b.get("pulling") else (f'<div style="margin-top:.2rem"><strong>Pulling it down:</strong> nothing: every '
+                                            'technology its scans used is Ready</div>' if b["scans"] else ""))
                + (f'<div style="margin-top:.2rem"><strong>Verilay\'s gap:</strong> {e(b["gap"])}</div>' if b.get("gap") else "")
                + '</div></div></details>')
     builders = ('<h2 style="margin-top:1.4rem">By AI builder</h2>'
