@@ -60,19 +60,8 @@ def _findings(report, skip):
             sev = (f.get("severity") or "").lower()
             title = (f.get("title") or "").strip()
             if sev in SEVERITIES and title:
-                out.append({"area": area, "title": title[:200], "severity": sev, "file": (f.get("file") or "")[:200],
-                            "detail": _first_sentence(f.get("detail"))})
+                out.append({"area": area, "title": title[:200], "severity": sev, "file": (f.get("file") or "")[:200]})
     return out
-
-
-def _first_sentence(text, cap=200):
-    """The first sentence of a finding's explanation, for the comparison lists (item 69, 30 Nov 2026)."""
-    t = " ".join(str(text or "").split())
-    if not t:
-        return ""
-    m = re.search(r"(?<=[.!?])\s", t)
-    t = t[:m.start()] if m else t
-    return t if len(t) <= cap else t[:cap - 1].rstrip() + "\u2026"
 
 
 def _match(old, new):
@@ -222,9 +211,7 @@ def render_html(result):
                 where += f' &middot; was {e(r["before"])}'
             groups += (f'<div style="display:flex;align-items:flex-start;gap:10px;padding:.55rem 0;border-top:0.5px solid #e5e3dc">'
                        f'<div style="flex:1;min-width:0"><div style="font-size:14px;color:#1a1917;line-height:1.4">'
-                       f'{e(r.get("title", ""))}</div>'
-                       f'{("<div style=\"font-size:13px;color:#444;margin-top:2px\">" + e(r["detail"]) + "</div>") if r.get("detail") else ""}'
-                       f'<div style="font-size:12px;color:#6b6966;margin-top:2px">{where}</div></div>'
+                       f'{e(r.get("title", ""))}</div><div style="font-size:12px;color:#6b6966;margin-top:2px">{where}</div></div>'
                        f'<span style="flex-shrink:0;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;'
                        f'color:{sfg};background:{sbg}">{e(sev)}</span></div>')
     if result.get("checks"):
@@ -276,13 +263,10 @@ def explain(result, old=None, new=None):
     ia = _GRADE_ORDER.find(str(ga or "?")[:1].upper())
     out = []
     if gone and not still:
-        out.append(f"{'The earlier point was not' if len(gone) == 1 else f'None of the {len(gone)} earlier points were'} "
-                   "raised this time. If you changed that code, your fix likely worked; if not, the AI may simply have "
-                   "missed it, so check before treating it as fixed.")
+        out.append(f"Everything the earlier scan raised is no longer found ({len(gone)}): your fixes look like they worked.")
     elif gone:
-        out.append(f"{len(gone)} of the earlier points {'was' if len(gone) == 1 else 'were'} not raised this time; "
-                   f"{len(still)} {'is' if len(still) == 1 else 'are'} still there. A point not raised is fixed only if you "
-                   "changed that code.")
+        out.append(f"{len(gone)} of the earlier points {'is' if len(gone) == 1 else 'are'} no longer found; "
+                   f"{len(still)} {'is' if len(still) == 1 else 'are'} still there.")
     elif still and not added:
         out.append("The same points were found again, so nothing has changed yet in the code these scans looked at.")
     if added:
@@ -304,11 +288,11 @@ def explain(result, old=None, new=None):
                    else "None of the new points is critical.")
     if ib != -1 and ia != -1 and ia > ib:
         if gone and not still:
-            out.append(f"So the grade went from {gb} to {ga} because of the new points, not because the earlier ones came back.")
+            out.append(f"So the grade went from {gb} to {ga} because of the new points, not because your fixes failed.")
         elif added:
             out.append(f"The grade went from {gb} to {ga} because more points were raised this time.")
     elif ib != -1 and ia != -1 and ia < ib:
-        out.append(f"The grade went up from {gb} to {ga} because fewer or less serious problems were raised this time.")
+        out.append(f"The grade went up from {gb} to {ga} because fewer or less serious problems were found.")
     b, a = result.get("before") or {}, result.get("after") or {}
     if b.get("files") and a.get("files") and b["files"] != a["files"]:
         out.append(f"This scan read {a['files']} files; the earlier one read {b['files']}.")
@@ -466,9 +450,8 @@ def render_page_body(result, repo=""):
     if improved(result):
         line = (f'{e(gb)} &rarr; {e(ga)}: ' if gb and ga and gb != ga else "") + (
             f'{len(gone)} problem{"" if len(gone) == 1 else "s"} no longer found.' if gone else "a better grade.")
-        head = (f'<div class="chead" style="background:#E1F5EE;color:#085041"><strong>{line}</strong>If you changed that code, '
-                'well done. Check the list below before treating anything as fixed: the AI reads your code fresh each time, '
-                'so a point can be worded differently or simply not raised.</div>')
+        head = (f'<div class="chead" style="background:#E1F5EE;color:#085041"><strong>{line}</strong>Nice work. Check them below before '
+                'treating them as fixed: the AI can word the same issue differently between scans.</div>')
     else:
         head = f'<div class="chead" style="background:#F1EFE8;color:#444441"><strong>{e(headline(result))}</strong>'
         head += ('Some things may still need work. The list below shows what is still there and what is new.</div>' if (still or new)
@@ -497,7 +480,6 @@ def _groups_html(result, labels=None):
                 where += f' &middot; was {e(r["before"])}'
             out += (f'<div style="display:flex;align-items:flex-start;gap:10px;padding:.55rem 0;border-top:0.5px solid #e5e3dc">'
                     f'<div style="flex:1;min-width:0"><div style="font-size:14px;color:#1a1917;line-height:1.4">{e(r.get("title", ""))}</div>'
-                    f'{("<div style=\"font-size:13px;color:#444;margin-top:2px\">" + e(r["detail"]) + "</div>") if r.get("detail") else ""}'
                     f'<div style="font-size:12px;color:#6b6966;margin-top:2px">{where}</div></div>'
                     f'<span style="flex-shrink:0;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;color:{sfg};'
                     f'background:{sbg}">{e(sev)}</span></div>')

@@ -61,15 +61,6 @@ EXAMPLE_FILES = (".env.example", ".env.sample", ".env.template", "env.example")
 
 _DOC_SUFFIXES = (".md", ".mdx", ".markdown", ".rst", ".txt", ".html", ".htm")
 
-# Item 70 (30 Nov 2026, dc32d5c1ae9c: 7 of 9 "critical leaks" were example passwords and key headers in Markdown guides
-# for AI agents): in a written document, the generic patterns (a database address with a password, a private-key header,
-# "looks like a password", a JWT) are usually examples. They become ONE warning per document: "check whether it's real".
-# Provider keys with a distinctive shape (Stripe live, AWS, Anthropic, OpenAI, GitHub, Supabase secret...) keep their
-# severity even in documents: examples of those are normally obvious fakes, which the placeholder check already skips.
-# .html is left out on purpose: web pages are app code and can carry real keys.
-_PROSE_SUFFIXES = (".md", ".mdx", ".markdown", ".rst", ".adoc", ".txt")
-_DOC_SOFT_RULES = {"DB001", "PK001", "GEN001", "JWT001"}
-
 MAX_SCAN_BYTES = 2_000_000  # skip anything bigger; secrets don't live in 2MB files
 MAX_LINE_LEN = 3_000         # skip minified megalines
 
@@ -397,23 +388,6 @@ def scan_file(path: str, content: str) -> List[Finding]:
                                     "to the Firebase services you use. Never allow Gemini or other paid AI services on it: use a "
                                     "separate key, kept on your server, for those. Make sure your Firebase security rules are on."),
                         ))
-                    continue
-
-                if (not is_example and rule.rule_id in _DOC_SOFT_RULES and path.lower().endswith(_PROSE_SUFFIXES)
-                        and not path.lower().endswith(("requirements.txt", "constraints.txt"))):
-                    if ("DOC", path) in seen:          # one note per document, however many examples it holds
-                        continue
-                    seen.add(("DOC", path))
-                    findings.append(Finding(
-                        rule_id="DOC001", name="Key-like text in a document", severity="warning",
-                        file=path, line=lineno, preview=_redact(value),
-                        plain=("Something shaped like a password or key (" + rule.name.lower() + ") is written in this "
-                               "document. Guides and notes often show examples like this, for instance what not to do, "
-                               "so it may be fine. Check whether it is a real one."),
-                        action=("If it is a real password or key, delete it from the document and change it where it is "
-                                "used. If it is an example, make it obviously fake (like your-password-here) and this note "
-                                "goes away."),
-                    ))
                     continue
 
                 key = (rule.rule_id, path, lineno)
