@@ -159,7 +159,7 @@ load_dotenv()
 GITHUB_TOKEN      = os.getenv("GITHUB_TOKEN", "")
 # Stamped on every cached analysis (verilay_scancache.py). BUMP IT whenever a rule, a prompt, the scoring or the
 # way results are built changes, so no reused result can ever come from older logic.
-ANALYSIS_VERSION = "2026-11-30.1"   # item 67 (a finding that calls itself fine; public features open on purpose) + item 70 (keys in documents)  # .2: item 66 (a role checked in code but given out elsewhere is a note)  # .1: item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
+ANALYSIS_VERSION = "2026-11-30.2"   # .2: item 72 (Base44 rules as facts); .1: item 67 (a finding that calls itself fine; public features open on purpose) + item 70 (keys in documents)  # .2: item 66 (a role checked in code but given out elsewhere is a note)  # .1: item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
 app = Flask(__name__)
@@ -4942,6 +4942,10 @@ def analyse_stream():
                     print(f"Access check skipped: {_authz_err}", flush=True)
             authz_block = authz_to_prompt_block(authz_findings, free=True)
             authz_critical, _authz_warn = authz_severity_counts(authz_findings)
+            try:    # Base44 access rules read as facts (item 72); the logic lives in verilay_base44_check.py
+                import verilay_base44_check as _b44; base44_block = _b44.prompt_block(_all_text if _all_text is not None else files)
+            except Exception as _b44_err:
+                base44_block = ""; print(f"Base44 rules check skipped: {_b44_err}", flush=True)
 
             yield json.dumps({"event":"status","data":f"Found {len(files)} files — detecting stack..."}) + "\n"
 
@@ -5076,8 +5080,8 @@ def analyse_stream():
             # still generating, instead of a blank wait either way.
             import time as _time
             with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
-                f2 = executor.submit(with_model(_scan_model, analyse_step2), files, repo_name, scan_block + crypto_block + authz_block)
-                f3 = executor.submit(with_model(_scan_model, analyse_step3), files, repo_name, osv_teaser_block + rls_tables_note(files))
+                f2 = executor.submit(with_model(_scan_model, analyse_step2), files, repo_name, scan_block + crypto_block + authz_block + base44_block)
+                f3 = executor.submit(with_model(_scan_model, analyse_step3), files, repo_name, osv_teaser_block + rls_tables_note(files) + base44_block)
                 # Send keepalive every 15s while waiting — prevents Railway's
                 # own connection timeout from firing. Loops until BOTH futures
                 # are handled (not a fixed cutoff then a blocking wait) -- a
