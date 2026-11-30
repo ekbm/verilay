@@ -23,7 +23,7 @@ import html as _html
 import re as _re
 import time as _time
 
-LATEST_CHECK = {"date": "29 Nov 2026", "apps": 24, "found": "30 of 30", "fully_right": "45 of 48", "false_alarms": "1 of 32"}
+LATEST_CHECK = {"date": "30 Nov 2026", "apps": 26, "found": "32 of 32", "fully_right": "48 of 52", "false_alarms": "4 of 36"}
 
 AREAS = [("frontend", "Front end", "what people see: web pages and phone apps"),
          ("backend", "Back end", "the server code behind the app"),
@@ -36,7 +36,8 @@ TECH = [
     # Front end
     {"key": "web", "area": "frontend", "label": "Web apps (React, Vue, Next.js, plain HTML…)",
      "match": ["react", "next.js", "nextjs", "vue", "svelte", "angular", "vite", "html", "html5", "css", "tailwind",
-               "tailwind css", "jquery", "bootstrap", "leaflet", "astro", "nuxt", "remix", "shadcn", "three.js", "typescript", "javascript"],
+               "tailwind css", "jquery", "bootstrap", "leaflet", "astro", "nuxt", "remix", "shadcn", "three.js", "typescript", "javascript",
+               "tanstack", "tanstack start", "tanstack router"],   # Lovable apps since 13 May 2026 use TanStack Start
      "practice": "most practice apps", "tested": True, "fixes": "13, 21, 22, 26, 45, 57, 65, 68", "open": ""},
     {"key": "phone", "area": "frontend", "label": "Phone apps (Flutter, Android, iOS, React Native)",
      "match": ["flutter", "dart", "kotlin", "android", "swift", "swiftui", "ios", "react native", "expo", "capacitor", "webview"],
@@ -58,13 +59,16 @@ TECH = [
      "match": ["java", "spring", "spring boot", "c#", ".net", "asp.net", "go", "golang", "gin", "ruby", "rails", "rust", "elixir"],
      "practice": "", "tested": False, "fixes": "", "open": ""},
     # Database
-    {"key": "supabase_db", "area": "database", "label": "Supabase", "match": ["supabase"],
+    {"key": "supabase_db", "area": "database", "label": "Supabase (incl. Bolt Database, built on it)", "match": ["supabase", "bolt database"],
      "practice": "apps 07, 08", "tested": True, "fixes": "row-rules note (8 Nov), 30", "open": ""},
     {"key": "firebase_db", "area": "database", "label": "Firebase (Firestore)", "match": ["firestore", "cloud firestore", "firebase"],
      "practice": "apps 06, 15", "tested": True, "fixes": "44", "open": ""},
     {"key": "sql", "area": "database", "label": "Own SQL database (Postgres, MySQL, SQLite)",
-     "match": ["postgres", "postgresql", "mysql", "mariadb", "sqlite", "sqlalchemy", "prisma", "drizzle", "sequelize", "knex", "pdo"],
+     "match": ["postgres", "postgresql", "mysql", "mariadb", "sqlite", "sqlalchemy", "prisma", "drizzle", "sequelize", "knex", "pdo",
+               "neon", "replit database"],
      "practice": "apps 12, 17-26", "tested": True, "fixes": "12 Nov injection checks", "open": ""},
+    {"key": "base44_db", "area": "database", "label": "Base44 entities (its own data platform)", "match": ["base44", "base44 entities"],
+     "practice": "", "tested": False, "fixes": "7 (named in fix prompts)", "open": ""},
     {"key": "nosql", "area": "database", "label": "MongoDB and other NoSQL", "match": ["mongodb", "mongoose", "dynamodb", "redis", "couchdb"],
      "practice": "", "tested": False, "fixes": "", "open": ""},
     {"key": "on_device", "area": "database", "label": "Data kept on the phone or in the browser", "match": ["localstorage", "indexeddb", "service worker"],
@@ -78,7 +82,7 @@ TECH = [
      "match": ["jwt", "pyjwt", "jsonwebtoken", "passport", "express-session", "session", "bcrypt", "flask-login", "codeigniter shield", "pyotp"],
      "practice": "apps 09, 17-25", "tested": True, "fixes": "55", "open": ""},
     {"key": "hosted_login", "area": "auth", "label": "Login services (Clerk, Auth0, NextAuth)",
-     "match": ["clerk", "auth0", "nextauth", "next-auth", "auth.js", "kinde", "cognito", "okta", "lucia"],
+     "match": ["clerk", "auth0", "nextauth", "next-auth", "auth.js", "kinde", "cognito", "okta", "lucia", "replit auth"],
      "practice": "", "tested": False, "fixes": "", "open": ""},
 ]
 
@@ -158,6 +162,7 @@ def build(rows, excluded=lambda repo: False):
     st = {t["key"]: {"scans": 0, "apps": set(), "first": None, "grades": []} for t in TECH}
     new_rows = {}
     unmatched = 0
+    scan_keys = []
     for r in real:
         day = str(r.get("created_at") or "")[:10]
         stack = r.get("stack") if isinstance(r.get("stack"), list) else []
@@ -181,6 +186,7 @@ def build(rows, excluded=lambda repo: False):
             g = _GRADE.get(str(r.get("score") or "")[:1].upper())
             if g is not None:
                 s["grades"].append(g)
+        scan_keys.append((r, keys))
     techs = []
     for t in TECH + list(new_rows.values()):
         s = st[t["key"]]
@@ -201,7 +207,90 @@ def build(rows, excluded=lambda repo: False):
     overall = sum(known) / len(known) if known else 0.0
     timeline = sorted((t["first"], t["label"], dict((a, l) for a, l, _d in AREAS)[t["area"]]) for t in techs if t["first"])
     return {"real_scans": len(real), "unmatched": unmatched, "overall": overall, "areas": areas, "techs": techs,
-            "timeline": timeline}
+            "timeline": timeline, "builders": _by_builder(scan_keys, {t["key"]: t["points"] for t in techs})}
+
+
+# ── By AI builder (30 Nov 2026, step 1 of PLATFORM-COVERAGE-PLAN.md) ───────────────────────────────────────────────
+# Each scan's "Built with" (free text from the scan) is grouped into one platform. A platform's readiness = the average,
+# over its real scans, of how ready Verilay is for the technologies that scan used (no stack recognised = 0), so it
+# follows real use by itself. "usual" and "gap" are hand-kept from each platform's own docs (confirmed 30 Nov 2026).
+PLATFORMS = [
+    {"key": "lovable", "label": "Lovable", "words": ["lovable"],
+     "usual": "React + Vite (apps made before 13 May 2026) or TanStack Start (newer, renders on the server); built-in backend "
+              "(managed Postgres, login, storage, functions) or your own Supabase",
+     "gap": "newer server-rendered apps and the built-in backend have no practice app",
+     "source": "docs.lovable.dev"},
+    {"key": "bolt", "label": "Bolt", "words": ["bolt", "bolt.new", "stackblitz"],
+     "usual": "React/Vite or Next.js; Bolt Database (built on Supabase) or your own Supabase; Supabase sign-in; server functions",
+     "gap": "server functions (edge functions) have no practice app", "source": "support.bolt.new"},
+    {"key": "v0", "label": "v0 (Vercel)", "words": ["v0", "v0.dev", "v0.app", "vercel v0"],
+     "usual": "Next.js (server actions, API routes); Supabase or Neon; Supabase Auth, Clerk or NextAuth",
+     "gap": "Next.js server code and login services have no practice app", "source": "vercel.com/docs/integrations"},
+    {"key": "replit", "label": "Replit", "words": ["replit"],
+     "usual": "React or plain web + Node/Express or Python; managed Postgres (Neon); Replit Auth or Clerk",
+     "gap": "Replit Auth / Clerk have no practice app", "source": "docs.replit.com"},
+    {"key": "base44", "label": "Base44", "words": ["base44"],
+     "usual": "React on Base44's platform; data in 'entities' with row and field rules (base44/entities/*.jsonc); "
+              "backend functions (a service role there skips every rule)",
+     "gap": "entity rules and service-role functions have no practice app", "source": "docs.base44.com"},
+    {"key": "firebase_studio", "label": "Firebase Studio", "words": ["firebase studio", "project idx", "idx"],
+     "usual": "Next.js only; Cloud Firestore + Firebase Authentication; Firebase App Hosting",
+     "gap": "Next.js server code has no practice app (Firebase side is ready)", "source": "firebase.google.com/docs/studio"},
+    {"key": "ai_studio", "label": "Google AI Studio", "words": ["ai studio", "google ai studio", "gemini canvas"],
+     "usual": "React front end + Node.js server (Gemini key on the server since 14 May 2026); Cloud Run; or a native Android app",
+     "gap": "older apps with the key in the browser are covered (app 05); the Node server pattern has no practice app",
+     "source": "ai.google.dev/gemini-api/docs/aistudio-build-mode"},
+    {"key": "rork", "label": "Rork", "words": ["rork"],
+     "usual": "new apps: native Swift, Kotlin or web (Expo/React Native for older projects); Rork Cloud, Supabase or Firebase",
+     "gap": "phone apps have no practice app", "source": "docs.rork.com"},
+    {"key": "flutterflow", "label": "FlutterFlow", "words": ["flutterflow"],
+     "usual": "Flutter; Firebase or Supabase (Supabase Edge Functions can have 'Verify JWT' switched off)",
+     "gap": "phone apps have no practice app", "source": "docs.flutterflow.io"},
+    {"key": "ai_editor", "label": "AI code editors (Cursor, Windsurf, Claude Code, Copilot)",
+     "words": ["cursor", "windsurf", "claude code", "claude", "copilot", "codex", "cline", "aider"],
+     "usual": "anything; often Next.js + Supabase or Postgres + Clerk", "gap": "depends on the stack (see the parts above)",
+     "source": ""},
+    {"key": "other_builder", "label": "Other AI builders", "words": ["bubble", "create.xyz", "anything", "a0", "softgen",
+                                                                    "tempo", "same.new", "mocha", "emergent", "chatgpt", "gemini"],
+     "usual": "varies", "gap": "not studied yet", "source": ""},
+]
+
+
+def platform_of(built_with):
+    """The platform key for a scan's "Built with" text, or "unknown"."""
+    b = str(built_with or "").lower()
+    if not b or b in ("unknown", "none", "n/a", "not sure", "hand-written", "manual"):
+        return "unknown"
+    for p in PLATFORMS:
+        if _has([b], p["words"]):
+            return p["key"]
+    return "unknown"
+
+
+def _by_builder(scan_keys, points):
+    acc = {p["key"]: {"scans": 0, "ready": 0.0, "grades": [], "first": None, "apps": set()} for p in PLATFORMS}
+    acc["unknown"] = {"scans": 0, "ready": 0.0, "grades": [], "first": None, "apps": set()}
+    for r, keys in scan_keys:
+        k = platform_of(r.get("built"))
+        a = acc[k]
+        a["scans"] += 1
+        a["apps"].add(str(r.get("repo") or "").lower())
+        a["ready"] += (sum(points.get(x, 0) for x in keys) / (4 * len(keys))) if keys else 0.0
+        g = _GRADE.get(str(r.get("score") or "")[:1].upper())
+        if g is not None:
+            a["grades"].append(g)
+        day = str(r.get("created_at") or "")[:10]
+        if day and (not a["first"] or day < a["first"]):
+            a["first"] = day
+    out = []
+    for p in PLATFORMS + [{"key": "unknown", "label": "Not sure / built by hand", "usual": "Verilay couldn't tell the builder",
+                           "gap": "", "source": ""}]:
+        a = acc[p["key"]]
+        pct = (a["ready"] / a["scans"] * 100) if a["scans"] else None
+        out.append(dict(p, scans=a["scans"], apps=len(a["apps"] - {""}), first=a["first"], pct=pct,
+                        avg=(sum(a["grades"]) / len(a["grades"])) if a["grades"] else None))
+    seen = sorted([o for o in out if o["scans"]], key=lambda o: -o["scans"])
+    return seen + [o for o in out if not o["scans"] and o["key"] != "unknown"]
 
 
 _CACHE = {"at": 0.0, "map": None}
@@ -214,7 +303,8 @@ def load(sb, excluded=lambda repo: False, page=500, cap=20000):
     rows, start = [], 0
     try:
         while start < cap:
-            part = (sb.table("reports").select("created_at,repo,score,stack:data->stack,eval:data->>eval,deleted:data->>deleted")
+            part = (sb.table("reports").select("created_at,repo,score,built:data->>built_with,stack:data->stack,"
+                                               "eval:data->>eval,deleted:data->>deleted")
                     .order("created_at", desc=False).range(start, start + page - 1).execute().data) or []
             rows.extend(part)
             if len(part) < page:
@@ -288,6 +378,28 @@ def render(m):
                   f'<div style="display:flex;align-items:center;gap:8px"><div style="font-size:24px;font-weight:800">{_pct(a["pct"])}</div>'
                   f'<span class="chev">&#9662;</span></div></div></summary>{rows}</details>')
     cards += '</div>'
+    # By AI builder (step 1 of PLATFORM-COVERAGE-PLAN.md): one fold-out per platform, busiest first.
+    bl = ""
+    for b in m.get("builders") or []:
+        st = "ready" if (b["pct"] or 0) >= 90 else ("partly" if (b["pct"] or 0) >= 50 else "not_yet")
+        lab, bg, fg, dot = _PILL[st] if b["scans"] else ("No scans yet", "#F1EFE8", "#5F5E5A", "&#9898;")
+        avg = "–" if b["avg"] is None else "FDCBA"[int(round(b["avg"]))]
+        meta = (f'{b["scans"]} real scan{"" if b["scans"] == 1 else "s"} &middot; {b["apps"]} app{"" if b["apps"] == 1 else "s"} '
+                f'&middot; avg grade {avg}') if b["scans"] else "not seen in real scans yet"
+        src = f' <span class="note">(source: {e(b["source"])})</span>' if b.get("source") else ""
+        bl += (f'<details class="card area"><summary><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'
+               f'<div><div style="font-size:15px;font-weight:700">{e(b["label"])}</div><div class="note">{meta}</div></div>'
+               f'<div style="display:flex;align-items:center;gap:8px"><span class="pill" style="background:{bg};color:{fg}">{dot} {lab}</span>'
+               f'<div style="font-size:20px;font-weight:800">{_pct(b["pct"])}</div><span class="chev">&#9662;</span></div></div></summary>'
+               f'<div class="row"><div><div><strong>Usually builds with:</strong> {e(b["usual"])}{src}</div>'
+               + (f'<div style="margin-top:.2rem"><strong>Verilay\'s gap:</strong> {e(b["gap"])}</div>' if b.get("gap") else "")
+               + '</div></div></details>')
+    builders = ('<h2 style="margin-top:1.4rem">By AI builder</h2>'
+                '<div class="note" style="margin-bottom:.4rem">How ready Verilay is for apps made with each builder, from the '
+                'technologies those real scans used. <strong>What it means for you:</strong> on a &#128308; Not yet builder, a scan '
+                'can miss or misjudge things because Verilay has no practice app for that kind of app yet: expected, and the next '
+                'thing to build. A mistake on a &#128994; Ready builder is a real bug to fix.</div>'
+                + (bl or '<div class="card">No real scans yet.</div>'))
     todo = sorted([t for t in m["techs"] if t["status"] != "ready" and t["scans"]], key=lambda t: -(t["scans"] * (4 - t["points"])))
     nxt = ('<div class="card"><div style="font-weight:700;margin-bottom:.2rem">Biggest gains next</div>'
            + ("".join(f'<div>&bull; {e(t["label"])}: {e(_reason(t))}</div>' for t in todo[:5]) or "<div>Nothing open.</div>")
@@ -305,7 +417,7 @@ def render(m):
     det += "".join(f'<tr><td>{e(d)}</td><td>{e(lbl)}</td><td class="note">{e(area)}</td></tr>' for d, lbl, area in m["timeline"])
     det += (f'</table><div class="note" style="margin-top:.4rem">{m["real_scans"]} real scans read; {m["unmatched"]} had a stack '
             'Verilay could not place in any part.</div></details>')
-    return head + cards + nxt + det
+    return head + cards + builders + nxt + det
 
 
 PAGE_CSS = (".grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}"
