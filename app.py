@@ -159,7 +159,7 @@ load_dotenv()
 GITHUB_TOKEN      = os.getenv("GITHUB_TOKEN", "")
 # Stamped on every cached analysis (verilay_scancache.py). BUMP IT whenever a rule, a prompt, the scoring or the
 # way results are built changes, so no reused result can ever come from older logic.
-ANALYSIS_VERSION = "2026-11-29.2"   # .2: item 66 (a role checked in code but given out elsewhere is a note)  # .1: item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
+ANALYSIS_VERSION = "2026-11-30.1"   # item 67 (a finding that calls itself fine; public features open on purpose) + item 70 (keys in documents)  # .2: item 66 (a role checked in code but given out elsewhere is a note)  # .1: item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
 app = Flask(__name__)
@@ -1300,6 +1300,94 @@ def demote_role_set_elsewhere(layers):
     return layers
 
 
+# Item 67a (29-30 Nov 2026): a finding whose own explanation clears it ("this check is sound", "which makes it a valid
+# role check", "which is fine for a small single-box setup") still counted (practice app 15 critical; a PHP portal's
+# warning). Such a finding drops one level: critical -> warning always; warning -> note only when nothing after the
+# clearing words points to a remaining problem ("but", "however", "missing"...).
+_SELF_CLEARED = _re.compile(
+    r"(?i)\b(?:which|this|that|it)\s+(?:is|are|makes it|would be)\s+(?:a\s+|an\s+)?(?:perfectly\s+|generally\s+|"
+    r"technically\s+)?(?:fine|acceptable|sound|valid|correct|reasonable|appropriate)\b|"
+    r"\b(?:check|approach|design|setup|pattern|choice|handling)\s+(?:is|looks)\s+(?:sound|valid|fine|acceptable|correct)\b|"
+    r"\bcannot be forged\b")
+_STILL_A_PROBLEM = _re.compile(r"(?i)\b(?:but|however|although|except|missing|unchecked|not\s+(?:checked|validated|"
+                               r"escaped|protected|limited)|without)\b")
+SELF_CLEARED_NOTE = "Verilay's own explanation above says this part is fine, so it is shown as a note, not a problem."
+
+
+def demote_self_cleared(layers):
+    for layer in layers or []:
+        if not isinstance(layer, dict):
+            continue
+        fs = (layer.get("expert") or {}).get("findings") or []
+        had = False
+        for f in fs:
+            if not (isinstance(f, dict) and f.get("severity") in ("critical", "warning")) or f.get("self_cleared"):
+                continue
+            detail = str(f.get("detail") or "")
+            m = _SELF_CLEARED.search(detail)
+            if not m:
+                continue
+            f["self_cleared"] = True
+            if f["severity"] == "critical":
+                f["severity"] = "warning"
+            elif not _STILL_A_PROBLEM.search(detail[m.end():]):
+                f["severity"] = "info"
+                if SELF_CLEARED_NOTE not in detail:
+                    f["detail"] = (detail.rstrip() + " " + SELF_CLEARED_NOTE).strip()
+            had = True
+        if had and not any(isinstance(f, dict) and f.get("severity") in ("critical", "warning") for f in fs):
+            layer["status"] = "passing"
+    return layers
+
+
+# Item 67b (29 Nov 2026, practice app 13, a public comment wall: graded D, fair C): "Comment endpoints are completely
+# open" (Auth) and "Anyone can post and read comments" (API) were both critical. A comment wall, guestbook, contact or
+# feedback form is open on purpose. Such a finding is at most a warning (spam and abuse are real, a missing login is not
+# the problem), and the same point in a second area becomes a note. Anything about admin, other people's data, payments
+# or changing or deleting stays as it is.
+_OPEN_TO_ALL = _re.compile(r"(?i)\b(?:anyone|anybody|any caller|any visitor|the public)\s+can\s+(?:post|read|write|submit|"
+                           r"view|add|see|send|leave)\b|\bcompletely open\b|\b(?:open|public)\s+to\s+(?:anyone|everyone|the "
+                           r"internet)\b|\bno\s+(?:authentication|auth|login|sign[- ]?in)\b|\bwithout\s+(?:any\s+)?"
+                           r"(?:authentication|login|sign[- ]?in)\b")
+_PUBLIC_FEATURE = _re.compile(r"(?i)\b(?:comments?|guest ?book|contact (?:form|page|endpoint)s?|feedback|message board|"
+                              r"(?:comment|message) wall|newsletter|wait ?list|public (?:page|form|feed|board|wall))\b")
+_NOT_JUST_PUBLIC = _re.compile(r"(?i)\badmin|\bdelet|\bedit\b|\bchange (?:or|and) delete|other (?:people|users|customers)|"
+                               r"someone else|private|personal (?:data|details)|payment|password|account")
+PUBLIC_FEATURE_NOTE = ("Same point as under {area}, counted once there.")
+
+
+def cap_public_feature_open(layers):
+    first_area = None
+    for layer in layers or []:
+        if not isinstance(layer, dict):
+            continue
+        fs = (layer.get("expert") or {}).get("findings") or []
+        had = False
+        for f in fs:
+            if not (isinstance(f, dict) and f.get("severity") in ("critical", "warning")):
+                continue
+            title, detail = str(f.get("title") or ""), str(f.get("detail") or "")
+            if not (_OPEN_TO_ALL.search(title) and _PUBLIC_FEATURE.search(title + " " + detail)
+                    and not _NOT_JUST_PUBLIC.search(title + " " + detail)):
+                continue
+            if first_area is None or first_area == layer.get("name"):
+                first_area = layer.get("name")
+                if f["severity"] == "critical":
+                    f["severity"] = "warning"
+                    f["public_feature_cap"] = True
+                    had = True
+            else:
+                f["severity"] = "info"
+                f["public_feature_cap"] = True
+                note = PUBLIC_FEATURE_NOTE.format(area=first_area)
+                if note not in detail:
+                    f["detail"] = (detail.rstrip() + " " + note).strip()
+                had = True
+        if had and not any(isinstance(f, dict) and f.get("severity") in ("critical", "warning") for f in fs):
+            layer["status"] = "passing"
+    return layers
+
+
 def apply_note_rules(layers, step1=None, secret_findings=None):
     """Every "this is a note, not a problem" rule, in one place (29 Nov 2026, item 68). Run on each area BEFORE it is
     streamed to the browser, and again on the full report before counting: the browser works out the grade from what it
@@ -1309,6 +1397,8 @@ def apply_note_rules(layers, step1=None, secret_findings=None):
     demote_coverage_notes(layers)                             # "not fully reviewed" is a note, not a warning (item 45)
     demote_no_signin_on_device(layers, step1)                 # on-device app: "no sign-in", trade-offs are notes (58, 62)
     demote_role_set_elsewhere(layers)                         # role checked, given out elsewhere: a note (item 66)
+    demote_self_cleared(layers)                               # the finding's own words say it's fine (item 67a)
+    cap_public_feature_open(layers)                           # a comment wall is open on purpose (item 67b)
     return layers
 
 
@@ -8935,7 +9025,7 @@ _NEXT = {
     "monitor": ("#E1F5EE", "#085041", "#1D9E75", "&#128737;", "/monitoring?src={src}#form"),
 }
 _NEXT_TEXT = {("fix", "report"): """<strong>Not sure how to fix these?</strong> <strong>Verilay Self Fix</strong> walks you through each fix with your AI builder, checks its replies, and rescans to confirm. Coming soon.""", ("monitor", "report"): """<strong>Keep it that way.</strong> <strong>Monitoring</strong> re-checks your app on a schedule and emails you when something new turns up: a new package problem, an exposed key, or a grade change. Coming soon.""",
-              ("monitor", "compare"): """<strong>Nice work.</strong> Want Verilay to keep watching so it stays this way? <strong>Monitoring</strong> emails you when something new turns up. Coming soon.""", ("fix", "compare"): """<strong>Some problems are still there or new.</strong> <strong>Verilay Self Fix</strong> would walk you through each fix with your AI builder and rescan to confirm. Coming soon."""}
+              ("monitor", "compare"): """Want Verilay to keep watching your app? <strong>Monitoring</strong> emails you when something new turns up. Coming soon.""", ("fix", "compare"): """<strong>Some problems are still there or new.</strong> <strong>Verilay Self Fix</strong> would walk you through each fix with your AI builder and rescan to confirm. Coming soon."""}
 
 
 def next_offer_for_report(kind, score, critical, warnings):
@@ -9002,8 +9092,9 @@ def compare_page(report_id):
     body += (f'<p style="font-size:13px;margin-top:1rem"><a href="/report/{esc(report_id)}" style="color:#534AB7;font-weight:600">'
              'Open the newer report &rarr;</a></p>')
     if not _current_uid():
-        body += ('<p class="sub">Only scans made in the same browser can be compared. <a href="/login" style="color:#534AB7;'
-                 'font-weight:600">Sign in</a> to compare scans from any device.</p>')
+        body += ('<p class="sub">Scans made in this browser are compared by themselves. On another device, paste your '
+                 'earlier report link on the new report, or <a href="/login" style="color:#534AB7;font-weight:600">sign in</a> '
+                 'so your scans follow you everywhere.</p>')
     if result.get("comparable"):
         if _compare_ask_open(data):
             chips = "".join(f'<button type="button" class="opt ask-chip">{esc(q)}</button>' for q in _compare_suggestions(sit, result))
@@ -9680,6 +9771,29 @@ def _accounts():
         print(f"/admin/users: accounts unavailable: {type(e).__name__}: {e}", flush=True)
         return None
     return sorted(out, key=lambda r: r[1], reverse=True)
+
+
+@app.route("/admin/coverage")
+def admin_coverage():
+    """The Coverage map (admin only, 30 Nov 2026): which kinds of apps Verilay is strong on and what is still to do,
+    with a readiness %. Built from real scans only; see verilay_coverage.py."""
+    if not _request_is_admin():
+        return "Not found", 404
+    import verilay_coverage as _cov
+    m = _cov.load(_sb, appcount_excluded) if _HAS_SUPABASE else _cov.build([], appcount_excluded)
+    body = (f'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" '
+            f'content="width=device-width,initial-scale=1"><title>Coverage map</title><style>body{{font-family:-apple-system,sans-serif;'
+            f'background:#f8f8f7;margin:0;padding:24px 16px;color:#1a1917}}.w{{max-width:1100px;margin:0 auto}}.card{{background:#fff;'
+            f'border:.5px solid #e5e3dc;border-radius:10px;padding:.7rem 1rem;margin:.5rem 0 1rem;font-size:14px;line-height:1.7}}'
+            f'.note{{color:#6b6966;font-size:12px;font-weight:400}}h2{{font-size:18px;margin:1.6rem 0 .3rem}}table{{border-collapse:collapse;'
+            f'width:100%;font-size:13px;background:#fff;display:block;overflow-x:auto}}td,th{{border-bottom:.5px solid #e5e3dc;padding:6px 8px;'
+            f'text-align:left;vertical-align:top}}th{{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6b6966}}'
+            f'a{{color:#534AB7}}{_cov.PAGE_CSS}</style></head><body><div class="w"><a href="/admin">&larr; Admin</a><h1>Coverage map</h1>'
+            f'<p class="note">How ready Verilay is for each kind of front end, back end, database and sign-in, and what is still to do. Real scans only; refreshed every 10 minutes.</p>'
+            f'{_cov.render(m)}</div></body></html>')
+    resp = Response(body, mimetype="text/html")
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 @app.route("/admin/users")
