@@ -267,17 +267,26 @@ def render(m):
             f'problems found, {e(LATEST_CHECK["fully_right"])} scans fully right, {e(LATEST_CHECK["false_alarms"])} false alarms.</div>'
             '<div class="note" style="margin-top:.3rem">&#128994; Ready: seen in real scans, has a practice app, its common problems '
             'tested, nothing open. &#128993; Partly ready. &#128308; Not yet. A planning number, not a security guarantee.</div></div>')
-    cards = '<div class="grid">'
+    # Moses (30 Nov): each part folds up, closed by default, so the page reads well on a phone.
+    cards = ('<div class="note" style="margin:.2rem 0 .5rem">Each part\'s % = how ready Verilay is for the technologies people '
+             'actually scan in that part. Every technology scores 4 points (seen in real scans, a practice app, its common '
+             'problems tested, nothing open), and counts in proportion to how many real scans used it. Tap a part to see why.</div>'
+             '<div class="grid">')
     for a in m["areas"]:
         rows = ""
+        cnt = {k: sum(1 for t in a["techs"] if t["status"] == k) for k in ("ready", "partly", "not_yet")}
+        counts = " &middot; ".join(f'{n} {lab}' for n, lab in ((cnt["ready"], "ready"), (cnt["partly"], "partly"),
+                                                                     (cnt["not_yet"], "not yet")) if n)
         for t in a["techs"]:
             lab, bg, fg, dot = _PILL[t["status"]]
             new = ' <span class="pill" style="background:#E6F1FB;color:#0C447C">NEW</span>' if t.get("new") else ""
             rows += (f'<div class="row"><span class="pill" style="background:{bg};color:{fg}">{dot} {lab}</span>'
                      f'<div><div style="font-weight:600">{e(t["label"])}{new}</div><div class="note">{e(_reason(t))}</div></div></div>')
-        cards += (f'<div class="card area"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">'
-                  f'<div><div style="font-size:17px;font-weight:700">{e(a["label"])}</div><div class="note">{e(a["desc"])}</div></div>'
-                  f'<div style="font-size:24px;font-weight:800">{_pct(a["pct"])}</div></div>{rows}</div>')
+        cards += (f'<details class="card area"><summary><div style="display:flex;justify-content:space-between;'
+                  f'align-items:center;gap:8px"><div><div style="font-size:17px;font-weight:700">{e(a["label"])}</div>'
+                  f'<div class="note">{e(a["desc"])}{(" &middot; " + counts) if counts else ""}</div></div>'
+                  f'<div style="display:flex;align-items:center;gap:8px"><div style="font-size:24px;font-weight:800">{_pct(a["pct"])}</div>'
+                  f'<span class="chev">&#9662;</span></div></div></summary>{rows}</details>')
     cards += '</div>'
     todo = sorted([t for t in m["techs"] if t["status"] != "ready" and t["scans"]], key=lambda t: -(t["scans"] * (4 - t["points"])))
     nxt = ('<div class="card"><div style="font-weight:700;margin-bottom:.2rem">Biggest gains next</div>'
@@ -299,7 +308,9 @@ def render(m):
     return head + cards + nxt + det
 
 
-PAGE_CSS = (".grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}"
+PAGE_CSS = (".grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}"
+            ".area summary{cursor:pointer;list-style:none}.area summary::-webkit-details-marker{display:none}"
+            ".chev{color:#6b6966;font-size:14px;transition:transform .15s}.area[open] .chev{transform:rotate(180deg)}"
             ".area .row{display:flex;gap:10px;align-items:flex-start;padding:.45rem 0;border-top:.5px solid #e5e3dc}"
             ".area .row:first-of-type{margin-top:.5rem}"
             ".pill{flex-shrink:0;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}")
