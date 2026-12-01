@@ -6054,7 +6054,7 @@ def self_monitor_health():
 
 # Blog routes — paste this into app.py before the sitemap route
 
-BLOG_POSTS = [
+import verilay_blog_posts_new as _blognew; BLOG_POSTS = _blognew.POSTS + [   # new posts live in their own file
     {
         "slug": "fix-it-with-ai-one-fix-at-a-time",
         "title": "Fix It With AI, Part 3: One Fix at a Time, With an Undo Point",
