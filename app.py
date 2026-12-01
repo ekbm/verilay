@@ -159,7 +159,7 @@ load_dotenv()
 GITHUB_TOKEN      = os.getenv("GITHUB_TOKEN", "")
 # Stamped on every cached analysis (verilay_scancache.py). BUMP IT whenever a rule, a prompt, the scoring or the
 # way results are built changes, so no reused result can ever come from older logic.
-ANALYSIS_VERSION = "2026-12-01.2"   # .2: item 78 (coverage notes only about unread code); .1: item 77 ("were not fully read" is a coverage note); .2: item 72 (Base44 rules as facts); .1: item 67 (a finding that calls itself fine; public features open on purpose) + item 70 (keys in documents)  # .2: item 66 (a role checked in code but given out elsewhere is a note)  # .1: item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
+ANALYSIS_VERSION = "2026-12-01.3"   # .3: item 80 (a repeat keeps the more serious finding); .2: item 78 (coverage notes only about unread code); .1: item 77 ("were not fully read" is a coverage note); .2: item 72 (Base44 rules as facts); .1: item 67 (a finding that calls itself fine; public features open on purpose) + item 70 (keys in documents)  # .2: item 66 (a role checked in code but given out elsewhere is a note)  # .1: item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
 app = Flask(__name__)
@@ -1517,15 +1517,21 @@ def mark_repeated_findings(layers):
             # fail quietly" (Config, another file) were both about SECRET_KEY missing: the same setting, missing or falling
             # back, in two areas is one problem.
             missing = bool(_MISSING_SETTING.search(str(f.get("title") or "")))
-            for other, ofile, onames, oquoted, osinks, ofiles, osecret, omissing in seen:
+            for idx, (other, ofile, onames, oquoted, osinks, ofiles, osecret, omissing, ofind) in enumerate(seen):
                 if other != name and ((quoted & oquoted) or (fname and fname == ofile and names & onames)
                                       or (sinks & osinks and files & ofiles)
                                       or (fname and fname == ofile and secret and osecret)
                                       or (names & onames and missing and omissing)):
-                    f["repeat_of"] = other
+                    # Item 80 (1 Dec 2026): one problem is counted once, and always at its MORE serious level. The
+                    # first one listed used to win, so a critical could be hidden behind a warning in another area.
+                    if _SEV_RANK.get(f.get("severity"), 0) > _SEV_RANK.get(ofind.get("severity"), 0):
+                        ofind["repeat_of"] = name
+                        seen[idx] = (name, fname, names, quoted, sinks, files, secret, missing, f)
+                    else:
+                        f["repeat_of"] = other
                     break
             else:
-                seen.append((name, fname, names, quoted, sinks, files, secret, missing))
+                seen.append((name, fname, names, quoted, sinks, files, secret, missing, f))
     return layers
 
 
@@ -9618,6 +9624,9 @@ def admin_scans():
     esc = _htmlmod.escape
     _scan_stats.update(skipped=0, complete=True)
     rows = [r for r in _scan_rows() if str(r.get("deleted")).lower() != "true"]
+    import verilay_admin_people as _ppl   # who ran each signed-in scan (item 79)
+    people, _only = _ppl.load(_sb if _HAS_SUPABASE else None, _accounts, _list_source_label), request.args.get("user", "")[:64]
+    rows = _ppl.filter_rows(rows, _only) if _only else rows
     _skipped, _complete = _scan_stats["skipped"], _scan_stats["complete"]
     today = datetime.utcnow().strftime("%Y-%m-%d")
     def kind(r):
@@ -9671,7 +9680,7 @@ def admin_scans():
                + '. Times are UTC (add 11 hours for Sydney in summer).</span>'
                + ('' if _complete else '<br><b style="color:#A32D2D">Fewer real scans than usual:</b> the newest 3,000 reports '
                   'were mostly test scans, so older real scans aren&rsquo;t shown. Nothing is lost; they are still saved.')
-               + '</div>')
+               + '</div>') + (_ppl.filter_banner(_only, people, len(rows)) if _only else "")
     lines = ""
     for r in rows:
         k = kind(r)
@@ -9696,7 +9705,7 @@ def admin_scans():
         if str(r.get("declined")).lower() == "true":
             extras.append('<b style="color:#A32D2D">AI declined to review</b>')
         if r.get("user_id"):
-            extras.append("signed in")
+            extras.append(_ppl.signed_in_html(r.get("user_id"), people))
         if r.get("compared"):
             extras.append("compared")
         if r.get("survey"):

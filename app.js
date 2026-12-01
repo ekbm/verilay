@@ -2008,9 +2008,19 @@ function markRepeatedFindings(layers) {
         var q = quoted.some(function(x) { return o.quoted.indexOf(x) > -1; });
         var n = fname && fname === o.file && names.some(function(x) { return o.names.indexOf(x) > -1; });
         var x = sinks.some(function(s) { return o.sinks.indexOf(s) > -1; }) && files.some(function(p) { return o.files.indexOf(p) > -1; });
-        if (q || n || x) { f.repeat_of = o.name; return; }
+        if (q || n || x) {
+          // item 80: always keep the MORE serious of the two (same rule as app.py)
+          var rank = {critical: 2, warning: 1};
+          if ((rank[f.severity] || 0) > (rank[o.f.severity] || 0)) {
+            o.f.repeat_of = l.name;
+            seen[i] = {name: l.name, file: fname, names: names, quoted: quoted, sinks: sinks, files: files, f: f};
+          } else {
+            f.repeat_of = o.name;
+          }
+          return;
+        }
       }
-      seen.push({name: l.name, file: fname, names: names, quoted: quoted, sinks: sinks, files: files});
+      seen.push({name: l.name, file: fname, names: names, quoted: quoted, sinks: sinks, files: files, f: f});
     });
   });
   return layers;
