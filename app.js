@@ -2798,7 +2798,7 @@ function startHereHTML(data, h, hasLayers, isPreview) {
       '<div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:' + (sevRed ? 'var(--rdt)' : 'var(--ort)') + '">Do this first</div>' +
       '<div style="font-size:16px;font-weight:700;margin:.15rem 0 .2rem;line-height:1.35">' + esc(f.title) + '</div>' +
       (why ? '<div style="font-size:13px;color:#444;line-height:1.5">' + esc(why) + '</div>' : '') +
-      (f.locked ? '<div style="margin-top:.6rem;font-size:13.5px;font-weight:600"><a href="#fixes-unlock" style="color:var(--pu)">&#128274; Unlock the fix prompts for this app (' + esc(data.unlock_price || 'A$2.99') + ')</a></div>' : '') +
+      (f.locked ? '<div style="margin-top:.6rem;font-size:13.5px;font-weight:600"><a href="#fixes-unlock" onclick="var f=document.querySelector(&quot;#fixes-unlock form&quot;);if(f){f.submit();return false}" style="color:var(--pu)">&#128274; Unlock the fix prompts for this app (' + esc(data.unlock_price || 'A$2.99') + ')</a></div>' : '') +
       (pr[0] ? '<button type="button" id="start-copy" style="margin-top:.6rem;background:var(--pu);color:#fff;border:0;border-radius:10px;padding:9px 16px;' +
                'font-size:14px;font-weight:600;font-family:inherit;cursor:pointer">' + esc(pr[1]) + '</button>' +
                '<span id="start-copied" style="display:none;font-size:13px;color:var(--grt);margin-left:8px">&#10003; Copied. Paste it into your AI chat.</span>' : '') +
@@ -3781,7 +3781,7 @@ function renderPart2(data) {
       html += '<div style="margin-top:.3rem;background:var(--bg);border-radius:6px;padding:.5rem .75rem;font-size:12px;font-family:monospace;color:var(--mut);white-space:pre-wrap;line-height:1.5">' + esc(VERILAY_GO_AHEAD) + '</div>';
       html += '<button id="fix-go-' + fi + '" type="button" style="margin-top:.35rem;font-size:12px;padding:4px 12px;border-radius:20px;border:0.5px solid var(--pu);background:var(--sur);color:var(--pu);cursor:pointer">Copy step 2</button>';
     }
-    if (f.locked) html += '<div style="font-size:12.5px;color:var(--pu);font-weight:600;margin-top:.5rem">&#128274; Fix prompt (Step 1 + Step 2): <a href="#fixes-unlock" style="color:var(--pu)">in the unlock below</a></div>';
+    if (f.locked) html += '<div style="font-size:12.5px;color:var(--pu);font-weight:600;margin-top:.5rem">&#128274; Fix prompt (Step 1 + Step 2): <a href="#fixes-unlock" onclick="var f=document.querySelector(&quot;#fixes-unlock form&quot;);if(f){f.submit();return false}" style="color:var(--pu)">unlock it (' + esc(data.unlock_price || 'A$2.99') + ')</a></div>';
     html += renderSelfCheck(f.check_detail);
     html += '</div></details>';
   });

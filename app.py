@@ -159,7 +159,7 @@ load_dotenv()
 GITHUB_TOKEN      = os.getenv("GITHUB_TOKEN", "")
 # Stamped on every cached analysis (verilay_scancache.py). BUMP IT whenever a rule, a prompt, the scoring or the
 # way results are built changes, so no reused result can ever come from older logic.
-ANALYSIS_VERSION = "2026-11-30.2"   # .2: item 72 (Base44 rules as facts); .1: item 67 (a finding that calls itself fine; public features open on purpose) + item 70 (keys in documents)  # .2: item 66 (a role checked in code but given out elsewhere is a note)  # .1: item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
+ANALYSIS_VERSION = "2026-12-01.2"   # .2: item 78 (coverage notes only about unread code); .1: item 77 ("were not fully read" is a coverage note); .2: item 72 (Base44 rules as facts); .1: item 67 (a finding that calls itself fine; public features open on purpose) + item 70 (keys in documents)  # .2: item 66 (a role checked in code but given out elsewhere is a note)  # .1: item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
 app = Flask(__name__)
@@ -1163,14 +1163,25 @@ def note_test_file_secrets(layers):
 
 # Item 45 (24 Nov 2026): "Frontend source not fully reviewed" was counted as a warning. A finding that only says an area
 # could not be (fully) reviewed is a note about coverage, not a problem in the app.
-_COVERAGE_NOTE = _re.compile(r"(?i)\b(?:not|never|couldn'?t|could not|cannot|can'?t)\b[^.]{0,30}\b(?:fully\s+)?"
-                             r"(?:reviewed|checked|provided|available|visible|confirmed|assessed|analy[sz]ed)\b|"
-                             r"\bnot enough (?:code|files)\b|\bpartial (?:view|review)\b|"
-                             # item 53 (24 Nov 2026): "Only part of the browser page code was read"
-                             r"\bonly (?:part|some|a portion|a fraction) of\b.{0,60}\b(?:read|reviewed|shown|seen|visible)\b|"
-                             r"\bpartly (?:read|reviewed|confirmed)\b|"
-                             # 24 Nov 2026, Verilay's own deep scan: "Much of the main server file was not read"
-                             r"\b(?:was|were|wasn'?t|weren'?t)\s+not\s+read\b|\b(?:wasn'?t|weren'?t)\s+read\b")
+_COV_SUBJ = (r"(?:files?|code|source|sources|folders?|areas?|layers?|parts?|modules?|sections?|pages?|screens?|logic|"
+             r"database|server|backend|frontend|config(?:uration)?|rules|migrations|schema|components?|tables?|protection)")
+_COV_VERB = r"(?:reviewed|checked|provided|available|visible|confirmed|assessed|analy[sz]ed|read|included|shown|seen)"
+# Item 78 (1 Dec 2026): only about what Verilay could not read or see. A real problem worded "X is not checked before
+# saving" stays a problem; "Frontend code not reviewed" or "Login flow not visible in reviewed code" is a note.
+_COVERAGE_NOTE = _re.compile(
+    r"(?i)\b(?:not|never)\s+(?:fully|completely|entirely)\s+" + _COV_VERB + r"\b|"
+    r"\b" + _COV_SUBJ + r"\b[^.]{0,40}\b(?:not|never|wasn'?t|weren'?t|isn'?t|aren'?t|couldn'?t|could not|cannot|can'?t)\b"
+    r"(?:\s+be)?(?:\s+(?:fully|completely|entirely))?\s+" + _COV_VERB + r"\b|"
+    r"\b(?:could not|couldn'?t|cannot|can'?t)\s+(?:be\s+)?(?:fully\s+)?(?:reviewed|assessed|analy[sz]ed|read)\b|"
+    r"\b(?:not|never)\s+(?:in|among|part of)\s+the\s+files\s+(?:read|provided|reviewed)\b|"
+    r"\bnot\s+(?:visible|shown|included|present|provided)\s+in\s+(?:the\s+|this\s+)?(?:reviewed\s+|read\s+|provided\s+)?(?:code|files?)\b|"
+    r"\bnot\s+shown\s+(?:here|to\s+be)\b|"
+    r"\b(?:can'?t|cannot|could\s+not)\s+be\s+confirmed\s+from\s+(?:this|the)\s+code\b|"
+    r"\b(?:not|never)\s+(?:confirmed|verified)\s+(?:in|from)\s+(?:the|this)\s+(?:reviewed\s+)?code\b|"
+    r"\bnot enough (?:code|files)\b|\bpartial (?:view|review)\b|"
+    r"\bonly (?:part|some|a portion|a fraction) of\b.{0,60}\b(?:read|reviewed|shown|seen|visible)\b|"
+    r"\bpartly (?:read|reviewed|confirmed)\b|"
+    r"\b(?:was|were|wasn'?t|weren'?t)\s+not\s+read\b|\b(?:wasn'?t|weren'?t)\s+read\b")
 
 
 # Item 58 (26 Nov 2026, from a real user's re-scan): an Android/web app that keeps its data on the phone, with no accounts

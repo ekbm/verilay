@@ -8,12 +8,11 @@ import datetime as _dt
 ENTRIES = [
     ("December 1, 2026", "Fairer grades, and re-scans that explain what changed", ["improve", "fix", "new"], [
         "<strong>Fairer grades.</strong> Verilay is better at telling a real problem from a normal design choice:",
-        "<ul style=\"margin:.3rem 0 0 1.1rem;font-size:13px;color:#4a4846;line-height:1.55\">"
-        "<li>Apps that keep their data on the phone are no longer marked down for choices that are normal for that kind of app.</li>"
-        "<li>Example passwords in guides and notes are flagged once, as &ldquo;check whether this is real&rdquo;, instead of as leaks.</li>"
-        "<li>A public comment wall or guestbook is no longer treated as a missing login.</li>"
-        "<li>Apps built with Base44 and Firebase are graded on the access rules they actually set.</li>"
-        "<li>One problem is counted once, even when it shows up in more than one area.</li></ul>",
+        "&bull; Apps that keep their data on the phone are no longer marked down for choices that are normal for that kind of app.",
+        "&bull; Example passwords in guides and notes are flagged once, as &ldquo;check whether this is real&rdquo;, instead of as leaks.",
+        "&bull; A public comment wall or guestbook is no longer treated as a missing login.",
+        "&bull; Apps built with Base44 and Firebase are graded on the access rules they actually set.",
+        "&bull; One problem is counted once, even when it shows up in more than one area.",
         "<strong>Re-scans explain what changed.</strong> Scan the same app again and the report shows what&rsquo;s no longer "
         "raised, what&rsquo;s still there and what&rsquo;s new, plus a plain &ldquo;why the grade changed&rdquo;. Scanned it "
         "before on another device? Paste your earlier report link to compare.",

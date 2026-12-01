@@ -811,7 +811,7 @@ def render_fixes_html(data, part="all"):
                     f'<div style="font-size:12px;color:#888">Effort: {_esc(f.get("estimated_effort", ""))}</div>'
                     f'{_prompt_block(f"fp{i}", prompt) if prompt else ""}'
                     + ('<div style="font-size:12.5px;color:#534AB7;font-weight:600;margin:.45rem 0">&#128274; Fix prompt (Step 1 + Step 2): '
-                       '<a href="#fixes-unlock" style="color:#534AB7">in the unlock below</a></div>' if f.get("locked") else "")
+                       '<a href="#fixes-unlock" onclick="var f=document.querySelector(&quot;#fixes-unlock form&quot;);if(f){f.submit();return false}" style="color:#534AB7">unlock it</a></div>' if f.get("locked") else "")
                     + f'{_selfcheck.render_for_fix(f)}</details>')
 
     dep_html = ""

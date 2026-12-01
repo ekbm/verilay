@@ -2,6 +2,32 @@
 
 Every improvement, fix and new feature of Verilay, in plain English, newest first. The same list is on the site: https://verilay.dev/changelog
 
+## December 1, 2026: Fairer grades, and re-scans that explain what changed
+
+`Improve` · `Fix` · `New`
+
+**Fairer grades.** Verilay is better at telling a real problem from a normal design choice:
+
+• Apps that keep their data on the phone are no longer marked down for choices that are normal for that kind of app.
+
+• Example passwords in guides and notes are flagged once, as “check whether this is real”, instead of as leaks.
+
+• A public comment wall or guestbook is no longer treated as a missing login.
+
+• Apps built with Base44 and Firebase are graded on the access rules they actually set.
+
+• One problem is counted once, even when it shows up in more than one area.
+
+**Re-scans explain what changed.** Scan the same app again and the report shows what’s no longer raised, what’s still there and what’s new, plus a plain “why the grade changed”. Scanned it before on another device? Paste your earlier report link to compare.
+
+**Clearer reports.** Fix prompts now explain the problem first, then suggest the smallest safe change, most serious first. The report says when Verilay could only read part of your app, and when a re-scan read exactly the same code as last time. If nothing could be checked, the report says so instead of showing a grade.
+
+**Fixed:** the grade on screen now always matches the saved report.
+
+**Privacy:** email addresses that appear in reports are now partly hidden (a***@example.com).
+
+**New prices from 1 December:** scans and re-scans stay free. The Fix pack (A$2.99 per app) unlocks every fix prompt and unlimited Ask Verilay questions for 7 days.
+
 ## November 3, 2026: Your plan
 
 `New`

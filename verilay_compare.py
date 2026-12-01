@@ -60,9 +60,14 @@ def _findings(report, skip):
             sev = (f.get("severity") or "").lower()
             title = (f.get("title") or "").strip()
             if sev in SEVERITIES and title:
-                out.append({"area": area, "title": title[:200], "severity": sev, "file": (f.get("file") or "")[:200],
+                out.append({"area": area, "title": title[:200], "severity": sev, "file": _clean_file(f.get("file"))[:200],
                             "detail": _first_sentence(f.get("detail"))})
     return out
+
+
+def _clean_file(name):
+    """A file name as people should see it: the AI sometimes writes "app.py (truncated)" (1 Dec 2026)."""
+    return re.sub(r"\s*\((?:truncated|partial|partly read|cut off)[^)]*\)\s*$", "", str(name or ""), flags=re.I)
 
 
 def _first_sentence(text, cap=200):
