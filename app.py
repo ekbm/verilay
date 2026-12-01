@@ -159,7 +159,7 @@ load_dotenv()
 GITHUB_TOKEN      = os.getenv("GITHUB_TOKEN", "")
 # Stamped on every cached analysis (verilay_scancache.py). BUMP IT whenever a rule, a prompt, the scoring or the
 # way results are built changes, so no reused result can ever come from older logic.
-ANALYSIS_VERSION = "2026-12-01.3"   # .3: item 80 (a repeat keeps the more serious finding); .2: item 78 (coverage notes only about unread code); .1: item 77 ("were not fully read" is a coverage note); .2: item 72 (Base44 rules as facts); .1: item 67 (a finding that calls itself fine; public features open on purpose) + item 70 (keys in documents)  # .2: item 66 (a role checked in code but given out elsewhere is a note)  # .1: item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
+ANALYSIS_VERSION = "2026-12-01.4"   # .4: item 81 (Supabase functions read as facts); .3: item 80 (a repeat keeps the more serious finding); .2: item 78 (coverage notes only about unread code); .1: item 77 ("were not fully read" is a coverage note); .2: item 72 (Base44 rules as facts); .1: item 67 (a finding that calls itself fine; public features open on purpose) + item 70 (keys in documents)  # .2: item 66 (a role checked in code but given out elsewhere is a note)  # .1: item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
 app = Flask(__name__)
@@ -4961,6 +4961,7 @@ def analyse_stream():
             authz_critical, _authz_warn = authz_severity_counts(authz_findings)
             try:    # Base44 access rules read as facts (item 72); the logic lives in verilay_base44_check.py
                 import verilay_base44_check as _b44; base44_block = _b44.prompt_block(_all_text if _all_text is not None else files)
+                import verilay_supabase_fn_check as _sfn; base44_block += _sfn.prompt_block(_all_text if _all_text is not None else files)   # item 81
             except Exception as _b44_err:
                 base44_block = ""; print(f"Base44 rules check skipped: {_b44_err}", flush=True)
 
