@@ -763,7 +763,7 @@ def stripe_webhook():
 
     try:
         if etype == "checkout.session.completed":
-            if obj.get("payment_status") != "paid":
+            if obj.get("payment_status") != "paid" and not _prompts.is_free_fix_pack(obj):
                 print(f"[webhook] {eid} completed but unpaid — ignored.", flush=True)
                 return jsonify({"ok": True, "ignored": "unpaid"})
             if _prompts.is_prompt_session(obj):          # the A$2.99 fix-prompt unlock, never a deep scan

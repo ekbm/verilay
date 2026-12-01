@@ -301,7 +301,9 @@ def retrieve_paid_session(session_id):
         print("[billing] Session retrieved but could not be read as a dict.", flush=True)
         return None
     if s.get("payment_status") != "paid":
-        return None
+        import verilay_prompts           # a Fix pack given free with a 100%-off code (Stripe: "no_payment_required")
+        if not verilay_prompts.is_free_fix_pack(s):
+            return None
     return s
 
 

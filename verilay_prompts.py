@@ -145,11 +145,24 @@ def is_bigger_session(session):
     return ((session or {}).get("metadata") or {}).get("product") == BIGGER_PRODUCT
 
 
+def is_free_fix_pack(session):
+    """A Fix pack given away with a 100%-off promotion code (1 Dec 2026, a thank-you for feedback). Stripe completes
+    such a checkout with payment_status "no_payment_required", not "paid". Only the Fix pack, never the bigger scan,
+    and only when Stripe itself says the total is 0 because of a discount."""
+    s = session or {}
+    return ((s.get("metadata") or {}).get("product") == PRODUCT and s.get("payment_status") == "no_payment_required"
+            and s.get("amount_total") == 0 and ((s.get("total_details") or {}).get("amount_discount") or 0) > 0)
+
+
+def counts_as_paid(session):
+    return (session or {}).get("payment_status") == "paid" or is_free_fix_pack(session)
+
+
 def record(sb, session, event_id=None, now=None):
     """Write the unlock once (a duplicate stripe_session_id is the normal, expected path: the webhook and the success
     page both call this). Returns the row, or None. Raises only on a real database failure, so the webhook can ask
     Stripe to retry."""
-    if sb is None or not is_prompt_session(session) or session.get("payment_status") != "paid":
+    if sb is None or not is_prompt_session(session) or not counts_as_paid(session):
         return None
     meta = session.get("metadata") or {}
     details = session.get("customer_details") or {}
