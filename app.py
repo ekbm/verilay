@@ -1125,7 +1125,7 @@ _REPEAT_NAME = _re.compile(r"\b[A-Z][A-Z0-9]*_[A-Z0-9_]{2,}\b")
 _REPEAT_QUOTED = _re.compile("[\"'`“‘]([^\"'`”’\n]{8,80})[\"'`”’]")
 _REPEAT_FILE = _re.compile(r"[\w.\-/]+\.\w+")
 # A long dotted name such as request.auth.token.staff (4+ parts) names one specific check; shorter ones like
-# req.session.userId are too common to tell two problems apart (8 Nov 2026, accuracy check app 15).
+# req.session.userId are too common to tell two problems apart (8 Nov 2026).
 _REPEAT_PATH = _re.compile(r"\b[A-Za-z_]\w*(?:\.[A-Za-z_]\w*){3,}\b")
 
 
@@ -4122,7 +4122,7 @@ def analyse_step2(files, repo_name, scan_block=""):
                              _STEP2_LAYERS, "step2")
 
 
-# Row level security switched on in the app's SQL files (8 Nov 2026, accuracy check app 07). The API/Frontend pass is not
+# Row level security switched on in the app's SQL files (8 Nov 2026). The API/Frontend pass is not
 # always shown the SQL files, so it once warned that a table's access rules were "not in the files read" although they were.
 # This tells it, in one line outside the code, which tables have row level security on. Deterministic, no AI.
 _RLS_ON = _re.compile(r"alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?([\w\".]+)\s+enable\s+row\s+level\s+security", _re.I)
@@ -9985,7 +9985,7 @@ def _pricing_intro_after():
             f'<div {tick}>&#10003; <strong>Every problem shown free</strong>, in plain English</div>'
             f'<div {tick}>&#10003; <strong>Check it yourself</strong> steps for each one</div>'
             f'<div {tick}>&#10003; <strong>Re-scans free</strong>, to see what&rsquo;s fixed</div>'
-            f'<div {tick}>&#10003; <strong>Checked every week</strong> against 24 practice apps before any update</div></div>'
+            f'<div {tick}>&#10003; <strong>Checked before every update</strong> against 30+ practice apps</div></div>'
             '<h2 style="font-size:18px;margin:1.2rem 0 .3rem">Which scan fits your app?</h2>'
             '<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14px;background:#fff;border:.5px solid #e5e3dc;border-radius:10px">'
             '<tr><th style="text-align:left;padding:8px 10px;font-size:12px;color:#6b6966">Your app</th>'
