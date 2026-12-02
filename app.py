@@ -89,6 +89,7 @@ import verilay_notify as notify
 import verilay_self_monitor as self_monitor
 import verilay_deepreport as deepreport
 import verilay_discovery as discovery_mod
+import verilay_report_notes as reportnotes
 # The paid path — pricing page, Stripe checkout, webhook, sign-in, account.
 # Kept in its own modules so the free tool below is unchanged by it. If these
 # imports fail the free app must still boot: nobody losing a free analysis
@@ -5353,6 +5354,7 @@ def run_step4():
         # Say which part of the app (and which detected technology) each fix is about. A separate small step,
         # checked against closed lists; on any failure the fixes are left exactly as written (verilay_fixtags.py).
         with_model(_m4, fixtags.tag_fixes)(result.get("top_fixes"), data.get("stack"), call_claude_text, findings)
+        reportnotes.add_missing_package_fix(result, _rd if report_id else None)   # item 87: a critical package problem gets its own fix
         if "haiku" in _m4 and after_pro_launch():
             # From 1 Dec 2026: every fix is kept, but the prompt text is locked until paid: A$2.99 per app for 7 days,
             # re-scans included (verilay_prompts.py). The full fixes stay on the server in "locked_fixes".
@@ -5543,7 +5545,7 @@ def unlock_box_html(report_id, n):
             f'<form method="post" action="/prompts/checkout" style="margin:0"><input type="hidden" name="report_id" value="{esc(report_id)}">'
             f'<button type="submit" style="background:#534AB7;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;'
             f'font-weight:600;font-family:inherit;cursor:pointer">Get the Fix pack, {esc(price)} &rarr;</button>'
-            '<span style="font-size:12px;color:#3C3489;margin-left:8px">One-off payment, card or Apple/Google Pay</span></form>'
+            '<span style="font-size:12px;color:#3C3489;margin-left:8px">One-off payment on Stripe&rsquo;s secure page: you&rsquo;re only charged when you press Pay there</span></form>'
             '<div style="font-size:12.5px;color:#3C3489;margin-top:10px;opacity:.85">Scanning stays free for everyone. The Fix pack keeps '
             'Verilay running and improving.</div></div>')
 
@@ -8902,6 +8904,7 @@ def save_report_route():
         # Everything in a browser-saved report (grade included) came from the browser, so it can
         # never earn an app-directory listing or stamp (see verilay_directory.scan_verdict).
         data["_client_saved"] = True
+        reportnotes.regrade_saved_copy(data, mark_repeated_findings, grade_from_counts, grade_with_unchecked, grade_with_coverage)  # item 86
         if existing_id:
             # Replacing a saved report needs the manage token (or the owning account).
             if not _can_write_report(str(existing_id)):
@@ -9533,7 +9536,7 @@ def _scan_rows(limit=60):
             "files:data->>files_read,notchecked:data->layers_not_checked,built:data->>built_with,compared:data->comparison->>grade_after,"
             "survey:data->pro_survey->>at,deleted:data->>deleted,incomplete:data->analysis_incomplete,country:data->>country,"
             "rating:data->>feedback_helpful,came_from:data->>came_from,eval:data->>eval,declined:data->>ai_declined,"
-            "vcode:data->verilay_code->>markers")
+            "vcode:data->verilay_code->>markers,copy:data->>_client_saved")
     try:
         # Verilay's own test scans stay out, however many came in between (13 Nov 2026: about 170 test scans on 11-12 Nov
         # filled a fixed 180-row window, so the page showed only 7 real scans). How many were skipped is shown on the page.
@@ -9633,7 +9636,7 @@ def admin_scans():
     def kind(r):
         return "Deep" if str(r.get("deep")).lower() == "true" else ("Pro" if r.get("tier") == "pro" else "Free")
     colour = {"Free": ("#F1EFE8", "#444441"), "Pro": ("#EEEDFE", "#3C3489"), "Deep": ("#E1F5EE", "#085041")}
-    todays = [r for r in rows if str(r.get("created_at") or "").startswith(today)]
+    todays = [r for r in rows if str(r.get("created_at") or "").startswith(today) and not reportnotes.is_browser_copy(r)]
     counts = {}
     for r in todays:
         counts[kind(r)] = counts.get(kind(r), 0) + 1
@@ -9669,7 +9672,7 @@ def admin_scans():
         countries += (f'<br><b>Apps improved</b> (all time): {_imp} re-checked with a better grade '
                       f'<span class="note">({"on the homepage" if _imp >= _floor else f"shows on the homepage at {_floor}"};'
                       ' each app once; your own apps left out)</span>')
-    returning = mark_returning(rows)
+    returning = mark_returning([r for r in rows if not reportnotes.is_browser_copy(r)])   # item 86
     countries += (f'<br><b>Came back</b> (these scans): {len(returning)} scan{"" if len(returning) == 1 else "s"} of an app scanned before'
                   ' <span class="note">(&#8635; in Notes: a sign they tried the fixes)</span>' if returning else "")
     summary = (f'<div class="card"><b>Today (UTC):</b> {len(todays)} scan{"" if len(todays) == 1 else "s"}'
@@ -9699,7 +9702,7 @@ def admin_scans():
         areas = (f'{6 - len(nc)} of 6' if not inc and r.get("input_method") != "url" else "–")
         built = (f'<span title="{esc(str(r.get("built") or "")[:300])}">{esc(built_label(r.get("built")))}</span>'
                  if r.get("built") else "")
-        extras = []
+        extras = ['<span class="note" title="Saved from the page by the browser, not a new scan">browser copy, not a scan</span>'] if reportnotes.is_browser_copy(r) else []
         if r.get("id") in returning:
             was = returning[r.get("id")]
             extras.append(f'<b style="color:#534AB7">&#8635; scanned again</b>' + (f' (was {esc(was)})' if was else ""))
@@ -10480,6 +10483,8 @@ a:focus-visible,summary:focus-visible,details:focus-visible{{outline:2px solid #
   <div class="sb"><div class="sn" style="color:#EF9F27">{_warn}</div><div class="sl">Warnings</div></div>
   <div class="sb"><div class="sn" style="color:{'#1D9E75' if is_preview or _areas_ok == _areas_total else '#5F5E5A'}">{_areas}</div><div class="sl">Areas checked</div></div>
 </div>""")
+    out.append(reportnotes.payment_banner_html(request.args, raw_data) + reportnotes.critical_sources_html(raw_data)   # items 88, 87, 89
+               + reportnotes.deep_offer_html(raw_data, size_advice(raw_data), billing.price_label() if billing else "A$19", prompts_unlock.bigger_price_label() if prompts_unlock else "A$4.99", bool(billing and billing.PAYWALL_ENABLED)))
 
     out = _B["offer"]
     # "Compared with your earlier scan": one small line to the compare page (25 Oct 2026), not the whole comparison.
@@ -10994,7 +10999,7 @@ def _js_version():
     try:
         p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app.js")
         with open(p, "rb") as fh:
-            return hashlib.sha256(fh.read()).hexdigest()[:10]
+            return hashlib.sha256(fh.read() + reportnotes.extra_js(os.path.dirname(p)).encode("utf-8")).hexdigest()[:10]
     except Exception:
         return "dev"
 
@@ -11763,7 +11768,7 @@ def serve_js():
     js_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'app.js')
     try:
         with open(js_path, 'r', encoding='utf-8') as f:
-            js_content = f.read()
+            js_content = f.read() + reportnotes.extra_js(os.path.dirname(js_path))
         return Response(js_content, mimetype='application/javascript',
             headers={'Cache-Control': 'public, max-age=31536000, immutable'})
     except Exception as e:

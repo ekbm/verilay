@@ -2173,6 +2173,7 @@ function updateHealthDisplay() {
   var grid = document.getElementById('health-grid');
   if (grid) {
     grid.innerHTML = healthCardsHTML(h, true);
+    var _cs = document.getElementById('crit-sources'); if (_cs && typeof criticalSourcesHTML === 'function') _cs.innerHTML = inc.length ? '' : criticalSourcesHTML(currentReport, h) + (typeof deepOfferHTML === 'function' ? deepOfferHTML(currentReport) : '');   // items 87, 89
     if (inc.length && grid.lastElementChild) {
       // The grade card must not show a letter that was worked out from only some of the layers.
       grid.lastElementChild.style.background = '#F1EFE8';
@@ -2759,7 +2760,7 @@ function unlockBoxHTML(data) {
     '<li>Right here on this report: no second scan, no sign-up</li></ul>' +
     (rid ? '<form method="post" action="/prompts/checkout" style="margin:0"><input type="hidden" name="report_id" value="' + rid + '">' +
            '<button type="submit" style="background:var(--pu);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer">Get the Fix pack, ' + price + ' &rarr;</button>' +
-           '<span style="font-size:12px;color:var(--put);margin-left:8px">One-off payment, card or Apple/Google Pay</span></form>'
+           '<span style="font-size:12px;color:var(--put);margin-left:8px">One-off payment on Stripe&rsquo;s secure page: you&rsquo;re only charged when you press Pay there</span></form>'
          : '<div style="font-size:13px;color:var(--put)">Saving your report&hellip; the unlock button appears in a moment.</div>') +
     '<div style="font-size:12.5px;color:var(--put);margin-top:10px;opacity:.85">Scanning stays free for everyone. The Fix pack keeps Verilay running and improving.</div></div>';
 }
@@ -2808,7 +2809,7 @@ function startHereHTML(data, h, hasLayers, isPreview) {
       '<div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:' + (sevRed ? 'var(--rdt)' : 'var(--ort)') + '">Do this first</div>' +
       '<div style="font-size:16px;font-weight:700;margin:.15rem 0 .2rem;line-height:1.35">' + esc(f.title) + '</div>' +
       (why ? '<div style="font-size:13px;color:#444;line-height:1.5">' + esc(why) + '</div>' : '') +
-      (f.locked ? '<div style="margin-top:.6rem;font-size:13.5px;font-weight:600"><a href="#fixes-unlock" onclick="var f=document.querySelector(&quot;#fixes-unlock form&quot;);if(f){f.submit();return false}" style="color:var(--pu)">&#128274; Unlock the fix prompts for this app (' + esc(data.unlock_price || 'A$2.99') + ')</a></div>' : '') +
+      (f.locked ? '<div style="margin-top:.6rem;font-size:13.5px;font-weight:600"><a href="#fixes-unlock" onclick="var f=document.querySelector(&quot;#fixes-unlock form&quot;);if(f){f.submit();return false}" style="color:var(--pu)">&#128274; Unlock the fix prompts for this app (' + esc(data.unlock_price || 'A$2.99') + ')</a> <span style="font-weight:400;font-size:12px;color:var(--mut)">opens Stripe checkout</span></div>' : '') +
       (pr[0] ? '<button type="button" id="start-copy" style="margin-top:.6rem;background:var(--pu);color:#fff;border:0;border-radius:10px;padding:9px 16px;' +
                'font-size:14px;font-weight:600;font-family:inherit;cursor:pointer">' + esc(pr[1]) + '</button>' +
                '<span id="start-copied" style="display:none;font-size:13px;color:var(--grt);margin-left:8px">&#10003; Copied. Paste it into your AI chat.</span>' : '') +
@@ -3035,7 +3036,7 @@ function renderReport(data) {
   html += '</div>';
   html += '<div style="font-size:13px;color:var(--mut);margin-bottom:.65rem">' + esc(data.built_with||'') + '  .  ' + (data.files_read||0) + ' files  .  ' + (data.generated_at||'') + '</div>';
   html += '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.65rem">' + pills + '</div>';
-  html += '<div class="hg" id="health-grid">' + healthCardsHTML(h, hasLayers, isPreview) + '</div></div>';
+  html += '<div class="hg" id="health-grid">' + healthCardsHTML(h, hasLayers, isPreview) + '</div><div id="crit-sources"></div></div>';
 
   var detailsHtml = html.slice(detailsStart);          // repo, stack and the numbers: in "More" (Scan details)
   html = html.slice(0, detailsStart);
@@ -3791,7 +3792,7 @@ function renderPart2(data) {
       html += '<div style="margin-top:.3rem;background:var(--bg);border-radius:6px;padding:.5rem .75rem;font-size:12px;font-family:monospace;color:var(--mut);white-space:pre-wrap;line-height:1.5">' + esc(VERILAY_GO_AHEAD) + '</div>';
       html += '<button id="fix-go-' + fi + '" type="button" style="margin-top:.35rem;font-size:12px;padding:4px 12px;border-radius:20px;border:0.5px solid var(--pu);background:var(--sur);color:var(--pu);cursor:pointer">Copy step 2</button>';
     }
-    if (f.locked) html += '<div style="font-size:12.5px;color:var(--pu);font-weight:600;margin-top:.5rem">&#128274; Fix prompt (Step 1 + Step 2): <a href="#fixes-unlock" onclick="var f=document.querySelector(&quot;#fixes-unlock form&quot;);if(f){f.submit();return false}" style="color:var(--pu)">unlock it (' + esc(data.unlock_price || 'A$2.99') + ')</a></div>';
+    if (f.locked) html += '<div style="font-size:12.5px;color:var(--pu);font-weight:600;margin-top:.5rem">&#128274; Fix prompt (Step 1 + Step 2): <a href="#fixes-unlock" onclick="var f=document.querySelector(&quot;#fixes-unlock form&quot;);if(f){f.submit();return false}" style="color:var(--pu)">unlock it (' + esc(data.unlock_price || 'A$2.99') + ')</a> <span style="font-weight:400;font-size:12px;color:var(--mut)">opens Stripe checkout</span></div>';
     html += renderSelfCheck(f.check_detail);
     html += '</div></details>';
   });
