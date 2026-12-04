@@ -28,6 +28,7 @@ Design rules, all deliberate:
 """
 
 import base64
+import hashlib
 import json
 import math
 import re
@@ -100,6 +101,29 @@ class Rule:
     compiled: Optional[re.Pattern] = field(default=None, repr=False)
 
 
+# Google's own public keys: the keys YouTube's website and apps use, copied by open-source YouTube clients (the NewPipe
+# family). They belong to Google, not to the app's owner: there is nothing to move or restrict (4 Dec 2026: an
+# open-source music app got a critical for one). Kept as SHA-256 fingerprints so this file holds no key-shaped text.
+PUBLIC_GOOGLE_KEY_SHA256 = {
+    "2bea43e3f40eb708710f40552321c9486c28bca9b61ac45eac3afacf6006381f",   # YouTube's BotGuard / PoToken key
+    "31043aae8be22df7c8159c11f0b029a8a0da56817f00ea996a37cc48db57482c",   # YouTube web
+    "01b6940ca3815a06cd99492526ba251b12939e64bcc02c10c0cf0d2d000e3673",   # YouTube Android
+    "961991da3ab8c4db5cba3f1289b1a79b2413a7c262cbc4936050660c309dfc2e",   # YouTube iOS
+    "fc5fe3f49674c80d68c791a66b98ceed79eeadea999d9af362c01641f31b5cc1",   # YouTube Music web
+}
+
+
+def _is_public_google_key(value: str) -> bool:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest() in PUBLIC_GOOGLE_KEY_SHA256
+
+
+def _random_enough_openai(value: str) -> bool:
+    """A real OpenAI key body mixes capitals and digits; text like 'msk-files-synced-through-...' (lower-case words
+    joined by hyphens) does not (4 Dec 2026: 33 Microsoft known-issue ids were reported as keys, an F)."""
+    body = value[3:]
+    return bool(re.search(r"[0-9]", body) and re.search(r"[A-Z]", body))
+
+
 # ── The pattern set ────────────────────────────────────────────────────────────
 
 RULES: List[Rule] = [
@@ -126,7 +150,7 @@ RULES: List[Rule] = [
     # Negative lookahead on "ant-": an Anthropic key (sk-ant-...) also satisfies
     # the generic sk- shape, and without this it gets reported twice under two names.
     Rule("OAI001", "OpenAI API Key",
-         r"sk-(?!ant-)(?:proj-)?[A-Za-z0-9\-_]{32,}", "critical",
+         r"(?<![A-Za-z0-9])sk-(?!ant-)(?:proj-)?[A-Za-z0-9\-_]{32,}", "critical",
          "An OpenAI API key is written directly into your code. Anyone who finds it can spend your credits.",
          "Delete it from the code, move it to an environment variable, and revoke the key at platform.openai.com."),
 
@@ -368,6 +392,20 @@ def scan_file(path: str, content: str) -> List[Finding]:
                         if "`" in line or not stripped.startswith("-----BEGIN"):
                             continue
                 if rule.needs_entropy and _shannon(value) < 3.5:
+                    continue
+                if rule.rule_id == "OAI001" and not _random_enough_openai(value):
+                    continue
+                if rule.rule_id in ("GCP001", "GEN001") and value.startswith("AIza") and _is_public_google_key(value):
+                    key = ("GCP003", path, lineno)
+                    if key not in seen:
+                        seen.add(key)
+                        findings.append(Finding(
+                            rule_id="GCP003", name="Google's own public YouTube key (not your secret)", severity="info",
+                            file=path, line=lineno, preview=_redact(value),
+                            plain=("This is a public key from Google's own YouTube website or app, which many open-source apps "
+                                   "use. It belongs to Google, not to you, so there is nothing to hide or move."),
+                            action="Nothing to do for security. If YouTube changes it, the parts of your app that use it may stop working.",
+                        ))
                     continue
                 # Supabase keys are JWTs. The anon key is correct by design, and the
                 # service_role key is already reported as SUPA001 with a far better
