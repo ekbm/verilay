@@ -44,10 +44,11 @@ POSTS = [
 <p>The AI changed three things when I asked for one, so I added: <em>one change at a time.</em> It said a fix was "done" when it had only changed the code, not checked it, so I added: <em>tell me how you checked it.</em> My site went down for about an hour after a change that worked perfectly on my computer but not on the server, so I added a check that runs before every update.</p>
 <p>That's the engineer's habit hiding in a rules file: <strong>when something goes wrong, change the process, not just the code.</strong> A rules file is where the AI's process lives.</p>
 <h2>What to put in it</h2>
-<p>Four short sections. For our food delivery app:</p>
+<p>Five short sections. For our food delivery app:</p>
 <p><strong>1. What this app is.</strong> Who uses it, and what data it keeps. "Customers order food. We store names, addresses, phone numbers and order history. Restaurants see only their own orders." One paragraph is enough. It tells the AI what's precious before it touches anything.</p>
 <p><strong>2. How to work.</strong> The engineer's habits:</p>
 <ul>
+<li>Before starting, repeat back in a sentence or two what you understood I want. The AI often doesn't know it misunderstood, and this catches it before any code changes.</li>
 <li>Before changing anything, explain in plain English what you'll change and what it could break.</li>
 <li>One change at a time. (More on that in <a href="/blog/fix-it-with-ai-one-fix-at-a-time">Fix It With AI, Part 3</a>.)</li>
 <li>If you're unsure what I mean, ask. Don't guess.</li>
@@ -58,7 +59,8 @@ POSTS = [
 <li>Never switch off row level security on a table, or make a table readable by everyone.</li>
 <li>Never delete data, or change how payments or sign-in work, without asking.</li>
 </ul>
-<p><strong>4. What "done" means.</strong> "Tell me exactly how you checked it works, including what happens for a user who <em>shouldn't</em> be allowed to do it."</p>
+<p><strong>4. Not your job.</strong> Tell it what to leave alone: pages you didn't mention, new services, code that isn't part of the task. Remember the AI that changed three things when I asked for one? This is the rule for that.</p>
+<p><strong>5. What "done" means.</strong> "Tell me exactly how you checked it works, including what happens for a user who <em>shouldn't</em> be allowed to do it."</p>
 <h2>A template you can copy</h2>
 <p>Paste this into your builder's rules (Lovable Instructions, replit.md, Bolt Project knowledge or CLAUDE.md), then change the first section to describe your own app.</p>
 <pre style="white-space:pre-wrap"><code>RULES FOR THIS APP (last checked: [date])
@@ -67,6 +69,7 @@ ABOUT THIS APP
 [Who uses it. What data it stores. Who should see what.]
 
 HOW TO WORK
+- Before you start, repeat back in one or two sentences what you understood I want. Wait for my OK.
 - Before changing anything, explain in plain English what you will change and what it could break. Wait for my OK.
 - Make one change at a time.
 - If my request is unclear, ask me. Don't guess.
@@ -77,10 +80,23 @@ NEVER DO THESE WITHOUT ASKING ME FIRST
 - Delete data, or change payments, sign-in or who can see what.
 - Add a new package or service.
 
+NOT YOUR JOB (don't do these unless I ask)
+- Redesign pages or change wording I didn't mention.
+- "Tidy up" code that isn't part of this task.
+
 WHEN YOU SAY SOMETHING IS DONE
 - Tell me how you checked it works.
 - Tell me what happens when a signed-out user, or a different user, tries the same thing.</code></pre>
-<p>That's about 20 lines. Resist the urge to write 200.</p>
+<p>That's about 25 lines. Resist the urge to write 200.</p>
+<h2>I'm not the only one thinking this way</h2>
+<p>When I started this series, "give the AI an engineer's rules" was my own theory, built from my own mistakes. So it was reassuring to come across people building AI agents who had arrived at the same thinking from a completely different starting point.</p>
+<p>One example is <strong>Dr Eggbot</strong>, a community template for xAI's Grok Bot: a bot whose job is designing other bots. (<a href="https://mcp.so/grok-bot/dr-eggbot-v2" {_A}>the template</a>, checked 4 December 2026) Each bot it designs gets:</p>
+<ul>
+<li><strong>One clear job</strong>, and a written list of what it must <em>not</em> do.</li>
+<li><strong>Only the tools it needs</strong> for that job, nothing extra.</li>
+<li>For coding bots, a stricter standard that includes <strong>verified work</strong>: check it really works before calling it done.</li>
+</ul>
+<p>Different starting points, same conclusion: tell the AI what it's for, what to leave alone, and what "done" means. That doesn't prove rules always work, and as you'll see below, nothing can. But when people building AI agents and someone like me, learning from a pile of mistakes, end up in the same place, it's a good sign the idea is sound.</p>
 <h2>What makes rules work, and what doesn't</h2>
 <p><strong>Specific beats vague.</strong> "Be careful with security" changes nothing. "Never put a secret key in browser code" does. Anthropic's guide for Claude Code says the same: the more specific and concise your instructions, the more consistently they're followed. It also says to keep the file under 200 lines, because "longer files consume more context and reduce adherence." (<a href="https://code.claude.com/docs/en/memory" {_A}>Claude Code docs</a>)</p>
 <p><strong>Short beats complete.</strong> Replit warns that extremely large files may not be fully processed. (<a href="https://docs.replit.com/features/project-setup/replit-dot-md.md" {_A}>Replit docs</a>) A rule the AI skims past is worse than no rule, because you think you're covered.</p>
