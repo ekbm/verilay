@@ -9993,7 +9993,7 @@ def _pricing_intro_after():
             f'<div {tick}>&#10003; <strong>Every problem shown free</strong>, in plain English</div>'
             f'<div {tick}>&#10003; <strong>Check it yourself</strong> steps for each one</div>'
             f'<div {tick}>&#10003; <strong>Re-scans free</strong>, to see what&rsquo;s fixed</div>'
-            f'<div {tick}>&#10003; <strong>Checked before every update</strong> against 30+ practice apps &middot; <a href="/how-we-test" style="color:#534AB7">how we test</a></div></div>'
+            f'<div {tick}>&#10003; <strong>Checked before every update</strong> against 30+ practice apps &middot; <a href="/how-we-test" target="_blank" rel="noopener" style="color:#534AB7">how we test</a></div></div>'
             '<h2 style="font-size:18px;margin:1.2rem 0 .3rem">Which scan fits your app?</h2>'
             '<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14px;background:#fff;border:.5px solid #e5e3dc;border-radius:10px">'
             '<tr><th style="text-align:left;padding:8px 10px;font-size:12px;color:#6b6966">Your app</th>'

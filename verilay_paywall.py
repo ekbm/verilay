@@ -589,7 +589,7 @@ def deep_scan_landing():
   {_DEEP_HOW}
   {_DEEP_FIT}
   <div class="promise"><p><strong>Honest by design.</strong> We build apps with AI tools too, and we run
-  Verilay on our own apps first, and every update is tested against practice apps before it goes live (<a href="/how-we-test">how we test</a>). If part of your app couldn't be read, the report says so. And if a
+  Verilay on our own apps first, and every update is tested against practice apps before it goes live (<a href="/how-we-test" target="_blank" rel="noopener">how we test</a>). If part of your app couldn't be read, the report says so. And if a
   deep scan fails to run or gives no usable report, you get a full refund.</p></div>
   <div class="card" id="start">
     <form method="POST" action="/checkout">
