@@ -89,8 +89,8 @@ WHEN YOU SAY SOMETHING IS DONE
 - Tell me what happens when a signed-out user, or a different user, tries the same thing.</code></pre>
 <p>That's about 25 lines. Resist the urge to write 200.</p>
 <h2>I'm not the only one thinking this way</h2>
-<p>When I started this series, "give the AI an engineer's rules" was my own theory, built from my own mistakes. So it was reassuring to come across people building AI agents who had arrived at the same thinking from a completely different starting point.</p>
-<p>One example is <strong>Dr Eggbot</strong>, a community template for xAI's Grok Bot: a bot whose job is designing other bots. (<a href="https://mcp.so/grok-bot/dr-eggbot-v2" {_A}>the template</a>, checked 4 December 2026) Each bot it designs gets:</p>
+<p><em>Added 4 December 2026.</em> When I started this series, "give the AI an engineer's rules" was my own theory, built from my own mistakes. So it was reassuring to come across people building AI agents who had arrived at the same thinking from a completely different starting point.</p>
+<p>One example is <strong>Dr Eggbot</strong>, a community template for xAI's Grok Bot: a bot whose job is designing other bots. (<a href="https://mcp.so/grok-bot/dr-eggbot-v2" {_A}>the template</a>) Each bot it designs gets:</p>
 <ul>
 <li><strong>One clear job</strong>, and a written list of what it must <em>not</em> do.</li>
 <li><strong>Only the tools it needs</strong> for that job, nothing extra.</li>
@@ -102,6 +102,7 @@ WHEN YOU SAY SOMETHING IS DONE
 <p><strong>Short beats complete.</strong> Replit warns that extremely large files may not be fully processed. (<a href="https://docs.replit.com/features/project-setup/replit-dot-md.md" {_A}>Replit docs</a>) A rule the AI skims past is worse than no rule, because you think you're covered.</p>
 <p><strong>Rules that fight each other lose.</strong> "Always make it work, whatever it takes" and "never change the database without asking" can't both win.</p>
 <p><strong>Rules get old.</strong> Your builder changes every few weeks, and your app changes too. Once a month, read your rules from top to bottom: remove the ones you don't need any more, and add one for anything that went wrong since. Put the date at the top of the file, so you can see how old it is.</p>
+<p><strong>Do rules cost more credits?</strong> A little, in theory. The AI reads your rules with every message, so a short rules file adds a small amount to what it reads each time. It's small next to what it already reads on every message: parts of your app's code and the conversation so far. In practice, good rules usually <em>save</em> credits: &ldquo;repeat back what you understood&rdquo; catches a misunderstanding before the AI rewrites five files, and &ldquo;one change at a time&rdquo; means fewer rounds of the AI fixing its own fixes. The one real extra is the &ldquo;explain first&rdquo; message before a change. For something tiny, like a typo, just say &ldquo;small change, no need to explain first&rdquo;. And keep the file short: a long rules file costs more and, as above, gets followed less.</p>
 <h2>The part a rules file can't do</h2>
 <p>This is the thing I didn't expect: <strong>the builders themselves tell you rules aren't guaranteed.</strong></p>
 <ul>
