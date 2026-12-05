@@ -928,6 +928,10 @@ try:
     print("✓ App directory registered", flush=True)
 except Exception as _dir_err:
     print(f"⚠️  App directory failed to register: {_dir_err}", flush=True)
+try:
+    import verilay_how_we_test as _hwt; _hwt.init(app, page=paywall._page if _HAS_PAYWALL else None)   # /how-we-test (5 Dec 2026)
+except Exception as _hwt_err:
+    print(f"⚠️  How-we-test page failed to register: {_hwt_err}", flush=True)
 
 # ── File readers ───────────────────────────────────────────────────────────────
 PRIORITY_FILES = [
@@ -8848,6 +8852,7 @@ def sitemap():
         ("https://verilay.dev/checklist", "monthly", "0.6"),
         ("https://verilay.dev/monitoring", "monthly", "0.6"),
         ("https://verilay.dev/pricing", "monthly", "0.7"),
+        ("https://verilay.dev/how-we-test", "monthly", "0.5"),
         ("https://verilay.dev/newsletter", "monthly", "0.5"),
         ("https://verilay.dev/apps", "daily", "0.8"),
     ]
@@ -9988,7 +9993,7 @@ def _pricing_intro_after():
             f'<div {tick}>&#10003; <strong>Every problem shown free</strong>, in plain English</div>'
             f'<div {tick}>&#10003; <strong>Check it yourself</strong> steps for each one</div>'
             f'<div {tick}>&#10003; <strong>Re-scans free</strong>, to see what&rsquo;s fixed</div>'
-            f'<div {tick}>&#10003; <strong>Checked before every update</strong> against 30+ practice apps</div></div>'
+            f'<div {tick}>&#10003; <strong>Checked before every update</strong> against 30+ practice apps &middot; <a href="/how-we-test" style="color:#534AB7">how we test</a></div></div>'
             '<h2 style="font-size:18px;margin:1.2rem 0 .3rem">Which scan fits your app?</h2>'
             '<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14px;background:#fff;border:.5px solid #e5e3dc;border-radius:10px">'
             '<tr><th style="text-align:left;padding:8px 10px;font-size:12px;color:#6b6966">Your app</th>'
