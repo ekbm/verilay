@@ -2754,7 +2754,7 @@ function unlockBoxHTML(data) {
   return '<div id="fixes-unlock" style="border:2px solid var(--pu);background:var(--pul);border-radius:14px;padding:1rem 1.1rem;margin:.9rem 0">' +
     '<div style="font-size:17px;font-weight:700;color:var(--put)">Get the Fix pack for this app: ' + price + '</div>' +
     '<ul style="font-size:13.5px;color:var(--put);margin:.4rem 0 .7rem;padding-left:1.1rem;line-height:1.6">' +
-    '<li>A ready-to-paste prompt for all ' + n + ' problem' + (n === 1 ? '' : 's') + ', each with &ldquo;explain first&rdquo; and &ldquo;go ahead&rdquo; steps</li>' +
+    '<li>A ready-to-paste prompt for ' + (n === 1 ? 'this problem, with' : 'all ' + n + ' problems, each with') + ' &ldquo;explain first&rdquo; and &ldquo;go ahead&rdquo; steps</li>' +
     '<li><strong>Unlimited Ask Verilay</strong> questions about this app&rsquo;s reports, and about what changed between two scans</li>' +
     '<li>For <strong>' + days + ' days</strong>: re-scan after each fix and the new report is unlocked too</li>' +
     '<li>Right here on this report: no second scan, no sign-up</li></ul>' +
@@ -3879,12 +3879,13 @@ function renderPart2(data) {
   html += 'Verilay gives you a first-pass overview - good for understanding and catching obvious issues. For production apps we recommend going further:<br>';
   html += '• <a href="https://snyk.io" target="_blank" style="color:var(--pu)">Snyk</a> - free dependency and vulnerability scanning (connects to GitHub)<br>';
   html += '• <a href="https://coderabbit.ai" target="_blank" style="color:var(--pu)">CodeRabbit</a> - AI code review on every pull request (free for open source)<br>';
-  html += '• Share the second opinion prompts below with a developer for a human review<br>';
+  var _hasSo = soItems.some(function(it) { return !!it[1]; });
+  if (_hasSo) html += '• Share the second opinion prompts below with a developer for a human review<br>';
   html += '• Fix all critical issues before going live with real users or payments';
   html += '</div></div>';
 
-  html += '<div style="font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.05em;text-transform:uppercase;margin:.85rem 0 .5rem">Second opinion - verify with any AI</div>';
-  html += '<div style="font-size:13px;color:var(--mut);margin-bottom:.75rem">Copy any prompt into Claude or ChatGPT to independently verify findings.</div>';
+  if (_hasSo) html += '<div style="font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.05em;text-transform:uppercase;margin:.85rem 0 .5rem">Second opinion - verify with any AI</div>' +
+    '<div style="font-size:13px;color:var(--mut);margin-bottom:.75rem">Copy any prompt into Claude or ChatGPT to independently verify findings.</div>';
   soItems.forEach(function(item) {
     if (!item[1]) return;
     html += '<div class="so-card"><div style="font-size:13px;font-weight:500;margin-bottom:.4rem;display:flex;align-items:center;gap:6px"><i class="ti ' + item[2] + '" style="font-size:15px;color:var(--pu)"></i>' + item[0] + '</div>';

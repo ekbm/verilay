@@ -5538,7 +5538,7 @@ def unlock_box_html(report_id, n):
     return ('<div class="card" id="fixes-unlock" style="border:2px solid #534AB7;background:#EEEDFE">'
             f'<div style="font-size:17px;font-weight:700;color:#3C3489">Get the Fix pack for this app: {esc(price)}</div>'
             '<ul style="font-size:13.5px;color:#3C3489;margin:.4rem 0 .7rem;padding-left:1.1rem;line-height:1.6">'
-            f'<li>A ready-to-paste prompt for all {int(n)} problem{"" if n == 1 else "s"}, each with &ldquo;explain first&rdquo; and &ldquo;go ahead&rdquo; steps</li>'
+            f'<li>A ready-to-paste prompt for {"this problem, with" if n == 1 else f"all {int(n)} problems, each with"} &ldquo;explain first&rdquo; and &ldquo;go ahead&rdquo; steps</li>'
             '<li><strong>Unlimited Ask Verilay</strong> questions about this app&rsquo;s reports, and about what changed between two scans</li>'
             f'<li>For <strong>{days} days</strong>: re-scan after each fix and the new report is unlocked too</li>'
             '<li>Right here on this report: no second scan, no sign-up</li></ul>'
@@ -10858,7 +10858,7 @@ a:focus-visible,summary:focus-visible,details:focus-visible{{outline:2px solid #
     _more = "".join(_B["more"])
     _more_html = ('<details class="card" id="more-details" style="margin-top:1rem"><summary style="cursor:pointer;font-size:14px;'
                   'font-weight:600;color:#3C3489">More details: scan stats, tech stack, how your app fits together, similar '
-                  'projects, second opinions</summary><div style="margin-top:.75rem">' + _more + '</div></details>') if _more.strip() else ""
+                  'projects' + (', second opinions' if (so or {}).get('summary_prompt') else '') + '</summary><div style="margin-top:.75rem">' + _more + '</div></details>') if _more.strip() else ""
     if view == "summary":
         _print = (f'<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;margin:.2rem 0 1rem">'
                   f'<a href="/report/{_htmlmod.escape(report_id)}?view=full" style="color:#534AB7;font-weight:600">Print everything &rarr;</a>'
