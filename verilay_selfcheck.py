@@ -159,6 +159,12 @@ _GENERIC_RULES = (
     ("two_accounts", re.compile(r"(?i)authori[sz]ation|access control|\bidor\b|cross-user|other users?|another user|row[- ]level|\brls\b|privilege|ownership")),
     ("logged_out", re.compile(r"(?i)authenticat|\blogin\b|\bsession\b|\bjwt\b|unsigned|forged|auth bypass|bypass(?:able)? .{0,20}auth|missing auth")),
 )
+# The app has NO sign-in at all, or a feature is open to anyone (6 Dec 2026: a C# app with no sign-in was told to "make two
+# test accounts A and B", which is impossible, and its "open to anyone" finding got no test). Then the test is "try it
+# logged out", first, and never the two-accounts test.
+_NO_SIGNIN_RE = re.compile(r"(?i)\bno (?:authentication|auth|sign[- ]?in|login)\b|\bwithout (?:any )?(?:signing|logging) in\b|"
+                           r"\bopen to (?:anyone|everyone)\b|\bauthentication (?:scheme )?(?:is )?not configured\b|"
+                           r"\banyone can (?:add|create|change|edit|delete|update|modify|remove)\b")
 # These types have no test a non-developer can safely run. When one matches, it stands alone, with one exception: a plain
 # "file upload" finding keeps the basic wrong-file test next to the note.
 _NEVER_WITH_TESTS_RE = re.compile(r"(?i)\bssrf\b|server-side request|path traversal|directory traversal|\bxxe\b|xml external|zip slip")
@@ -190,6 +196,8 @@ def checks_for_text(title="", why="", area=""):
             if rx.search(text):
                 found = [cid]
                 break
+    if _NO_SIGNIN_RE.search(text):
+        found = ["logged_out"] + [c for c in found if c not in ("logged_out", "two_accounts")]
     found = found[:MAX_PER_FINDING]
     if _NEEDS_PERSON_RE.search(text):
         # keep room for the honest note; drop a weaker second check if needed

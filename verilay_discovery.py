@@ -289,6 +289,16 @@ def render_discovery_html(d, tier=None):
     return f'<div style="{_HEAD}">{_esc(title)}</div><div style="{_CARD}">' + intro + rows + more + tip + "</div>"
 
 
+ZIP_NOTE = ("Similar open-source projects are shown for apps scanned from a GitHub link. ZIP uploads aren't searched, "
+            "because your code isn't public. To see similar projects, scan your app from its GitHub link.")
+
+
+def render_zip_note_html():
+    """One line for reports of ZIP uploads (6 Dec 2026, Moses): why there are no similar projects."""
+    return ('<div style="font-size:13px;color:#555;margin:.75rem 0;padding:.6rem .85rem;background:#f8f8fc;'
+            'border:0.5px solid #e5e5f0;border-radius:10px">' + ZIP_NOTE + '</div>')
+
+
 def render_teaser_html():
     """One line for FREE reports of GitHub apps, pointing at the deep scan."""
     return ('<div style="font-size:13px;color:#555;margin:.75rem 0;padding:.6rem .85rem;background:#f8f8fc;'

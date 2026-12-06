@@ -2301,7 +2301,7 @@ function architectureDiagramHTML(data) {
 
 // One line on FREE reports of GitHub apps: similar-project discovery is a deep scan feature.
 function discoveryTeaserHTML(data) {
-  if (!data || data.preview_only || (data.input_method && data.input_method !== 'github')) return '';
+  if (!data || data.preview_only || (data.input_method && data.input_method !== 'github')) return (data && !data.preview_only && data.input_method === 'zip') ? '<div style="font-size:13px;color:var(--mut);margin:.75rem 0;padding:.6rem .85rem;background:var(--sur);border:0.5px solid var(--bdr);border-radius:var(--r)">Similar open-source projects are shown for apps scanned from a GitHub link. ZIP uploads aren\'t searched, because your code isn\'t public. To see similar projects, scan your app from its GitHub link.</div>' : '';
   return '<div style="font-size:13px;color:var(--mut);margin:.75rem 0;padding:.6rem .85rem;background:var(--sur);' +
          'border:0.5px solid var(--bdr);border-radius:var(--r)">Want to find out what similar apps already exist? ' +
          'The <a href="/deep-scan" style="color:var(--pu);font-weight:600">deep scan</a> includes a list of similar ' +

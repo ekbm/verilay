@@ -90,6 +90,7 @@ import verilay_self_monitor as self_monitor
 import verilay_deepreport as deepreport
 import verilay_discovery as discovery_mod
 import verilay_report_notes as reportnotes
+import verilay_report_judgement as judgement   # 6 Dec 2026 rules
 # The paid path — pricing page, Stripe checkout, webhook, sign-in, account.
 # Kept in its own modules so the free tool below is unchanged by it. If these
 # imports fail the free app must still boot: nobody losing a free analysis
@@ -160,7 +161,7 @@ load_dotenv()
 GITHUB_TOKEN      = os.getenv("GITHUB_TOKEN", "")
 # Stamped on every cached analysis (verilay_scancache.py). BUMP IT whenever a rule, a prompt, the scoring or the
 # way results are built changes, so no reused result can ever come from older logic.
-ANALYSIS_VERSION = "2026-12-04.1"   # .1: items 92, 93 (public Google keys are notes; sk- must start a word)  # .4: item 81 (Supabase functions read as facts); .3: item 80 (a repeat keeps the more serious finding); .2: item 78 (coverage notes only about unread code); .1: item 77 ("were not fully read" is a coverage note); .2: item 72 (Base44 rules as facts); .1: item 67 (a finding that calls itself fine; public features open on purpose) + item 70 (keys in documents)  # .2: item 66 (a role checked in code but given out elsewhere is a note)  # .1: item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
+ANALYSIS_VERSION = "2026-12-06.1"   # .1: C# packages, packages not checked, disclosed consent switches, open change with accounts   # .1: items 92, 93 (public Google keys are notes; sk- must start a word)  # .4: item 81 (Supabase functions read as facts); .3: item 80 (a repeat keeps the more serious finding); .2: item 78 (coverage notes only about unread code); .1: item 77 ("were not fully read" is a coverage note); .2: item 72 (Base44 rules as facts); .1: item 67 (a finding that calls itself fine; public features open on purpose) + item 70 (keys in documents)  # .2: item 66 (a role checked in code but given out elsewhere is a note)  # .1: item 62 (on-device apps: design trade-offs + already-handled points are notes)  # .1: item 58 (on-device apps: no sign-in is a note)  # .4   # .4: item 55 (one missing setting under two names counts once)  # .3   # .3: rules files to Login/Database only (app 06 false criticals)  # .2   # .2: item 53 ("only part of ... was read" is a note)  # .1   # items 44 (rules files to every review call) and 45 (coverage notes are not warnings)
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
 app = Flask(__name__)
@@ -1415,6 +1416,7 @@ def apply_note_rules(layers, step1=None, secret_findings=None):
     demote_role_set_elsewhere(layers)                         # role checked, given out elsewhere: a note (item 66)
     demote_self_cleared(layers)                               # the finding's own words say it's fine (item 67a)
     cap_public_feature_open(layers)                           # a comment wall is open on purpose (item 67b)
+    judgement.demote_disclosed_decorative(layers); judgement.raise_open_change_with_accounts(layers, step1)   # 6 Dec 2026
     return layers
 
 
@@ -5137,7 +5139,7 @@ def analyse_stream():
                         if s3_err:
                             yield json.dumps({"event":"step3_error","data":s3_err}) + "\n"
                         else:
-                            s3 = apply_osv_library_fallback(s3, osv_vulns, osv_checked)
+                            s3 = judgement.mark_libraries_not_checked(apply_osv_library_fallback(s3, osv_vulns, osv_checked), osv_checked, _all_text if _all_text is not None else files)
                             apply_note_rules(s3.get("layers"), s1, scan_findings); align_layer_status(s3.get("layers")); mask_emails(s3)   # area colour = worst finding; emails masked (item 34)
                             yield json.dumps({"event":"step3","data":s3}) + "\n"
                         f3 = None
@@ -5171,7 +5173,7 @@ def analyse_stream():
                 if f3 is not None:
                     try:
                         s3 = f3.result(timeout=10)
-                        s3 = apply_osv_library_fallback(s3, osv_vulns, osv_checked)
+                        s3 = judgement.mark_libraries_not_checked(apply_osv_library_fallback(s3, osv_vulns, osv_checked), osv_checked, _all_text if _all_text is not None else files)
                         apply_note_rules(s3.get("layers"), s1, scan_findings); align_layer_status(s3.get("layers")); mask_emails(s3)   # area colour = worst finding; emails masked (item 34)
                         yield json.dumps({"event":"step3","data":s3}) + "\n"
                     except Exception as e:
@@ -10848,6 +10850,8 @@ a:focus-visible,summary:focus-visible,details:focus-visible{{outline:2px solid #
     elif data.get("input_method", "github") == "github" and not is_preview:
         out.append(discovery_mod.render_discovery_html(raw_data.get("discovery"), tier="free")
                    or discovery_mod.render_teaser_html())
+    elif data.get("input_method") == "zip" and not is_preview:
+        out.append(discovery_mod.render_zip_note_html())   # 6 Dec 2026
 
     # Second opinion
     if so.get("summary_prompt"):
