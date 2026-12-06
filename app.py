@@ -2304,7 +2304,7 @@ def was_pro_note(now=None):
 # Home-page lines about fix prompts (22 Nov 2026, Moses): they change by themselves on 1 Dec, when fix prompts become
 # A$2.99 per app. Before then they say what is true today.
 HOME_PROMPT_TEXT_BEFORE = {'__HERO_SUB__': "Paste a GitHub link. Verilay reads your code and explains every layer in plain English, with fix prompts you can paste straight into Lovable, Replit or Bolt. It's free, with no sign-up and no login.", '__TILE_FIX__': '<div class="hx-st"><b>Fix prompts</b><span>paste-ready, for your top fixes</span></div>', '__HOW_FIX__': 'Copy the ready-to-paste fix prompt, apply it in Lovable or Replit, then re-run Verilay to confirm the issue is resolved and your score improves.', '__PART2_NOTE__': 'Two ways to fix what\'s found: Part 2\'s prompts are free to copy into your own AI, which investigates and finds the exact issues itself — or skip the investigation with the <a href="/deep-scan" style="color:var(--put);text-decoration:underline">deep scan</a>, which hands you the exact vulnerabilities and fixes already found.'}
-HOME_PROMPT_TEXT_AFTER = {'__HERO_SUB__': 'Paste a GitHub link. Verilay reads your code and explains every layer in plain English. The scan is free, with no sign-up and no login. Ready-to-paste fix prompts for Lovable, Replit or Bolt are an optional extra when you want them.', '__TILE_FIX__': '<div class="hx-st"><b>Fix pack</b><span>every fix prompt, A$2.99 per app</span></div>', '__HOW_FIX__': 'Add the Fix pack (A$2.99 per app) to unlock the ready-to-paste fix prompts, apply them in Lovable or Replit one at a time, then re-run Verilay for free to confirm the issue is resolved and your score improves.', '__PART2_NOTE__': 'Two ways to fix what\'s found: add the Fix pack (A$2.99 per app) and paste its fix prompts into your AI builder, which investigates and finds the exact issues itself — or skip the investigation with the <a href="/deep-scan" style="color:var(--put);text-decoration:underline">deep scan</a>, which hands you the exact vulnerabilities and fixes already found.'}
+HOME_PROMPT_TEXT_AFTER = {'__HERO_SUB__': 'Paste a GitHub link. Verilay reads your code and explains every layer in plain English. The scan is free, with no sign-up and no login. Ready-to-paste fix prompts for Lovable, Replit or Bolt are an optional extra when you want them.', '__TILE_FIX__': '<div class="hx-st"><b>Fix pack</b><span>ready-to-paste fixes, optional</span></div>', '__HOW_FIX__': 'Add the Fix pack if you want the ready-to-paste fix prompts, apply them in Lovable or Replit one at a time, then re-run Verilay for free to confirm the issue is resolved and your score improves.', '__PART2_NOTE__': 'Two ways to fix what\'s found: add the Fix pack (A$2.99 per app) and paste its fix prompts into your AI builder, which investigates and finds the exact issues itself — or skip the investigation with the <a href="/deep-scan" style="color:var(--put);text-decoration:underline">deep scan</a>, which hands you the exact vulnerabilities and fixes already found.'}
 
 
 def home_prompt_text(now=None):
@@ -2317,7 +2317,7 @@ def launch_banner_html(now=None):
     if after_pro_launch(now):
         key, text = "vl_dismissed_scanfree_banner", ('&#10024; <strong>Scan free, as often as you need.</strong> See every '
                                                       'problem in plain English. Want ready-to-paste fixes? Add the '
-                                                      '<strong>Fix pack</strong>: A$2.99 per app.')
+                                                      '<strong>Fix pack</strong> after your scan, if you need it.')
         link = '<a href="/pricing" style="color:var(--put);text-decoration:underline;font-weight:600">See pricing &rarr;</a>'
     else:
         until = launch_until_text() or "30 November"
@@ -9994,6 +9994,9 @@ def _pricing_intro_after():
             f'<div {tick}>&#10003; <strong>Check it yourself</strong> steps for each one</div>'
             f'<div {tick}>&#10003; <strong>Re-scans free</strong>, to see what&rsquo;s fixed</div>'
             f'<div {tick}>&#10003; <strong>Checked before every update</strong> against 30+ practice apps &middot; <a href="/how-we-test" target="_blank" rel="noopener" style="color:#534AB7">how we test</a></div></div>'
+            '<div id="why-not-free" style="background:#F1EFE8;border-radius:10px;padding:.7rem .9rem;font-size:13.5px;line-height:1.6;color:#444441;margin:0 0 1rem">'  # Moses, 6 Dec 2026
+            '<strong>Why it isn&rsquo;t all free.</strong> Every scan uses paid AI and servers. Scanning stays free for everyone; the '
+            'paid options cover the running costs, so Verilay can keep going and keep getting better.</div>'
             '<h2 style="font-size:18px;margin:1.2rem 0 .3rem">Which scan fits your app?</h2>'
             '<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14px;background:#fff;border:.5px solid #e5e3dc;border-radius:10px">'
             '<tr><th style="text-align:left;padding:8px 10px;font-size:12px;color:#6b6966">Your app</th>'
