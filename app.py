@@ -12120,11 +12120,7 @@ __LAUNCH_BANNER__
       __SELFMONITOR_BADGE__
     </div>
     __MONITORING_CTA__
-    <div style="display:flex;justify-content:center;margin-bottom:2rem">
-      <a href="https://peerpush.com/p/verilay" target="_blank" rel="noopener">
-        <img src="https://peerpush.com/p/verilay/rating-badge.png" alt="Verilay rating on PeerPush" style="width:100%;max-width:340px">
-      </a>
-    </div>
+    <div style="margin-bottom:2rem"></div><!-- PeerPush rating badge removed 6 Dec 2026 (Moses): empty stars read as "nobody uses this"; bring back once it has real ratings -->
   </div>
 
   <!-- Problem → Solution strip -->
