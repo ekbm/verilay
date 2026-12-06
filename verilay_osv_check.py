@@ -405,51 +405,10 @@ def _bun_lock_deps(content: str) -> Dict[Tuple[str, str], bool]:
     return deps
 
 
-# C# / .NET (6 Dec 2026: a C# app's packages were never checked, and the report still said 'passing'). A project file
-# names its packages as <PackageReference Include="X" Version="1.2.3" />; an older packages.config as
-# <package id="X" version="1.2.3" />; central version files as <PackageVersion Include=... Version=... />. Exact
-# versions only (ranges and wildcards like 8.0.* are skipped, as for requirements.txt).
-_NUGET_REF = re.compile(r'<Package(?:Reference|Version)\b[^>]*?\bInclude\s*=\s*"([^"]+)"[^>]*?\bVersion\s*=\s*"([^"]+)"', re.I)
-_NUGET_REF_CHILD = re.compile(r'<PackageReference\b[^>]*?\bInclude\s*=\s*"([^"]+)"[^>]*?>\s*<Version>\s*([^<\s]+)\s*</Version>', re.I)
-_NUGET_CONFIG = re.compile(r'<package\b[^>]*?\bid\s*=\s*"([^"]+)"[^>]*?\bversion\s*=\s*"([^"]+)"', re.I)
-_NUGET_EXACT = re.compile(r'^\[?\d+(?:\.\d+){1,3}(?:-[0-9A-Za-z.\-]+)?\]?$')
-
-
-def _nuget_deps(content: str) -> Dict[Tuple[str, str], bool]:
-    deps: Dict[Tuple[str, str], bool] = {}
-    for rx in (_NUGET_REF, _NUGET_REF_CHILD, _NUGET_CONFIG):
-        for m in rx.finditer(content or ""):
-            name, ver = m.group(1).strip(), m.group(2).strip()
-            if name and _NUGET_EXACT.match(ver):
-                deps[(name, ver.strip("[]"))] = False
-    return deps
-
-
-# Package lists Verilay can't read yet: when one of these is the only package list, the report must say the packages were
-# NOT checked (never 'passing'). File name -> what to call it.
-UNSUPPORTED_MANIFESTS = {
-    "gemfile.lock": "Ruby (Gemfile.lock)", "gemfile": "Ruby (Gemfile)", "go.mod": "Go (go.mod)",
-    "cargo.lock": "Rust (Cargo.lock)", "cargo.toml": "Rust (Cargo.toml)", "composer.lock": "PHP (composer.lock)",
-    "composer.json": "PHP (composer.json)", "pom.xml": "Java (pom.xml)", "build.gradle": "Java or Kotlin (build.gradle)",
-    "build.gradle.kts": "Kotlin (build.gradle.kts)", "pubspec.lock": "Dart or Flutter (pubspec.lock)",
-    "pubspec.yaml": "Dart or Flutter (pubspec.yaml)", "package.resolved": "Swift (Package.resolved)",
-    "podfile.lock": "iOS (Podfile.lock)", "mix.lock": "Elixir (mix.lock)",
-}
-
-
-def unsupported_manifests(files: Dict[str, str]) -> List[str]:
-    """Names of package lists in the app that the check can't read yet, e.g. ['Go (go.mod)']. Never raises."""
-    try:
-        found = []
-        for path in files or {}:
-            if any(part in ("node_modules", "vendor", ".git") for part in str(path).lower().split("/")):
-                continue
-            label = UNSUPPORTED_MANIFESTS.get(str(path).rsplit("/", 1)[-1].lower())
-            if label and label not in found:
-                found.append(label)
-        return found
-    except Exception:
-        return []
+# C# (NuGet) and PHP (Packagist) package lists, and the list of package lists Verilay can't read yet, live in
+# verilay_pkg_formats.py (6-7 Dec 2026), so this file stays under the size limit.
+from verilay_pkg_formats import (_nuget_deps, _composer_lock_deps, UNSUPPORTED_MANIFESTS,  # noqa: E402,F401
+                                 unsupported_manifests, _composer_has_packages)
 
 
 def _name_matches(fname: str, suffix: str) -> bool:
@@ -467,6 +426,7 @@ _MANIFEST_PARSERS: List[Tuple[str, callable, str, bool]] = [
     ("uv.lock", _uv_lock_deps, "PyPI", True),
     ("Pipfile.lock", _pipfile_lock_deps, "PyPI", True),
     ("requirements.txt", _pypi_requirements_deps, "PyPI", False),
+    ("composer.lock", _composer_lock_deps, "Packagist", True),
     ("*.csproj", _nuget_deps, "NuGet", False),
     ("*.fsproj", _nuget_deps, "NuGet", False),
     ("*.vbproj", _nuget_deps, "NuGet", False),

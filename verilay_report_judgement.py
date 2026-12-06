@@ -78,6 +78,39 @@ def demote_disclosed_decorative(layers):
     return layers
 
 
+# ---------------------------------------------------------------- 4. no critical for code Verilay couldn't see (7 Dec 2026)
+# A Laravel app got a C for "Admin actions have no visible role check in the code shown": the finding itself said access
+# "depends entirely on route middleware that was not included" (routes/web.php wasn't among the files read), while the app's
+# IsAdmin middleware WAS read. A critical must rest on code Verilay saw. Such a finding becomes a warning with a plain note;
+# its self-check (try it as a normal user) lets the person confirm.
+_UNSEEN = re.compile(r"(?i)\bin the (?:code|files?) (?:shown|read|reviewed|provided)\b|\b(?:was|were|is|are) not "
+                     r"(?:included|shown|read|reviewed|provided|visible)\b|\b(?:wasn't|weren't|isn't|aren't) (?:included|shown|read|"
+                     r"reviewed|visible)\b|\bnot among the files\b|\bcould not (?:see|be seen|check)\b|"
+                     r"\bcouldn't (?:see|check)\b|\bnot (?:in|part of) the (?:files|code) (?:read|reviewed|shown)\b")
+UNSEEN_NOTE = "Verilay couldn't see where this is checked, so it isn't called critical. Use the test below to confirm."
+
+
+def cap_unseen_criticals(layers):
+    for layer in layers or []:
+        if not isinstance(layer, dict):
+            continue
+        fs = (layer.get("expert") or {}).get("findings") or []
+        had = False
+        for f in fs:
+            if not (isinstance(f, dict) and f.get("severity") == "critical"):
+                continue
+            title, detail = str(f.get("title") or ""), str(f.get("detail") or "")
+            if _UNSEEN.search(title) or _UNSEEN.search(detail):
+                f["severity"] = "warning"
+                f["unseen_cap"] = True
+                if UNSEEN_NOTE not in detail:
+                    f["detail"] = (detail.rstrip() + " " + UNSEEN_NOTE).strip()
+                had = True
+        if had and not any(isinstance(f, dict) and f.get("severity") == "critical" for f in fs) and layer.get("status") == "critical":
+            layer["status"] = "warning"
+    return layers
+
+
 # ---------------------------------------------------------------- 3. open change/delete in an app with accounts
 
 _OPEN = re.compile(r"(?i)\b(?:anyone|anybody|any (?:visitor|caller|user))\b|\bwithout (?:any )?(?:signing|logging) in\b|"
