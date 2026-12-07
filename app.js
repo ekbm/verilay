@@ -1773,6 +1773,7 @@ function handleStreamEvent(evt) {
       }
       showCompareOffer();
       showRescanFeedback();
+      if (typeof showBuilderQuestion === 'function') showBuilderQuestion();   // 7 Dec 2026, app_report_notes.js
       setTimeout(showMonitoringOffer, 1500);
       break;
     case 'error':

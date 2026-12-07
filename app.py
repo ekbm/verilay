@@ -933,6 +933,10 @@ try:
     import verilay_how_we_test as _hwt; _hwt.init(app, page=paywall._page if _HAS_PAYWALL else None)   # /how-we-test (5 Dec 2026)
 except Exception as _hwt_err:
     print(f"⚠️  How-we-test page failed to register: {_hwt_err}", flush=True)
+try:   # "Which tool did you build this with?" one-tap answer (7 Dec 2026)
+    import verilay_builder_question as _bq; _bq.init(app, _can_write_report, _report_auth_info, lambda rid, d: _sb.table("reports").update({"data": d}).eq("id", rid).execute() if _HAS_SUPABASE else _reports.get(rid, {}).update(data=d))
+except Exception as _bq_err:
+    print(f"⚠️  Builder question failed to register: {_bq_err}", flush=True)
 
 # ── File readers ───────────────────────────────────────────────────────────────
 PRIORITY_FILES = [

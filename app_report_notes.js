@@ -44,3 +44,58 @@ function criticalSourcesHTML(data, h) {
     li.join('</li><li>') + '</li></ul>Each check finds problems its own way, and some overlap, so the grade uses the largest count instead of adding them up.' +
     (az > 1 ? ' The free report shows one example of the access problems; the <a href="/deep-scan" style="color:var(--pu)">deep scan</a> lists every one.' : '') + '</div>';
 }
+
+// "Which tool did you build this with?" (7 Dec 2026): asked once, only on the live scan page of the person who ran it,
+// only when Verilay couldn't name the builder. One tap saves it (verilay_builder_question.py); it never changes the grade.
+var BUILDER_CHOICES = [['lovable', 'Lovable'], ['bolt', 'Bolt'], ['replit', 'Replit'], ['base44', 'Base44'], ['v0', 'v0'],
+  ['cursor', 'Cursor'], ['claude_code', 'Claude Code'], ['copilot', 'GitHub Copilot'], ['chatgpt', 'ChatGPT'],
+  ['other', 'Other'], ['none', 'No AI / not sure']];
+function builderQuestionWanted(rep) {
+  rep = rep || {};
+  if (rep.built_with_source === 'user' || rep.built_with_answer || rep.preview_only || rep.eval) return false;
+  var lead = String(rep.built_with || '').toLowerCase().split(/\s[—–-]\s|[(:;,]|\.(?=\s|$)/)[0];
+  if (/\b(flutterflow|firebase studio|rork)\b/.test(lead) && !/\b(unknown|unclear|not|no|none|likely|probably|possibly|maybe|might)\b/.test(lead)) return false;
+  return !builderFromBuiltWith(rep.built_with);
+}
+function showBuilderQuestion() {
+  var rep = currentReport || {}, anchor = document.getElementById('verdict-banner');
+  if (!savedReportId || !anchor || !anchor.parentNode || document.getElementById('builder-card') || !builderQuestionWanted(rep)) return;
+  try { if (localStorage.getItem('vl_builder_q_' + savedReportId)) return; } catch (e) {}
+  var card = document.createElement('div');
+  card.id = 'builder-card';
+  card.style.cssText = 'position:relative;font-size:13.5px;color:var(--tx,#222);background:var(--bg2,#F6F6F4);border:0.5px solid var(--bd,#ddd);' +
+    'border-radius:8px;padding:.6rem 2rem .7rem .85rem;margin-bottom:10px;line-height:1.55';
+  card.innerHTML = '<strong>Which tool did you build this with?</strong> <span style="color:var(--mut,#666)">(helps us check apps like yours better)</span>' +
+    '<button type="button" id="builder-x" aria-label="Skip this question" style="position:absolute;top:4px;right:6px;background:none;border:none;' +
+    'font-size:18px;line-height:1;color:var(--mut,#666);cursor:pointer">&times;</button>' +
+    '<div id="builder-opts" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' +
+    BUILDER_CHOICES.map(function(c) {
+      return '<button type="button" data-c="' + c[0] + '" style="background:var(--bg,#fff);border:0.5px solid var(--bd,#ccc);border-radius:14px;' +
+        'padding:3px 11px;font-size:13px;cursor:pointer;font-family:inherit;color:inherit">' + c[1] + '</button>';
+    }).join('') + '</div>';
+  anchor.parentNode.insertBefore(card, anchor.nextSibling);
+  function done(note) {
+    try { localStorage.setItem('vl_builder_q_' + savedReportId, '1'); } catch (e) {}
+    if (note) { card.innerHTML = note; card.style.paddingRight = '.85rem'; setTimeout(function() { card.remove(); }, 2500); }
+    else card.remove();
+  }
+  document.getElementById('builder-x').onclick = function() { done(''); };
+  Array.prototype.forEach.call(card.querySelectorAll('#builder-opts button'), function(b) {
+    b.onclick = function() {
+      var choice = b.getAttribute('data-c');
+      fetch('/report/' + encodeURIComponent(savedReportId) + '/built-with', {method: 'POST',
+        headers: reportHeaders(savedReportId, {'Content-Type': 'application/json'}), body: JSON.stringify({choice: choice})})
+        .catch(function() {});
+      if (currentReport) {   // the same as the server saves, so a later save of this page keeps it
+        currentReport.built_with_answer = choice;
+        if (choice !== 'none') {
+          currentReport.built_with_detected = String(currentReport.built_with || '').slice(0, 300);
+          currentReport.built_with = (choice === 'other' ? 'Another AI tool' : b.textContent) + ' (you told us)';
+          currentReport.built_with_source = 'user';
+        }
+      }
+      try { if (typeof plausible === 'function') plausible('Builder Answered', {props: {builder: choice}}); } catch (e) {}
+      done('<strong>Thanks!</strong> That helps us check apps like yours.');
+    };
+  });
+}
