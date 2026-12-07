@@ -937,6 +937,10 @@ try:   # "Which tool did you build this with?" one-tap answer (7 Dec 2026)
     import verilay_builder_question as _bq; _bq.init(app, _can_write_report, _report_auth_info, lambda rid, d: _sb.table("reports").update({"data": d}).eq("id", rid).execute() if _HAS_SUPABASE else _reports.get(rid, {}).update(data=d))
 except Exception as _bq_err:
     print(f"⚠️  Builder question failed to register: {_bq_err}", flush=True)
+try:   # "What's changed in AI builders" (7 Dec 2026): pages, feed, admin approvals; entries live in Supabase
+    import verilay_whats_changed as _wc; _wc.init(app, sb=_sb if _HAS_SUPABASE else None, is_admin=lambda: _request_is_admin(), page=paywall._page if _HAS_PAYWALL else None)
+except Exception as _wc_err:
+    print(f"⚠️  What's changed failed to register: {_wc_err}", flush=True)
 
 # ── File readers ───────────────────────────────────────────────────────────────
 PRIORITY_FILES = [
@@ -8863,7 +8867,7 @@ def sitemap():
         ("https://verilay.dev/apps", "daily", "0.8"),
     ]
     try:
-        urls.extend(directory.sitemap_entries())  # each approved app's own page
+        urls.extend(directory.sitemap_entries()); urls.extend(sys.modules["verilay_whats_changed"].sitemap_entries() if "verilay_whats_changed" in sys.modules else [])  # app pages; What's changed entries
     except Exception as _sm_err:
         print(f"Sitemap: app pages skipped: {_sm_err}", flush=True)
     for p in BLOG_POSTS:
@@ -12011,7 +12015,7 @@ a{transition:color var(--dur-base) ease,background-color var(--dur-base) var(--e
       <a href="/ask-verilay" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Ask Verilay</a>
       <a href="/apps" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Checked apps</a>
       <a href="/about" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">About</a>
-      <a href="/blog" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Blog</a>
+      <a href="/blog" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Blog</a> <a href="/whats-changed" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">What&rsquo;s changed</a>
       <a href="https://github.com/ekbm/verilay" target="_blank" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">GitHub</a>
       <a href="/pricing" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Pricing</a>
     </div>
@@ -12032,7 +12036,7 @@ a{transition:color var(--dur-base) ease,background-color var(--dur-base) var(--e
     <a href="/ask-verilay" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Ask Verilay</a>
     <a href="/apps" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Checked apps</a>
     <a href="/about" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">About</a>
-    <a href="/blog" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Blog</a>
+    <a href="/blog" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Blog</a><a href="/whats-changed" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">What&rsquo;s changed in AI builders</a>
     <a href="/pricing" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Pricing</a>
     <a href="/changelog" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Changelog</a>
     <a href="https://github.com/ekbm/verilay" target="_blank" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">GitHub</a>
@@ -12092,7 +12096,7 @@ __LAUNCH_BANNER__
       <span>Have a ZIP instead?</span>
       <button id="btn-hero-analyse" type="button" class="hx-link">Open the full form &rarr;</button>
       __SAMPLE_BUTTON__
-      <a id="hero-private" href="/github/connect" class="hx-link" style="display:none">Private repo? Try the beta &rarr;</a>
+      <a id="hero-private" href="/github/connect" class="hx-link" style="display:none">Private repo? Try the beta &rarr;</a> <a href="/whats-changed" class="hx-link" style="border:0.5px solid #AFA9EC;background:#EEEDFE;color:#3C3489;border-radius:14px;padding:3px 11px;text-decoration:none">What&rsquo;s changed in AI builders &rarr;</a>
     </div>
     <div class="hx-stats">
       {% if analysis_count %}

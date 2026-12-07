@@ -1841,6 +1841,7 @@ _ADMIN_TOOLS = [
     ]),
     ("Review", [
         ("App directory review", "/apps/review", "Approve or hide apps people have listed in the directory."),
+        ("What's changed: approvals", "/admin/whats-changed", "Drafts from the market watch: Publish, Edit or Skip. Only published ones are public."),
     ]),
 ]
 
