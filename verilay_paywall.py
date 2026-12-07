@@ -73,7 +73,7 @@ _SHELL = """<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITLE__ - Verilay</title>
-<meta name="robots" content="__ROBOTS__">
+<meta name="robots" content="__ROBOTS__">__HEAD__
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f8f7;color:#1a1917;min-height:100vh;font-size:15px}
@@ -134,7 +134,7 @@ __BODY__
 </html>"""
 
 
-def _page(title, body, robots="index,follow"):
+def _page(title, body, robots="index,follow", head=""):
     user = accounts.current_user()
     if user:
         admin_link = ('<a href="/admin" style="color:#534AB7;text-decoration:none;font-weight:600">Admin</a> &nbsp;'
@@ -147,7 +147,7 @@ def _page(title, body, robots="index,follow"):
                   .replace("__ROBOTS__", robots)
                   .replace("__LOGO__", _NAV_LOGO)
                   .replace("__NAVRIGHT__", right)
-                  .replace("__BODY__", body))
+                  .replace("__BODY__", body).replace("__HEAD__", head))
     return Response(html, mimetype="text/html")
 
 

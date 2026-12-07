@@ -11774,7 +11774,7 @@ def index():
                 .replace("__SAMPLE_BUTTON__", _sample_button_html())
                 .replace("__SAMPLE_PREVIEW__", _sample_preview())
                 .replace("__LAUNCH_BANNER__", launch_banner_html())
-                .replace("__COUNTRIES_LINE__", _countries_line_html()))
+                .replace("__COUNTRIES_LINE__", _countries_line_html()).replace("__AINEW__", sys.modules["verilay_whats_changed"].new_badge("menu") if "verilay_whats_changed" in sys.modules else "").replace("__AINEW2__", sys.modules["verilay_whats_changed"].new_badge("landing") if "verilay_whats_changed" in sys.modules else ""))
     for _k, _v in home_prompt_text().items():
         html = html.replace(_k, _v)
     improved = appcount.improved_for_homepage(_sb) if _HAS_SUPABASE else ""
@@ -12015,7 +12015,7 @@ a{transition:color var(--dur-base) ease,background-color var(--dur-base) var(--e
       <a href="/ask-verilay" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Ask Verilay</a>
       <a href="/apps" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Checked apps</a>
       <a href="/about" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">About</a>
-      <a href="/blog" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Blog</a> <a href="/ai-updates" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">AI updates</a>
+      <a href="/blog" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Blog</a> <a href="/ai-updates" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">AI updates__AINEW__</a>
       <a href="https://github.com/ekbm/verilay" target="_blank" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">GitHub</a>
       <a href="/pricing" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Pricing</a>
     </div>
@@ -12033,7 +12033,7 @@ a{transition:color var(--dur-base) ease,background-color var(--dur-base) var(--e
 <div id="burger-menu" style="background:var(--sur);border-bottom:0.5px solid var(--bdr);padding:.75rem 1.5rem;display:none">
   <div style="display:flex;flex-direction:column;gap:.5rem">
     __ACCOUNTNAV_MOBILE__
-    <a href="/ai-updates" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">AI updates <span style="font-size:13px;color:var(--mut)">what&rsquo;s changed in AI builders</span></a><a href="/ask-verilay" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Ask Verilay</a>
+    <a href="/ai-updates" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">AI updates__AINEW__ <span style="font-size:13px;color:var(--mut)">what&rsquo;s changed in AI builders</span></a><a href="/ask-verilay" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Ask Verilay</a>
     <a href="/apps" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Checked apps</a>
     <a href="/about" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">About</a>
     <a href="/blog" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Blog</a>
@@ -12096,7 +12096,7 @@ __LAUNCH_BANNER__
       <span>Have a ZIP instead?</span>
       <button id="btn-hero-analyse" type="button" class="hx-link">Open the full form &rarr;</button>
       __SAMPLE_BUTTON__
-      <a id="hero-private" href="/github/connect" class="hx-link" style="display:none">Private repo? Try the beta &rarr;</a> <a href="/ai-updates" class="hx-link" style="border:0.5px solid #AFA9EC;background:#EEEDFE;color:#3C3489;border-radius:14px;padding:3px 11px;text-decoration:none">AI updates &rarr;</a>
+      <a id="hero-private" href="/github/connect" class="hx-link" style="display:none">Private repo? Try the beta &rarr;</a> <a href="/ai-updates" class="hx-link" style="border:0.5px solid #AFA9EC;background:#EEEDFE;color:#3C3489;border-radius:14px;padding:3px 11px;text-decoration:none">AI updates__AINEW2__ &rarr;</a>
     </div>
     <div class="hx-stats">
       {% if analysis_count %}

@@ -250,10 +250,43 @@ _CSS = ("<style>.wc-tag{display:inline-block;font-size:11px;font-weight:600;padd
         "font-size:15.5px;line-height:1.75;color:#2c2b29}.wc-ol li{margin-bottom:.35rem}</style>")
 
 
-def _page(title, body, robots="index,follow"):
+def _page(title, body, robots="index,follow", head=""):
+    title = _e(title)      # titles come from entries: never put raw text into the page's <title>
     if _deps["page"]:
-        return _deps["page"](title, body, robots=robots)
-    return f"<!doctype html><title>{_e(title)}</title>{body}"
+        try:
+            return _deps["page"](title, body, robots=robots, head=head)
+        except TypeError:   # an older page template without the head slot
+            return _deps["page"](title, body, robots=robots)
+    return f"<!doctype html><title>{title}</title>{head}{body}"
+
+
+def _head(title, description, url, kind="website", data=None):
+    """Search tags (7 Dec 2026, Moses: "SEO compatible... and also AI search compatible"): a description for the result
+    snippet, the canonical address, preview tags for links shared on social media, and schema.org data that says what the
+    page is (an article with a date, a source and a publisher)."""
+    d = _e(description[:300])
+    out = (f'\n<meta name="description" content="{d}">\n<link rel="canonical" href="{_e(url)}">'
+           f'\n<meta property="og:type" content="{kind}"><meta property="og:site_name" content="Verilay">'
+           f'\n<meta property="og:title" content="{_e(title)}"><meta property="og:description" content="{d}">'
+           f'\n<meta property="og:url" content="{_e(url)}"><meta name="twitter:card" content="summary">'
+           f'\n<link rel="alternate" type="application/rss+xml" title="Verilay AI updates" href="{BASE}/ai-updates/feed.xml">')
+    if data:
+        out += '\n<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e") + "</script>"
+    return out
+
+
+def _article_data(r, url):
+    org = {"@type": "Organization", "name": "Verilay", "url": BASE}
+    when = _date(r.get("change_date")) or str(r.get("published_at") or "")[:10]
+    data = {"@context": "https://schema.org", "@type": "Article", "headline": str(r.get("title") or "")[:110],
+            "description": str(r.get("changed") or r.get("matters") or "")[:300], "url": url, "mainEntityOfPage": url,
+            "datePublished": str(r.get("published_at") or when)[:25], "dateModified": str(r.get("updated_at") or r.get("published_at") or when)[:25],
+            "author": org, "publisher": org, "inLanguage": "en",
+            "about": [_LABEL.get(b, b) for b in str(r.get("builders") or "").split(",") if b]}
+    if r.get("source_url"):
+        data["isBasedOn"] = r["source_url"]
+        data["citation"] = {"@type": "CreativeWork", "name": str(r.get("source_name") or "Official source"), "url": r["source_url"]}
+    return data
 
 
 @bp.route("/whats-changed")
@@ -282,7 +315,14 @@ def list_page():
             '<p>Official changes in the tools you build with, in plain English: what it means for your app and what to do. '
             'Every entry links to the company&rsquo;s own page. <a href="/ai-updates/feed.xml">Follow (RSS)</a></p>'
             f'<div class="wc-chips" style="margin:.8rem 0">{chips}</div>{items}')
-    return _page("AI updates: what's changed in AI builders", body)
+    url = f"{BASE}/ai-updates" + (f"?b={want}" if want else "")
+    data = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "AI updates: what's changed in AI builders",
+            "url": url, "publisher": {"@type": "Organization", "name": "Verilay", "url": BASE},
+            "hasPart": [{"@type": "Article", "headline": str(r.get("title") or ""), "url": f'{BASE}/ai-updates/{r["slug"]}'} for r in shown[:50]]}
+    desc = ("Official changes in AI app builders and platforms (Lovable, Bolt, Replit, Base44, v0, Supabase and more), "
+            "explained in plain English: what changed, what it means for your app, and what to do.")
+    return _page("AI updates: what's changed in AI builders", body,
+                 head=_head("AI updates: what's changed in AI builders", desc, url, data=data))
 
 
 @bp.route("/ai-updates/<slug>")
@@ -295,7 +335,10 @@ def entry_page(slug):
     if not r:
         return _page("Not found", '<h1>Not found</h1><p><a href="/ai-updates">See all AI updates</a></p>',
                      robots="noindex"), 404
-    return _page(str(r.get("title") or "What's changed"), _CSS + entry_html(r))
+    url = f'{BASE}/ai-updates/{r["slug"]}'
+    return _page(str(r.get("title") or "AI update"), _CSS + entry_html(r),
+                 head=_head(str(r.get("title") or ""), str(r.get("changed") or r.get("matters") or ""), url, "article",
+                            _article_data(r, url)))
 
 
 def _paras(text):
@@ -361,6 +404,40 @@ def feed():
            f'<link>{BASE}/ai-updates</link><description>Official changes in AI builders and platforms, in plain English.</description>'
            + "".join(items) + '</channel></rss>')
     return Response(xml, mimetype="application/rss+xml")
+
+
+NEW_DAYS = 14
+
+
+def new_count(days=NEW_DAYS):
+    """How many entries were published in the last `days` days (for the "New" badge)."""
+    cut = _dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(days=days)
+    n = 0
+    for r in published():
+        try:
+            when = _dt.datetime.fromisoformat(str(r.get("published_at") or "").replace("Z", "+00:00"))
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=_dt.timezone.utc)
+            n += when >= cut
+        except Exception:
+            continue
+    return n
+
+
+def new_badge(where):
+    """A small "New" badge next to "AI updates" when something was published in the last two weeks (Moses, 7 Dec 2026:
+    a name that makes people click; chosen: keep "AI updates" and show a New badge). Never raises: no badge on error."""
+    try:
+        n = new_count()
+    except Exception:
+        return ""
+    if not n:
+        return ""
+    if where == "landing":
+        return f' &middot; {n} new'
+    return (' <span style="display:inline-flex;align-items:center;gap:3px;margin-left:2px;font-size:10px;font-weight:600;'
+            'color:#534AB7"><span style="width:6px;height:6px;border-radius:50%;background:#534AB7;display:inline-block">'
+            '</span>New</span>')
 
 
 def sitemap_entries():
