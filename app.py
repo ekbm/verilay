@@ -11843,8 +11843,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backgrou
 #nav-toggle:checked + * #burger-btn{background:var(--pul);color:var(--pu)}
 @media(max-width:768px){.wrap{padding:1rem 1rem!important}#nav-links{display:none!important}#burger-btn{display:flex!important;align-items:center}.layer-panel{flex-direction:column!important}#layer-nav{width:100%!important;min-width:0!important;border-right:none!important;border-bottom:0.5px solid var(--bdr)!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:4px!important;padding:.5rem!important;overflow-x:auto}#layer-nav .lb{flex:1 1 calc(33% - 4px)!important;min-width:80px!important;font-size:12px!important;padding:6px 8px!important}#layer-content{padding:.75rem!important}.hcs{grid-template-columns:1fr 1fr!important}.hc{min-width:0!important}h1{font-size:1.6rem!important}#hero-section{padding:0!important}}
 /* The top menu gained an "Apps" link (2026-10-16): below 960px the pills (now incl. "Checked apps") no longer fit on one line, so the burger menu takes over there too. */
-#nav-links a{white-space:nowrap}
-@media(max-width:960px){ #nav-links{display:none!important}#burger-btn{display:flex!important;align-items:center}}
+#nav-links a{white-space:nowrap}#nav-links>a[href="/ask-verilay"],#nav-links>a[href="/apps"],#nav-links>a[href="/about"],#nav-links>a[href="/blog"],#nav-links>a[href^="https://github.com"],#nav-links>a[href="/pricing"]{display:none!important}#nav-links>a[href="/ai-updates"]{order:-1}#burger-btn{display:flex!important;align-items:center;padding:6px 11px!important}@media(max-width:480px){ main>.wrap>div:first-child>div:first-child>span:last-child{display:none}}
+@media(min-width:769px){ main>.wrap{position:relative}#burger-menu{position:absolute;right:2.5rem;top:4.5rem;z-index:60;width:290px;border:0.5px solid var(--bdr)!important;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.10)}}
 .logo{display:flex;align-items:center;gap:10px;margin-bottom:.3rem}
 .logo-text{font-size:24px;font-weight:600;color:var(--pu)}
 .tagline{font-size:15px;color:var(--mut);margin-bottom:2rem}
@@ -12015,7 +12015,7 @@ a{transition:color var(--dur-base) ease,background-color var(--dur-base) var(--e
       <a href="/ask-verilay" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Ask Verilay</a>
       <a href="/apps" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Checked apps</a>
       <a href="/about" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">About</a>
-      <a href="/blog" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Blog</a> <a href="/whats-changed" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">What&rsquo;s changed</a>
+      <a href="/blog" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Blog</a> <a href="/ai-updates" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">AI updates</a>
       <a href="https://github.com/ekbm/verilay" target="_blank" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">GitHub</a>
       <a href="/pricing" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bdr);background:transparent;color:var(--mut);text-decoration:none">Pricing</a>
     </div>
@@ -12033,10 +12033,10 @@ a{transition:color var(--dur-base) ease,background-color var(--dur-base) var(--e
 <div id="burger-menu" style="background:var(--sur);border-bottom:0.5px solid var(--bdr);padding:.75rem 1.5rem;display:none">
   <div style="display:flex;flex-direction:column;gap:.5rem">
     __ACCOUNTNAV_MOBILE__
-    <a href="/ask-verilay" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Ask Verilay</a>
+    <a href="/ai-updates" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">AI updates <span style="font-size:13px;color:var(--mut)">what&rsquo;s changed in AI builders</span></a><a href="/ask-verilay" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Ask Verilay</a>
     <a href="/apps" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Checked apps</a>
     <a href="/about" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">About</a>
-    <a href="/blog" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Blog</a><a href="/whats-changed" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">What&rsquo;s changed in AI builders</a>
+    <a href="/blog" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Blog</a>
     <a href="/pricing" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Pricing</a>
     <a href="/changelog" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Changelog</a>
     <a href="https://github.com/ekbm/verilay" target="_blank" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">GitHub</a>
@@ -12096,7 +12096,7 @@ __LAUNCH_BANNER__
       <span>Have a ZIP instead?</span>
       <button id="btn-hero-analyse" type="button" class="hx-link">Open the full form &rarr;</button>
       __SAMPLE_BUTTON__
-      <a id="hero-private" href="/github/connect" class="hx-link" style="display:none">Private repo? Try the beta &rarr;</a> <a href="/whats-changed" class="hx-link" style="border:0.5px solid #AFA9EC;background:#EEEDFE;color:#3C3489;border-radius:14px;padding:3px 11px;text-decoration:none">What&rsquo;s changed in AI builders &rarr;</a>
+      <a id="hero-private" href="/github/connect" class="hx-link" style="display:none">Private repo? Try the beta &rarr;</a> <a href="/ai-updates" class="hx-link" style="border:0.5px solid #AFA9EC;background:#EEEDFE;color:#3C3489;border-radius:14px;padding:3px 11px;text-decoration:none">AI updates &rarr;</a>
     </div>
     <div class="hx-stats">
       {% if analysis_count %}

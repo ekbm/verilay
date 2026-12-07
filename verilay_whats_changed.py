@@ -5,9 +5,9 @@ Official, dated changes in AI builders and platforms, written for people who bui
 cards (what changed / why it matters / who's affected), a short "Do this" checklist, and the lesson folded away. Moses,
 7 Dec: "this shouldnt look like wall of words".
 
-- /whats-changed                  published entries, newest first, with a filter per builder
-- /whats-changed/<slug>           one entry
-- /whats-changed/feed.xml         a feed (RSS) anyone can follow
+- /ai-updates                  published entries, newest first, with a filter per builder
+- /ai-updates/<slug>           one entry
+- /ai-updates/feed.xml         a feed (RSS) anyone can follow
 - /admin/whats-changed            admin only: drafts with Publish / Edit / Skip, published and skipped lists
 - POST /api/whats-changed/drafts  adds DRAFTS only, with the WHATS_CHANGED_KEY header (the market-watch task uses it);
                                   it can't publish, edit or read anything. No key set on the server = the door is closed.
@@ -249,32 +249,39 @@ def _page(title, body, robots="index,follow"):
 
 
 @bp.route("/whats-changed")
+@bp.route("/whats-changed/<path:rest>")
+def old_address(rest=""):
+    """The page was first called "What's changed" (7 Dec 2026); old links keep working."""
+    return redirect("/ai-updates" + ("/" + rest if rest else "") + (("?" + request.query_string.decode("utf-8", "ignore")) if request.query_string else ""), code=301)
+
+
+@bp.route("/ai-updates")
 def list_page():
     want = str(request.args.get("b") or "").lower()
     want = want if want in _LABEL else ""
     rows = published()
     shown = [r for r in rows if not want or want in str(r.get("builders") or "").split(",")]
-    chips = '<a href="/whats-changed"' + ('' if want else ' class="on"') + '>All</a>' + "".join(
-        f'<a href="/whats-changed?b={k}"' + (' class="on"' if k == want else '') + f'>{_e(v)}</a>' for k, v in BUILDERS)
+    chips = '<a href="/ai-updates"' + ('' if want else ' class="on"') + '>All</a>' + "".join(
+        f'<a href="/ai-updates?b={k}"' + (' class="on"' if k == want else '') + f'>{_e(v)}</a>' for k, v in BUILDERS)
     items = "".join(
-        f'<a class="wc-item" href="/whats-changed/{_e(r["slug"])}">{_tags(r)}<span class="wc-date">{_e(_when(r))}</span>'
+        f'<a class="wc-item" href="/ai-updates/{_e(r["slug"])}">{_tags(r)}<span class="wc-date">{_e(_when(r))}</span>'
         f'<b>{_e(r.get("title"))}</b><span class="l">{_e(r.get("matters") or r.get("changed"))}</span></a>' for r in shown)
     if not items:
         items = (f'<p class="note" style="border-top:0.5px solid #e8e6e0;padding-top:.8rem">Nothing yet for {_e(_LABEL[want])}. '
                  'We only add changes we can confirm on the company&rsquo;s own pages.</p>' if want else
                  '<p class="note">The first entries are on their way.</p>')
-    body = (_CSS + '<div class="eyebrow">Updates</div><h1>What&rsquo;s changed in AI builders</h1>'
+    body = (_CSS + '<div class="eyebrow">AI updates</div><h1>What&rsquo;s changed in AI builders</h1>'
             '<p>Official changes in the tools you build with, in plain English: what it means for your app and what to do. '
-            'Every entry links to the company&rsquo;s own page. <a href="/whats-changed/feed.xml">Follow (RSS)</a></p>'
+            'Every entry links to the company&rsquo;s own page. <a href="/ai-updates/feed.xml">Follow (RSS)</a></p>'
             f'<div class="wc-chips" style="margin:.8rem 0">{chips}</div>{items}')
-    return _page("What's changed in AI builders", body)
+    return _page("AI updates: what's changed in AI builders", body)
 
 
-@bp.route("/whats-changed/<slug>")
+@bp.route("/ai-updates/<slug>")
 def entry_page(slug):
     r = next((x for x in published() if x.get("slug") == slug), None)
     if not r:
-        return _page("Not found", '<h1>Not found</h1><p><a href="/whats-changed">See all changes</a></p>',
+        return _page("Not found", '<h1>Not found</h1><p><a href="/ai-updates">See all AI updates</a></p>',
                      robots="noindex"), 404
     return _page(str(r.get("title") or "What's changed"), _CSS + entry_html(r))
 
@@ -292,32 +299,32 @@ def entry_html(r):
     built = f'Built with {_e(_LABEL[first])}? ' if first in _LABEL and first not in ("claude", "openai", "mcp", "supabase") else ""
     src = (f'<a href="{_e(r.get("source_url"))}" target="_blank" rel="noopener noreferrer">'
            f'{_e(r.get("source_name") or "Official source")} &#8599;</a>') if r.get("source_url") else ""
-    return (f'<p style="margin:0"><a href="/whats-changed" style="font-size:13px;text-decoration:none">&larr; All changes</a></p>'
+    return (f'<p style="margin:0"><a href="/ai-updates" style="font-size:13px;text-decoration:none">&larr; All AI updates</a></p>'
             f'<div style="margin-top:.6rem">{_tags(r)}<span class="wc-date">{_e(_when(r))}</span></div>'
             f'<h1 style="margin-top:.3rem">{_e(r.get("title"))}</h1>'
             f'<div class="wc-g3">{cards}</div>{do}{why}'
             f'<div class="wc-foot"><span>{src}</span><span>{built}<a href="/">Check your app free &rarr;</a></span></div>')
 
 
-@bp.route("/whats-changed/feed.xml")
+@bp.route("/ai-updates/feed.xml")
 def feed():
     items = []
     for r in published()[:30]:
-        link = f'{BASE}/whats-changed/{r["slug"]}'
+        link = f'{BASE}/ai-updates/{r["slug"]}'
         try:
             when = format_datetime(_dt.datetime.fromisoformat(str(r.get("published_at") or r.get("created_at") or _now())))
         except Exception:
             when = format_datetime(_dt.datetime.now(_dt.timezone.utc))
         items.append(f'<item><title>{_e(r.get("title"))}</title><link>{link}</link><guid>{link}</guid>'
                      f'<pubDate>{when}</pubDate><description>{_e(r.get("matters") or r.get("changed"))}</description></item>')
-    xml = ('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>What&apos;s changed in AI builders (Verilay)</title>'
-           f'<link>{BASE}/whats-changed</link><description>Official changes in AI builders and platforms, in plain English.</description>'
+    xml = ('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Verilay AI updates: what&apos;s changed in AI builders</title>'
+           f'<link>{BASE}/ai-updates</link><description>Official changes in AI builders and platforms, in plain English.</description>'
            + "".join(items) + '</channel></rss>')
     return Response(xml, mimetype="application/rss+xml")
 
 
 def sitemap_entries():
-    return [(f"{BASE}/whats-changed", "daily", "0.7")] + [(f'{BASE}/whats-changed/{r["slug"]}', "monthly", "0.6") for r in published()]
+    return [(f"{BASE}/ai-updates", "daily", "0.7")] + [(f'{BASE}/ai-updates/{r["slug"]}', "monthly", "0.6") for r in published()]
 
 
 # ── adding drafts (the market-watch task) ──────────────────────────────────────────────────────────────────────────────
@@ -381,17 +388,38 @@ def admin_page():
             f'{(" &middot; from " + _e(r.get("origin"))) if r.get("origin") else ""}</span>'
             f'<div style="font-weight:600;margin:.3rem 0">{_e(r.get("title"))}</div>'
             f'<p style="margin:0">{_e(r.get("matters") or r.get("changed"))}</p>'
-            + (f'<p class="note" style="margin:.3rem 0 0"><a href="/whats-changed/{_e(r["slug"])}" target="_blank" rel="noopener">See it live &#8599;</a></p>'
-               if status == "published" else "")
+            + '<p class="note" style="margin:.3rem 0 0">'
+            + (f'<a href="{_e(r.get("source_url"))}" target="_blank" rel="noopener noreferrer">Check the source: {_e(r.get("source_name") or "official page")} &#8599;</a>'
+               if r.get("source_url") else "")
+            + (f' &middot; <a href="/ai-updates/{_e(r["slug"])}" target="_blank" rel="noopener">See it live &#8599;</a>'
+               if status == "published" else "") + '</p>'
             + _buttons(r) + '</div>' for r in rs)
         groups.append(f'<h2>{name} ({len(rs)})</h2>' + (items or '<p class="note">None.</p>'))
     key_note = ("" if len(os.environ.get("WHATS_CHANGED_KEY", "")) >= 32 else
                 '<div class="warn">WHATS_CHANGED_KEY isn&rsquo;t set in Railway, so the market-watch task can&rsquo;t send drafts yet.</div>')
-    body = (_CSS + '<div class="eyebrow">Admin</div><h1>What&rsquo;s changed: approvals</h1>'
-            '<p>Only published entries appear on <a href="/whats-changed" target="_blank" rel="noopener">/whats-changed</a>. '
+    body = (_CSS + '<div class="eyebrow">Admin</div><h1>AI updates: approvals</h1>'
+            '<p>Only published entries appear on <a href="/ai-updates" target="_blank" rel="noopener">/ai-updates</a>. '
             'Publishing needs no site update.</p>' + (f'<div class="err">{_e(problem)}</div>' if problem else "") + key_note
+            + (('<form method="post" action="/admin/whats-changed/publish-all" style="margin:.4rem 0 1rem">'
+                f'<button class="btn">Publish all {sum(1 for r in rows if r.get("status") == "draft")} drafts</button></form>')
+               if sum(1 for r in rows if r.get("status") == "draft") > 1 else "")
             + "".join(groups))
-    return _page("What's changed: approvals", body, robots="noindex,nofollow")
+    return _page("AI updates: approvals", body, robots="noindex,nofollow")
+
+
+@bp.route("/admin/whats-changed/publish-all", methods=["POST"])
+def admin_publish_all():
+    """One tap for every draft (Moses, 7 Dec 2026, so the first entries don't take 15 taps)."""
+    if not _deps["is_admin"]():
+        return "Not found", 404
+    if not _same_origin():
+        return Response("Please use the button on the approvals page.", status=403)
+    try:
+        for r in _rows("draft"):
+            _update(r["id"], {"status": "published", "published_at": _now()})
+    except Exception as e:
+        print(f"[whats-changed] publish all failed: {type(e).__name__}", flush=True)
+    return redirect("/admin/whats-changed")
 
 
 @bp.route("/admin/whats-changed/<entry_id>", methods=["POST"])
