@@ -42,15 +42,16 @@ BUILDERS = [("lovable", "Lovable"), ("bolt", "Bolt"), ("replit", "Replit"), ("ba
 _LABEL = dict(BUILDERS)
 
 # Lengths that keep an entry short (no walls of words). Longer text is cut, never refused, so a draft always arrives.
-LIMITS = {"title": 90, "changed": 120, "matters": 120, "affected": 120, "step": 90, "lesson": 600, "source_name": 80,
+LIMITS = {"title": 100, "changed": 160, "matters": 160, "affected": 160, "step": 200, "lesson": 900, "source_name": 80,
+          "quote": 400, "meaning": 1500,
           "source_url": 400, "origin": 120}
-MAX_STEPS = 4
+MAX_STEPS = 5
 _CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
 # Memory store when Supabase isn't set up (tests, local runs).
 _mem = {"rows": [], "next": 1}
 _cache = {"at": 0.0, "rows": None}
-_CACHE_SECONDS = 60
+_CACHE_SECONDS = 20   # each server copy keeps its own; short so a newly published entry shows up quickly
 _lock = threading.Lock()
 
 
@@ -107,7 +108,8 @@ def normalise(entry):
            "label": "check" if str(e.get("label") or "").lower() == "check" else "know", "minutes": minutes,
            "changed": _clean(e.get("changed"), LIMITS["changed"]), "matters": _clean(e.get("matters"), LIMITS["matters"]),
            "affected": _clean(e.get("affected"), LIMITS["affected"]), "steps": steps,
-           "lesson": _clean(e.get("lesson"), LIMITS["lesson"]), "source_name": _clean(e.get("source_name"), LIMITS["source_name"]),
+           "lesson": _clean(e.get("lesson"), LIMITS["lesson"]), "quote": _clean(e.get("quote"), LIMITS["quote"]),
+           "meaning": _CTRL.sub(" ", str(e.get("meaning") or "").replace("\r\n", "\n")).strip()[:LIMITS["meaning"]], "source_name": _clean(e.get("source_name"), LIMITS["source_name"]),
            "source_url": _safe_url(e.get("source_url")), "change_date": _date(e.get("change_date")),
            "date_kind": "seen" if str(e.get("date_kind") or "").lower() == "seen" else "changed",
            "origin": _clean(e.get("origin"), LIMITS["origin"])}
@@ -239,7 +241,13 @@ _CSS = ("<style>.wc-tag{display:inline-block;font-size:11px;font-weight:600;padd
         "height:15px;border:1.5px solid #b4b2a9;border-radius:4px;flex:none;margin-top:3px}details.wc-why{border-top:0.5px solid "
         "#e8e6e0;padding:.7rem 0;font-size:14px}details.wc-why summary{cursor:pointer;color:#534AB7}details.wc-why p{margin:.5rem 0 0}"
         ".wc-foot{border-top:0.5px solid #e8e6e0;padding-top:.7rem;display:flex;justify-content:space-between;flex-wrap:wrap;"
-        "gap:8px;font-size:13px}@media(max-width:560px){.wc-g3{grid-template-columns:1fr}}</style>")
+        "gap:8px;font-size:13px}@media(max-width:560px){.wc-g3{grid-template-columns:1fr}}"
+        ".wc-h{font-size:12px;font-weight:600;color:#6b6966;letter-spacing:.06em;text-transform:uppercase;margin:1.3rem 0 .4rem}"
+        ".wc-q{border-left:3px solid #AFA9EC;padding:.3rem 0 .3rem 1rem;margin:0;font-family:Georgia,'Times New Roman',serif;"
+        "font-size:17px;line-height:1.6;color:#1a1917}.wc-q cite{display:block;font-family:inherit;font-style:normal;font-size:12px;"
+        "color:#6b6966;margin-top:.4rem;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}"
+        ".wc-p{font-size:15.5px;line-height:1.75;color:#2c2b29;margin:0 0 .7rem}.wc-ol{margin:.1rem 0 0 1.2rem;padding:0;"
+        "font-size:15.5px;line-height:1.75;color:#2c2b29}.wc-ol li{margin-bottom:.35rem}</style>")
 
 
 def _page(title, body, robots="index,follow"):
@@ -265,7 +273,7 @@ def list_page():
         f'<a href="/ai-updates?b={k}"' + (' class="on"' if k == want else '') + f'>{_e(v)}</a>' for k, v in BUILDERS)
     items = "".join(
         f'<a class="wc-item" href="/ai-updates/{_e(r["slug"])}">{_tags(r)}<span class="wc-date">{_e(_when(r))}</span>'
-        f'<b>{_e(r.get("title"))}</b><span class="l">{_e(r.get("matters") or r.get("changed"))}</span></a>' for r in shown)
+        f'<b>{_e(r.get("title"))}</b><span class="l">{_e(r.get("changed") or r.get("matters"))}</span></a>' for r in shown)
     if not items:
         items = (f'<p class="note" style="border-top:0.5px solid #e8e6e0;padding-top:.8rem">Nothing yet for {_e(_LABEL[want])}. '
                  'We only add changes we can confirm on the company&rsquo;s own pages.</p>' if want else
@@ -280,13 +288,23 @@ def list_page():
 @bp.route("/ai-updates/<slug>")
 def entry_page(slug):
     r = next((x for x in published() if x.get("slug") == slug), None)
+    if not r and re.fullmatch(r"[a-z0-9-]{1,80}", slug or ""):
+        # Not in this server copy's remembered list: it may have been published a moment ago in another copy.
+        _forget()
+        r = next((x for x in published() if x.get("slug") == slug), None)
     if not r:
         return _page("Not found", '<h1>Not found</h1><p><a href="/ai-updates">See all AI updates</a></p>',
                      robots="noindex"), 404
     return _page(str(r.get("title") or "What's changed"), _CSS + entry_html(r))
 
 
+def _paras(text):
+    return "".join(f'<p class="wc-p">{_e(x.strip())}</p>' for x in str(text or "").split("\n\n") if x.strip())
+
+
 def entry_html(r):
+    if r.get("quote") or r.get("meaning"):
+        return _entry_in_depth(r)
     cards = "".join(f'<div class="wc-c"><small>{name}</small><div>{_e(r.get(key))}</div></div>'
                     for name, key in (("What changed", "changed"), ("Why it matters", "matters"), ("Who&rsquo;s affected", "affected"))
                     if r.get(key))
@@ -306,6 +324,28 @@ def entry_html(r):
             f'<div class="wc-foot"><span>{src}</span><span>{built}<a href="/">Check your app free &rarr;</a></span></div>')
 
 
+def _entry_in_depth(r):
+    """From the source (a short quote) / What this means / What to do / The engineering view / Read the full post."""
+    first = (str(r.get("builders") or "").split(",") or [""])[0]
+    built = f'Built with {_e(_LABEL[first])}? ' if first in _LABEL and first not in ("claude", "openai", "mcp", "supabase") else ""
+    url = _e(r.get("source_url"))
+    name = _e(r.get("source_name") or "the official page")
+    quote = (f'<div class="wc-h">From the source</div><blockquote class="wc-q">&ldquo;{_e(r.get("quote"))}&rdquo;'
+             f'<cite>{name}' + (f' &middot; <a href="{url}" target="_blank" rel="noopener noreferrer">read it &#8599;</a>' if url else "")
+             + '</cite></blockquote>') if r.get("quote") else ""
+    meaning = (f'<div class="wc-h">What this means</div>{_paras(r.get("meaning"))}'
+               + (f'<p class="wc-p"><b>Who it affects:</b> {_e(r.get("affected"))}</p>' if r.get("affected") else "")) if r.get("meaning") else ""
+    steps = r.get("steps") or []
+    todo = ('<div class="wc-h">What to do</div><ol class="wc-ol">' + "".join(f"<li>{_e(x)}</li>" for x in steps) + "</ol>") if steps else ""
+    view = f'<div class="wc-h">The engineering view</div>{_paras(r.get("lesson"))}' if r.get("lesson") else ""
+    more = f'<a href="{url}" target="_blank" rel="noopener noreferrer">Read the full post: {name} &#8599;</a>' if url else ""
+    return (f'<p style="margin:0"><a href="/ai-updates" style="font-size:13px;text-decoration:none">&larr; All AI updates</a></p>'
+            f'<div style="margin-top:.6rem">{_tags(r)}<span class="wc-date">{_e(_when(r))}</span></div>'
+            f'<h1 style="margin-top:.3rem">{_e(r.get("title"))}</h1>'
+            f'{quote}{meaning}{todo}{view}'
+            f'<div class="wc-foot" style="margin-top:1.2rem"><span>{more}</span><span>{built}<a href="/">Check your app free &rarr;</a></span></div>')
+
+
 @bp.route("/ai-updates/feed.xml")
 def feed():
     items = []
@@ -316,7 +356,7 @@ def feed():
         except Exception:
             when = format_datetime(_dt.datetime.now(_dt.timezone.utc))
         items.append(f'<item><title>{_e(r.get("title"))}</title><link>{link}</link><guid>{link}</guid>'
-                     f'<pubDate>{when}</pubDate><description>{_e(r.get("matters") or r.get("changed"))}</description></item>')
+                     f'<pubDate>{when}</pubDate><description>{_e(r.get("changed") or r.get("matters"))}</description></item>')
     xml = ('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Verilay AI updates: what&apos;s changed in AI builders</title>'
            f'<link>{BASE}/ai-updates</link><description>Official changes in AI builders and platforms, in plain English.</description>'
            + "".join(items) + '</channel></rss>')
@@ -474,11 +514,13 @@ def admin_edit(entry_id):
             + field("builders", "Builders (keys, comma: " + ", ".join(k for k, _ in BUILDERS) + ")", r.get("builders"), 200)
             + field("label", "check (something to do) or know (good to know)", r.get("label"), 10)
             + field("minutes", "Minutes it takes (for check)", r.get("minutes"), 3)
-            + field("changed", "What changed (one line)", r.get("changed"), LIMITS["changed"], True)
+            + field("changed", "One-line summary (list page and feed)", r.get("changed"), LIMITS["changed"], True)
+            + field("quote", f"From the source: an exact short quote, 1-2 sentences (up to {LIMITS['quote']} characters)", r.get("quote"), LIMITS["quote"], True)
+            + field("meaning", "What this means (paragraphs; leave a blank line between them)", r.get("meaning"), LIMITS["meaning"], True)
             + field("matters", "Why it matters (one line)", r.get("matters"), LIMITS["matters"], True)
             + field("affected", "Who's affected (one line)", r.get("affected"), LIMITS["affected"], True)
             + field("steps", f"Do this: one step per line (up to {MAX_STEPS})", steps, 400, True)
-            + field("lesson", "Why this happened, and the lesson (folded)", r.get("lesson"), LIMITS["lesson"], True)
+            + field("lesson", "The engineering view", r.get("lesson"), LIMITS["lesson"], True)
             + field("source_name", "Source name", r.get("source_name"), LIMITS["source_name"])
             + field("source_url", "Source link (https)", r.get("source_url"), LIMITS["source_url"])
             + field("change_date", "Date (YYYY-MM-DD)", r.get("change_date"), 10)

@@ -14,6 +14,8 @@ create table if not exists whats_changed (
   affected      text        not null default '',
   steps         jsonb       not null default '[]'::jsonb,
   lesson        text        not null default '',
+  quote         text        not null default '',
+  meaning       text        not null default '',
   source_name   text        not null default '',
   source_url    text        not null default '',
   change_date   date,
