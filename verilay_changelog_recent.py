@@ -6,6 +6,16 @@ import datetime as _dt
 
 # (date shown, title, tags, paragraphs as HTML, publish-from date (UTC, so it appears with the 1 Dec price switch at 8am Perth))
 ENTRIES = [
+    ("December 7, 2026", "AI updates: what&rsquo;s changed in the tools you build with", ["new", "improve"], [
+        "<strong>New: <a href=\"/ai-updates\" style=\"color:#534AB7\">AI updates</a>.</strong> A new page follows the AI "
+        "builders and platforms people build with: Lovable, Bolt, Replit, Base44, v0, Supabase, Claude, Grok and more. "
+        "Each entry quotes the company&rsquo;s own announcement, explains in plain English what it means for your app, "
+        "lists what to do, and adds the engineering view: the principle behind the change, explained for people who "
+        "aren&rsquo;t developers. Every entry links back to the original post.",
+        "Only changes confirmed on the companies&rsquo; own pages are included, never rumours. Filter by the tool you use, "
+        "or follow it with a feed reader (RSS).",
+        "<strong>A cleaner menu.</strong> The top bar now shows only what you need most; everything else is in the menu.",
+    ], "2026-12-07"),
     ("December 1, 2026", "Fairer grades, and re-scans that explain what changed", ["improve", "fix", "new"], [
         "<strong>Fairer grades.</strong> Verilay is better at telling a real problem from a normal design choice:",
         "&bull; Apps that keep their data on the phone are no longer marked down for choices that are normal for that kind of app.",

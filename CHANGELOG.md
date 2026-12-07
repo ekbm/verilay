@@ -2,6 +2,16 @@
 
 Every improvement, fix and new feature of Verilay, in plain English, newest first. The same list is on the site: https://verilay.dev/changelog
 
+## December 7, 2026: AI updates: what’s changed in the tools you build with
+
+`New` · `Improve`
+
+**New: [AI updates](https://verilay.dev/ai-updates).** A new page follows the AI builders and platforms people build with: Lovable, Bolt, Replit, Base44, v0, Supabase, Claude, Grok and more. Each entry quotes the company’s own announcement, explains in plain English what it means for your app, lists what to do, and adds the engineering view: the principle behind the change, explained for people who aren’t developers. Every entry links back to the original post.
+
+Only changes confirmed on the companies’ own pages are included, never rumours. Filter by the tool you use, or follow it with a feed reader (RSS).
+
+**A cleaner menu.** The top bar now shows only what you need most; everything else is in the menu.
+
 ## December 1, 2026: Fairer grades, and re-scans that explain what changed
 
 `Improve` · `Fix` · `New`
