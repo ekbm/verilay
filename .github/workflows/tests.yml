@@ -13,11 +13,11 @@ permissions:
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # 26.04 has no Python 3.11 build yet (7 Dec 2026)
     timeout-minutes: 30
     steps:
       - name: Get the tests
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ekbm/buildbook-notes
           token: ${{ secrets.NOTES_TOKEN }}
@@ -26,22 +26,22 @@ jobs:
           persist-credentials: false
 
       - name: Get this version of Verilay
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: ws/verilay/verilay-live-2026-10-24
           persist-credentials: false
 
       - name: Get the private engine
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ekbm/verilay-pro
           token: ${{ secrets.NOTES_TOKEN }}
           path: ws/verilay/verilay-pro
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version-file: ws/verilay/verilay-live-2026-10-24/.python-version
+          python-version: "3.11"   # the same 3.11 line as Railway (.python-version)
 
       - name: Install
         run: pip install -q -r ws/verilay/verilay-live-2026-10-24/requirements.txt esprima
