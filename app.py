@@ -9993,13 +9993,13 @@ def _pricing_intro_after():
                                      f'<td style="padding:8px 10px;border-top:.5px solid #e5e3dc"><strong>{scan}</strong></td>'
                                      f'<td style="padding:8px 10px;border-top:.5px solid #e5e3dc;color:#444">{what}</td></tr>')
     return ('<h1>Scan free. Pay only for ready-made fixes.</h1>'
-            '<p>Scanning stays free for everyone: every problem, explained, with a way to check it yourself. The ready-to-paste '
+            '<p>Scanning stays free for everyone: every area checked, and what it finds explained, with a way to check it yourself. The ready-to-paste '
             'fix prompts are A$2.99 for your app. That&rsquo;s what keeps Verilay running and improving.</p>'
             '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;font-size:13px;margin:.6rem 0 1rem">'
-            f'<div {tick}>&#10003; <strong>Every problem shown free</strong>, in plain English</div>'
+            f'<div {tick}>&#10003; <strong>Every area checked free</strong>, in plain English. Access problems: the count and one example; risky packages: the count. The deep scan lists them all</div>'
             f'<div {tick}>&#10003; <strong>Check it yourself</strong> steps for each one</div>'
             f'<div {tick}>&#10003; <strong>Re-scans free</strong>, to see what&rsquo;s fixed</div>'
-            f'<div {tick}>&#10003; <strong>Checked before every update</strong> against 30+ practice apps &middot; <a href="/how-we-test" target="_blank" rel="noopener" style="color:#534AB7">how we test</a></div></div>'
+            f'<div {tick}>&#10003; <strong>Checked against 30+ practice apps</strong> before every change to how Verilay finds problems &middot; <a href="/how-we-test" target="_blank" rel="noopener" style="color:#534AB7">how we test</a></div></div>'
             '<div id="why-not-free" style="background:#F1EFE8;border-radius:10px;padding:.7rem .9rem;font-size:13.5px;line-height:1.6;color:#444441;margin:0 0 1rem">'  # Moses, 6 Dec 2026
             '<strong>Why it isn&rsquo;t all free.</strong> Every scan uses paid AI and servers. Scanning stays free for everyone; the '
             'paid options cover the running costs, so Verilay can keep going and keep getting better.</div>'
@@ -10103,7 +10103,7 @@ def pricing_page():
         # _cl order: 0 Free, 1 Fix prompts, 2 Bigger scan, 3 Deep scan, 4 Monitoring, 5 Self Fix.
         _h = lambda t, sub: (f'<h2 style="font-size:18px;margin:1.4rem 0 .15rem">{t}</h2>'
                              f'<p style="font-size:13px;color:#6b6966;margin:0 0 .2rem">{sub}</p>')
-        cards = (_h("Scans", "Pick by the size of your app. Every scan shows every problem, explained.")
+        cards = (_h("Scans", "Pick by the size of your app. Every scan checks every area and explains what it finds.")
                  + f'<div class="pgrid">{_cl[0]}{_cl[2]}{_cl[3]}</div>'
                  + _h("Add-on", "For a free scan&rsquo;s report: ready-made fixes and as many questions as you like. "
                                         "The bigger and deep scans already include it.")
