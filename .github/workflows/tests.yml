@@ -1,6 +1,7 @@
 # The test gate: every push to main runs the full test suite before Railway deploys it.
 # Railway's "Wait for CI" setting skips the deploy if this fails, so verilay.dev keeps the last version that passed.
 # The tests themselves are kept private; this log only shows how many passed and which (if any) failed.
+# Switched on 7 Dec 2026 (Railway "Wait for CI").
 name: tests
 
 on:
