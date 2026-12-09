@@ -11,6 +11,78 @@ _A = 'style="color:#534AB7" rel="noopener"'
 
 POSTS = [
     {
+        "slug": "fix-it-with-ai-how-do-you-know-it-worked",
+        "title": "Fix It With AI, Part 4: How Do You Know It Worked?",
+        "seo_title": "How to Check an AI Fix Really Worked (Lovable, Replit, Bolt)",
+        "date": "December 9, 2026",
+        "category": "Guide",
+        "excerpt": "Your AI says the bug is fixed. Is it? How to get proof the problem is gone and nothing else broke, with a copy-paste prompt.",
+        "medium_url": None,
+        "read_time": "7 min read",
+        "featured": False,
+        "body": f"""
+<p><em>Your AI builder says "Done!". That's a claim, not proof. What real proof looks like, and how to get it in ten minutes.</em></p>
+<p>In <a href="/blog/fix-it-with-ai-one-fix-at-a-time">Part 3</a> you made one change, with an undo point. The AI comes back with its favourite word:</p>
+<p><em>"Done! I've fixed the issue."</em></p>
+<p>Here's the uncomfortable part. <strong>That sentence isn't proof.</strong> It tells you what the AI <em>meant</em> to do. It doesn't tell you whether the problem is really gone, or whether something else quietly stopped working along the way.</p>
+<p>I learned this the slow way. More than once I read "fixed!", moved on, and found out days later that the fix only covered one of the places the problem lived. Or that the page loaded fine, but the thing behind it didn't.</p>
+<h2>Three questions every fix has to answer</h2>
+<p>Take a bookings app. The scan said: <em>a signed-in user can open someone else's booking by changing the number in the address.</em> The AI says it's fixed. Before you believe it, you want answers to three questions:</p>
+<p><strong>1. Is the problem actually gone?</strong> Not "did the code change", but "can the wrong person still do the wrong thing?"</p>
+<p><strong>2. Did anything else break?</strong> The fix touched how bookings are loaded. Can the <em>right</em> person still see <em>their own</em> booking? Can they still cancel it?</p>
+<p><strong>3. Is it gone everywhere?</strong> Problems like this rarely live in one place. If the booking page was open, what about the edit page, the cancel button, the receipt?</p>
+<p>"Done!" answers none of these. Proof answers all three.</p>
+<h2>What proof looks like (and what it doesn't)</h2>
+<table style="width:100%;border-collapse:collapse;margin:1rem 0;font-size:14px">
+<tr><th {_TH}>Not proof</th><th {_TH}>Proof</th></tr>
+<tr><td {_TD}>"Done!" or "This should fix it"</td><td {_TD}>You tried the thing that used to work for the wrong person, and now it's refused</td></tr>
+<tr><td {_TD}>"I updated the code"</td><td {_TD}>The AI shows exactly what changed, file by file, and you can see it's the place the report named</td></tr>
+<tr><td {_TD}>The page still loads</td><td {_TD}>You did the main things a real user does (sign in, book, cancel) and they all still work</td></tr>
+<tr><td {_TD}>"I also checked the other pages"</td><td {_TD}>It names the other pages it checked, and how</td></tr>
+<tr><td {_TD}>No error messages</td><td {_TD}>A before-and-after: a screenshot of the problem, then a screenshot of it refused</td></tr>
+</table>
+<p>The pattern: <strong>proof is something you can see or repeat, not something you're told.</strong></p>
+<h2>Even Anthropic found that passing tests isn't proof</h2>
+<p>This lesson isn't just for small apps. In November 2026, Anthropic wrote about moving its Messages API, the system behind the Claude API, from Python to Rust, with Claude writing the first version of its core in about a week. In April, the new version passed about 98% of its tests. But when the team compared it with the old version on real traffic, only about a quarter of inputs matched. When they audited the tests they had carried over, they found them weakened in more than 100 places. (<a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" {_A}>Anthropic</a>, 25 November 2026)</p>
+<p>Their conclusion: "Verification is the new bottleneck." Passing tests told them very little. Checking against real traffic, with engineers reviewing fixes before they went live, is what got them there.</p>
+<p>If a team that builds AI needs real-world proof for AI-written code, so do the rest of us.</p>
+<h2>The ten-minute proof check</h2>
+<p><strong>1. Repeat the original problem.</strong> Do exactly what the report said someone could do. For our bookings app: sign in as a second test account and open the first account's booking address. Before the fix, it opened. Now you should see an error or an empty page. Every finding in a Verilay report has a <em>"Check it yourself"</em> section with safe steps like these. Use the same steps before and after.</p>
+<p><strong>2. Do what a normal user does.</strong> Sign in, make a booking, see it, cancel it. Two minutes. This is where "it's fixed, but now nobody can see their bookings" gets caught.</p>
+<p><strong>3. Check the neighbours.</strong> Try the same trick on the pages next to it: edit, cancel, the receipt. If the fix was only on one page, this is where you'll find out.</p>
+<p><strong>4. Take two screenshots.</strong> One of the problem before, one of it refused after. It takes seconds, and it's the best answer to "are you sure it's fixed?", from you, a client, or yourself in a month.</p>
+<p><strong>5. Write one line down</strong>, like in <a href="/blog/fix-it-with-ai-one-fix-at-a-time">Part 3</a>: what you fixed, what you checked, and the date.</p>
+<h2>The "show me" prompt</h2>
+<p>Instead of accepting "Done!", ask for the proof directly:</p>
+<blockquote style="border-left:3px solid #AFA9EC;margin:1rem 0;padding:.4rem 0 .4rem 1rem;color:#2c2b29"><em>"Thanks. Before I accept this, please show me:<br>
+1. Exactly what you changed, file by file, and why each change fixes the problem.<br>
+2. How I can repeat the original problem myself, and what I should see now instead.<br>
+3. What you checked still works, and how you checked it.<br>
+4. Any other places in the app where the same problem could exist, and whether you checked them.<br>
+5. What you did NOT check.<br>
+Don't change anything else."</em></blockquote>
+<p>Number 5 is the one that matters most. A good answer says something like "I didn't test the cancel page" or "I couldn't check the live database". That's honest, and now you know where to look. An answer that claims it checked <em>everything</em> deserves a second look.</p>
+<h2>I'm not the only one asking for proof</h2>
+<p>When I started this series, "make the AI prove its work" was simply what my own mistakes taught me. It's been good to see people building AI agents arrive at the same place on their own. One example is <strong>Dr Eggbot</strong>, a community template by Lauren Tan on xAI's Grok Bot marketplace, which designs other bots. The coding bots it designs are held to a stricter standard that includes <strong>verified work</strong>: in its own words, work "verified before it is called done". (<a href="https://mcp.so/grok-bot/dr-eggbot-v2" target="_blank" {_A}>the template</a>, checked December 2026)</p>
+<p>Different starting points, same conclusion. But notice the limit: even then, it's the AI checking its <em>own</em> work. That's better than nothing, and still not the same as someone else checking.</p>
+<h2>Then get an outside check</h2>
+<p>The steps above are you checking. The last step is something that doesn't take the AI's word, or yours, for it.</p>
+<p><strong>Scan again.</strong> A re-scan is free. When you scan the same app again, Verilay can compare the new report with your earlier one and sort every problem into <strong>"No longer found"</strong>, <strong>"Still there"</strong> and <strong>"New in this scan"</strong>. "New in this scan" is the one to read first: that's where a fix that broke something shows up.</p>
+<p>You might notice it says <em>"No longer found"</em>, not <em>"Fixed"</em>. That's deliberate. A scan reads a sample of your files, so "not found this time" is good news, but it isn't a guarantee. If the fix moved the problem to a file the scan didn't read, it would look gone. That's why the ten-minute check above still matters: the scan and your own test catch different things.</p>
+<p>Verilay holds itself to the same standard: before every change to how it finds problems, it has to prove it still finds the problems it should, on a set of practice apps. (<a href="/how-we-test" target="_blank" rel="noopener" style="color:#534AB7">How we test Verilay</a>)</p>
+<h2>When the proof says "not fixed"</h2>
+<p>It happens, and it's fine. It's exactly why you checked.</p>
+<p>1. <strong>Undo</strong> to the point you saved before the fix (<a href="/blog/fix-it-with-ai-one-fix-at-a-time">Part 3</a>).<br>
+2. Tell the AI what you saw: <em>"I signed in as the second account and could still open the first account's booking at this address. Your fix didn't cover this."</em> Specific beats "it's still broken".<br>
+3. Ask it to <strong>explain first</strong> again (<a href="/blog/fix-it-with-ai-understand-before-you-fix">Part 2</a>) before trying a second time.</p>
+<p>If the same fix fails twice, that's a signal worth listening to. Which brings us to the last part.</p>
+<h2>Next in the series</h2>
+<p>Part 5, after the holiday break: <strong>when to stop and ask a human.</strong> Some problems are worth twenty minutes with someone who's seen them before, and knowing which ones saves you days.</p>
+<p>How do you check your fixes today? If you have a trick that's saved you, tell me: moses@verilay.dev.</p>
+<p><em>Want to see what a fix changed? <a href="https://verilay.dev">Scan your app again on verilay.dev</a>. It's free, and it shows what's no longer found, what's still there, and anything new.</em></p>
+""",
+    },
+    {
         "slug": "ai-builder-rules-file",
         "title": "Building AI Apps Like an Engineer: The Rules File",
         "seo_title": "How to Write a Rules File for Lovable, Replit or Bolt (With a Template)",
