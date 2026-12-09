@@ -239,13 +239,20 @@ _PILL = {"ready": ("Ready", "#E1F5EE", "#085041", "&#128994;"),
          "not_yet": ("Not yet", "#FCEBEB", "#A32D2D", "&#128308;")}
 
 
+def _counts(t):
+    """"5 real scans · 3 different apps" (item 104, 9 Dec 2026): one app scanned five times used to look like five.
+    Apps are counted by repository or ZIP name, so a renamed ZIP of the same app may still count twice."""
+    n, a = t.get("scans") or 0, t.get("apps") or 0
+    return f'{n} real scan{"" if n == 1 else "s"} &middot; {a} different app{"" if a == 1 else "s"}'
+
+
 def _reason(t):
     if t.get("new"):
         return (f'New, first seen {t["first"] or "recently"} ({t["scans"]} real scan{"" if t["scans"] == 1 else "s"}); '
                 'not on the map yet: no practice app or checks for it.')
     if t["status"] == "ready":
-        return f'{t["scans"]} real scan{"" if t["scans"] == 1 else "s"}; tested by {t["practice"]}.'
-    bits = [f'{t["scans"]} real scan{"" if t["scans"] == 1 else "s"}' if t["scans"] else "No real scans yet"]
+        return f'{_counts(t)}; tested by {t["practice"]}.'
+    bits = [_counts(t) if t["scans"] else "No real scans yet"]
     if not t["practice"]:
         bits.append("no practice app yet")
     elif not t["tested"]:
