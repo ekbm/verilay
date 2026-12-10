@@ -13,10 +13,10 @@ POSTS = [
     {
         "slug": "how-i-test-verilay",
         "title": "Who Checks the Checker? How I Test Verilay",
-        "seo_title": "How Accurate Is an AI Code Security Checker? How I Test Mine",
+        "seo_title": "How Accurate Is AI Code Review? How I Test Mine",
         "date": "December 10, 2026",
         "category": "Story",
-        "excerpt": "Who checks the checker? How Verilay is tested on practice apps before changes go live, why false alarms count as much as misses, and why it reads code instead of attacking apps.",
+        "excerpt": "How accurate is AI code review? How I test my checker on practice apps, why false alarms matter as much as misses, and why it reads code instead of attacking.",
         "medium_url": None,
         "read_time": "6 min read",
         "featured": False,
