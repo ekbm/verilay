@@ -11,6 +11,67 @@ _A = 'style="color:#534AB7" rel="noopener"'
 
 POSTS = [
     {
+        "slug": "how-i-test-verilay",
+        "title": "Who Checks the Checker? How I Test Verilay",
+        "seo_title": "How Accurate Is an AI Code Security Checker? How I Test Mine",
+        "date": "December 10, 2026",
+        "category": "Story",
+        "excerpt": "Who checks the checker? How Verilay is tested on practice apps before changes go live, why false alarms count as much as misses, and why it reads code instead of attacking apps.",
+        "medium_url": None,
+        "read_time": "6 min read",
+        "featured": False,
+        "body": f"""
+<p><em>A security checker that cries wolf is as useless as one that misses things. Here's how I test mine, why it reads your code instead of attacking your app, and the time the test caught my own mistake.</em></p>
+<p>When I started building Verilay, I had a nagging question I couldn't shake. Verilay tells people whether their app is safe. But how do <em>I</em> know Verilay is right?</p>
+<p>An AI reads your code and writes a report. It sounds confident. But confidence isn't accuracy. A checker can go wrong in two ways, and both hurt:</p>
+<ul>
+<li><strong>It misses a real problem.</strong> You launch, thinking you're safe.</li>
+<li><strong>It raises a false alarm.</strong> You spend an evening "fixing" something that was fine, or worse, you stop trusting the report and ignore the next warning, the real one.</li>
+</ul>
+<p>So I had to find a way to check the checker.</p>
+<h2>Practice apps: mistakes I planted on purpose</h2>
+<p>I built a set of small practice apps. Each one is built the way AI builders usually build things, and most of them come in pairs:</p>
+<ul>
+<li><strong>One with a single deliberate mistake.</strong> The kind I see in real AI-built apps: a door left open, a check that's missing, a key in the wrong place.</li>
+<li><strong>A "done right" twin.</strong> The same app, with the mistake fixed properly.</li>
+</ul>
+<p>The pairs are the important part. The first app tests whether Verilay <strong>finds</strong> the problem. The twin tests whether Verilay <strong>stays quiet</strong> when there's nothing to find. A checker that flags everything would pass the first test and fail the second.</p>
+<p>Before I change how Verilay finds problems, every practice app gets scanned, twice each, through the real site, the same way you'd scan your app. Then each report is marked: was the planted problem found? Was anything flagged that shouldn't have been? Was the grade fair?</p>
+<p>Today there are 34 practice apps, covering the builders and languages people actually scan with.</p>
+<h2>Why false alarms count as much as misses</h2>
+<p>Most people judge a security tool by what it catches. I count false alarms just as carefully, and publish both.</p>
+<p>Here's why. Imagine a smoke alarm that goes off every time you make toast. Within a week, you take the battery out. Then the real fire comes.</p>
+<p>A report full of false alarms trains you to ignore reports. So every time Verilay raised something that wasn't really a problem, I added a practice app for exactly that case and made it part of the test. The latest check: <strong>1 false alarm out of 44 chances</strong>. You can see the current numbers on the <a href="/how-we-test" target="_blank" rel="noopener" style="color:#534AB7">How we test Verilay</a> page.</p>
+<h2>The time the test caught me</h2>
+<p>My latest check came back with a score I didn't expect: one planted problem "missed".</p>
+<p>I looked closer. Verilay <em>had</em> found it, on both scans: a risky package, reported clearly. The problem was my answer sheet. I'd written it to expect the package's <strong>name</strong>, and the free scan deliberately shows <strong>how many</strong> risky packages there are, not their names. My test was wrong, not Verilay.</p>
+<p>I fixed the answer sheet. But I kept the published score as it was: 41 of 42. Re-marking your own exam after you've seen the result is exactly the kind of thing a test exists to stop. The honest number stays, with the honest explanation.</p>
+<h2>A guard at the door for every update</h2>
+<p>The practice apps test how Verilay <em>thinks</em>. There's a second, quicker check for everything else.</p>
+<p>Every time I update Verilay, a set of automatic tests runs on a separate computer before anything reaches you. If any test fails, the update doesn't go live, and the site keeps running the last version that worked.</p>
+<p>It earned its keep within days. I made a change, and the guard refused it: one of my own tests was checking the wrong number. The site stayed exactly as it was until I'd fixed it. Nobody using Verilay ever saw the mistake.</p>
+<p>That's the point of a guard. It doesn't trust me either.</p>
+<h2>Why Verilay reads your code instead of attacking your app</h2>
+<p>Some security tools test an app by attacking it: they run it and try to break in, the way a criminal would. That has real value, and good companies do it.</p>
+<p>Verilay does something different, on purpose. It <strong>reads your code</strong> and explains what it finds. Here's why I chose that:</p>
+<ul>
+<li><strong>It works before you launch.</strong> You don't need a live app, real users or real data to find out the door is open.</li>
+<li><strong>It never touches your real app.</strong> No one tries anything on your live site or your database. Nothing can go wrong because of the check itself.</li>
+<li><strong>It doesn't need your secrets.</strong> No passwords, no keys, no access to your accounts. Just your code.</li>
+<li><strong>It's fast and cheap enough to be free.</strong> A scan takes a few minutes.</li>
+</ul>
+<p>The trade-off: reading code tells you a problem is <em>likely</em>, not that someone has <em>proved</em> it. So for the serious findings, every Verilay report includes a <strong>"Check it yourself"</strong> section: safe steps you can follow on your own app to see the problem with your own eyes. You get the proof, on your terms, without anyone attacking anything.</p>
+<h2>What I've learned</h2>
+<ul>
+<li><strong>Confidence isn't accuracy.</strong> An AI that sounds sure still needs checking. That's true for Verilay, and it's true for the AI that builds your app.</li>
+<li><strong>Test the quiet cases too.</strong> "Did it find the problem?" is only half the question. "Did it leave the good code alone?" is the other half.</li>
+<li><strong>Publish your numbers, including the bad ones.</strong> Trust comes from showing the work, not from saying "trust me".</li>
+</ul>
+<p>If you build with AI, the same ideas work for you: check that the AI's "done" is really done (<a href="/blog/fix-it-with-ai-how-do-you-know-it-worked">Part 4 of Fix It With AI</a> is all about that), and get an outside opinion before you launch.</p>
+<p><em>Want to see what Verilay finds in your app? <a href="https://verilay.dev">Run a free scan on verilay.dev</a>. No sign-up, and it reads your code without touching your app.</em></p>
+""",
+    },
+    {
         "slug": "fix-it-with-ai-how-do-you-know-it-worked",
         "title": "Fix It With AI, Part 4: How Do You Know It Worked?",
         "seo_title": "How to Check an AI Fix Really Worked (Lovable, Replit, Bolt)",
