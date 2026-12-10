@@ -22,7 +22,7 @@ POSTS = [
         "featured": False,
         "body": f"""
 <p><em>A security checker that cries wolf is as useless as one that misses things. Here's how I test mine, why it reads your code instead of attacking your app, and the time the test caught my own mistake.</em></p>
-<p>When I started building Verilay, I had a nagging question I couldn't shake. Verilay tells people whether their app is safe. But how do <em>I</em> know Verilay is right?</p>
+<p>When I started building Verilay, one question kept coming back to me. Verilay tells people whether their app is safe. But how do <em>I</em> know Verilay is right?</p>
 <p>An AI reads your code and writes a report. It sounds confident. But confidence isn't accuracy. A checker can go wrong in two ways, and both hurt:</p>
 <ul>
 <li><strong>It misses a real problem.</strong> You launch, thinking you're safe.</li>
