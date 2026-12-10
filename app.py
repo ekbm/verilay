@@ -11800,17 +11800,17 @@ HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Free AI App Security Check, No Sign-Up | Verilay</title>
+<title>Free AI App Security Check for Vibe Coders, No Sign-Up</title>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/favicon.png">
 <meta name="theme-color" content="#534AB7">
-<meta name="description" content="Free security check for AI-built apps (Lovable, Replit, Bolt, v0, Cursor). No sign-up, no login. Paste a public GitHub link for a plain-English graded report.">
+<meta name="description" content="Free security check and AI code review for vibe-coded and AI-built apps (Lovable, Bolt, Replit, v0, Cursor). No sign-up, no login. Plain-English graded report.">
 <link rel="canonical" href="https://verilay.dev/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Verilay","url":"https://verilay.dev/","applicationCategory":"SecurityApplication","operatingSystem":"Web","description":"Free security check for AI-built apps (Lovable, Replit, Bolt, v0, Cursor). No sign-up, no login. Paste a public GitHub link for a plain-English graded report.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"AUD","description":"Free analysis, no sign-up or login. A paid deep scan is optional."},"creator":{"@type":"Person","name":"Moses Ekbote"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Verilay","url":"https://verilay.dev/","applicationCategory":"SecurityApplication","operatingSystem":"Web","description":"Free security check and AI code review for vibe-coded and AI-built apps (Lovable, Bolt, Replit, v0, Cursor). No sign-up, no login. Plain-English graded report.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"AUD","description":"Free analysis, no sign-up or login. A paid deep scan is optional."},"creator":{"@type":"Person","name":"Moses Ekbote"}}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Verilay">
 <meta property="og:title" content="Verilay — is your AI-built app safe to launch?">
-<meta property="og:description" content="Free security check for AI-built apps (Lovable, Replit, Bolt, v0, Cursor). No sign-up, no login. Paste a public GitHub link for a plain-English graded report.">
+<meta property="og:description" content="Free security check and AI code review for vibe-coded and AI-built apps (Lovable, Bolt, Replit, v0, Cursor). No sign-up, no login. Plain-English graded report.">
 <meta property="og:url" content="https://verilay.dev/">
 <meta property="og:image" content="https://verilay.dev/og-image.png?v=1">
 <meta property="og:image:width" content="1200">
@@ -11818,7 +11818,7 @@ HTML = """<!DOCTYPE html>
 <meta property="og:image:alt" content="Verilay: a free, plain-English check for AI-built apps">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Verilay — is your AI-built app safe to launch?">
-<meta name="twitter:description" content="Free security check for AI-built apps (Lovable, Replit, Bolt, v0, Cursor). No sign-up, no login. Paste a public GitHub link for a plain-English graded report.">
+<meta name="twitter:description" content="Free security check and AI code review for vibe-coded and AI-built apps (Lovable, Bolt, Replit, v0, Cursor). No sign-up, no login. Plain-English graded report.">
 <meta name="twitter:image" content="https://verilay.dev/og-image.png?v=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.49.0/dist/tabler-icons.min.css" integrity="sha384-IcAOG/1tqv9Qnam+j3mZYPAFcNQMnQpMcafc8Nsvd44AUeTCzhUzdQiJkrROmqW6" crossorigin="anonymous">
 <style>
@@ -12078,7 +12078,7 @@ __LAUNCH_BANNER__
   }
   </style>
   <div class="hx">
-    <div class="hx-pill"><i class="ti ti-shield-check" style="font-size:14px"></i> Free security check for AI-built apps</div>
+    <div class="hx-pill"><i class="ti ti-shield-check" style="font-size:14px"></i> Free security check for vibe-coded and AI-built apps</div>
     <h1>Is your AI-built app <em>safe to launch?</em></h1>
     <p class="hx-sub">
       __HERO_SUB__
