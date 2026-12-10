@@ -12,7 +12,7 @@ _A = 'style="color:#534AB7" rel="noopener"'
 POSTS = [
     {
         "slug": "how-i-test-verilay",
-        "title": "Who Checks the Checker? How I Test Verilay",
+        "title": "How Accurate Is AI Code Review? How I Test Mine",
         "seo_title": "How Accurate Is AI Code Review? How I Test Mine",
         "date": "December 10, 2026",
         "category": "Story",
