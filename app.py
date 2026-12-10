@@ -3102,7 +3102,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backgrou
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style></head><body>
 <div class="wrap">
-  <a href="/" onclick="window.close();" class="close-link">&#10005; Close</a>
+  <a href="/" onclick="if(history.length>1&&document.referrer.indexOf(location.origin)===0){history.back();return false}window.close();" class="close-link">&larr; Back</a>
   <div class="top">
     <h1>Ask Verilay</h1>
     <p>Plain-English answers about apps built with AI tools &mdash; building, fixing, securing, launching. Free, no jargon. I can't see your specific app, so I'll be honest about what's general advice vs. what needs checking.</p>
@@ -11844,7 +11844,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backgrou
 @media(max-width:768px){.wrap{padding:1rem 1rem!important}#nav-links{display:none!important}#burger-btn{display:flex!important;align-items:center}.layer-panel{flex-direction:column!important}#layer-nav{width:100%!important;min-width:0!important;border-right:none!important;border-bottom:0.5px solid var(--bdr)!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:4px!important;padding:.5rem!important;overflow-x:auto}#layer-nav .lb{flex:1 1 calc(33% - 4px)!important;min-width:80px!important;font-size:12px!important;padding:6px 8px!important}#layer-content{padding:.75rem!important}.hcs{grid-template-columns:1fr 1fr!important}.hc{min-width:0!important}h1{font-size:1.6rem!important}#hero-section{padding:0!important}}
 /* The top menu gained an "Apps" link (2026-10-16): below 960px the pills (now incl. "Checked apps") no longer fit on one line, so the burger menu takes over there too. */
 #nav-links a{white-space:nowrap}#nav-links>a[href="/ask-verilay"],#nav-links>a[href="/apps"],#nav-links>a[href="/about"],#nav-links>a[href="/blog"],#nav-links>a[href^="https://github.com"],#nav-links>a[href="/pricing"]{display:none!important}#nav-links>a[href="/ai-updates"]{order:-1}#burger-btn{display:flex!important;align-items:center;padding:6px 11px!important}@media(max-width:480px){ main>.wrap>div:first-child>div:first-child>span:last-child{display:none}}
-@media(min-width:769px){ main>.wrap{position:relative}#burger-menu{position:absolute;right:2.5rem;top:4.5rem;z-index:60;width:290px;border:0.5px solid var(--bdr)!important;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.10)}}
+@media(min-width:769px){ main>.wrap{position:relative}#burger-menu{position:absolute;right:2.5rem;top:4.5rem;z-index:60;width:290px;border:0.5px solid var(--bdr)!important;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.10)}} @media(max-width:768px){ main>.wrap{position:relative}#burger-menu{position:absolute;left:.75rem;right:.75rem;top:4.2rem;z-index:60;border:0.5px solid var(--bdr)!important;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.14);max-height:calc(100vh - 6rem);overflow-y:auto}}
 .logo{display:flex;align-items:center;gap:10px;margin-bottom:.3rem}
 .logo-text{font-size:24px;font-weight:600;color:var(--pu)}
 .tagline{font-size:15px;color:var(--mut);margin-bottom:2rem}
@@ -12028,7 +12028,7 @@ a{transition:color var(--dur-base) ease,background-color var(--dur-base) var(--e
     </label>
   </div>
 </div>
-<input type="checkbox" id="nav-toggle" style="display:none">
+<input type="checkbox" id="nav-toggle" autocomplete="off" style="display:none">
 <!-- Mobile dropdown menu — CSS controlled -->
 <div id="burger-menu" style="background:var(--sur);border-bottom:0.5px solid var(--bdr);padding:.75rem 1.5rem;display:none">
   <div style="display:flex;flex-direction:column;gap:.5rem">
@@ -12881,14 +12881,14 @@ function toggleBurger() {
   menu.style.display = open ? "none" : "block";
   btn.innerHTML = open ? '<i class="ti ti-menu-2" style="font-size:18px"></i>' : '<i class="ti ti-x" style="font-size:18px"></i>';
 }
-document.addEventListener("click", function(e) {
-  var menu = document.getElementById("burger-menu");
-  var btn = document.getElementById("burger-btn");
-  if (menu && btn && menu.style.display === "block" && !menu.contains(e.target) && !btn.contains(e.target)) {
-    menu.style.display = "none";
-    btn.innerHTML = '<i class="ti ti-menu-2" style="font-size:18px"></i>';
-  }
-});
+function closeBurger(e) { /* 10 Dec: close on a tap outside or Escape, whichever way the menu was opened */ var menu = document.getElementById("burger-menu"), btn = document.getElementById("burger-btn"), t = document.getElementById("nav-toggle");
+  if (!menu || !btn || !((t && t.checked) || menu.style.display === "block")) return;
+  if (e.type === "keydown" ? e.key !== "Escape" : (menu.contains(e.target) || btn.contains(e.target) || e.target === t)) return;
+  if (t) t.checked = false;
+  if (menu.style.display === "block") { menu.style.display = "none"; btn.innerHTML = '<i class="ti ti-menu-2" style="font-size:18px"></i>'; }
+}
+document.addEventListener("click", closeBurger);
+document.addEventListener("keydown", closeBurger); window.addEventListener("pageshow", function () { var t = document.getElementById("nav-toggle"); if (t) t.checked = false; });   /* coming Back: menu closed */
 </script>
 </body>
 </html>"""
