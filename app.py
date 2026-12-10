@@ -930,7 +930,7 @@ try:
 except Exception as _dir_err:
     print(f"⚠️  App directory failed to register: {_dir_err}", flush=True)
 try:
-    import verilay_how_we_test as _hwt; _hwt.init(app, page=paywall._page if _HAS_PAYWALL else None)   # /how-we-test (5 Dec 2026)
+    import verilay_how_we_test as _hwt; _hwt.init(app, page=paywall._page if _HAS_PAYWALL else None); import verilay_faq as _faq; _faq.init(app, page=paywall._page if _HAS_PAYWALL else None)   # /how-we-test (5 Dec 2026), /faq (10 Dec)
 except Exception as _hwt_err:
     print(f"⚠️  How-we-test page failed to register: {_hwt_err}", flush=True)
 try:   # "Which tool did you build this with?" one-tap answer (7 Dec 2026)
@@ -8862,7 +8862,7 @@ def sitemap():
         ("https://verilay.dev/checklist", "monthly", "0.6"),
         ("https://verilay.dev/monitoring", "monthly", "0.6"),
         ("https://verilay.dev/pricing", "monthly", "0.7"),
-        ("https://verilay.dev/how-we-test", "monthly", "0.5"),
+        ("https://verilay.dev/how-we-test", "monthly", "0.5"), ("https://verilay.dev/faq", "monthly", "0.6"),
         ("https://verilay.dev/newsletter", "monthly", "0.5"),
         ("https://verilay.dev/apps", "daily", "0.8"),
     ]
@@ -12033,14 +12033,9 @@ a{transition:color var(--dur-base) ease,background-color var(--dur-base) var(--e
 <div id="burger-menu" style="background:var(--sur);border-bottom:0.5px solid var(--bdr);padding:.75rem 1.5rem;display:none">
   <div style="display:flex;flex-direction:column;gap:.5rem">
     __ACCOUNTNAV_MOBILE__
-    <a href="/ai-updates" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">AI updates__AINEW__ <span style="font-size:13px;color:var(--mut)">what&rsquo;s changed in AI builders</span></a><a href="/ask-verilay" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Ask Verilay</a>
-    <a href="/apps" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Checked apps</a>
-    <a href="/about" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">About</a>
-    <a href="/blog" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Blog</a>
-    <a href="/pricing" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Pricing</a>
-    <a href="/changelog" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">Changelog</a>
-    <a href="https://github.com/ekbm/verilay" target="_blank" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0;border-bottom:0.5px solid var(--bdr)">GitHub</a>
-    <a href="https://patchmap.verilay.dev" target="_blank" rel="noopener" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.6rem 0">Patchmap &#x2197; <span style="font-size:13px;color:var(--mut)">Windows update changes</span></a>
+    <div style="font-size:11px;color:var(--mut);letter-spacing:.06em;margin-top:.55rem">CHECK YOUR APP</div><a href="/ask-verilay" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.5rem 0;border-bottom:0.5px solid var(--bdr)">Ask Verilay</a><a href="/apps" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.5rem 0;border-bottom:0.5px solid var(--bdr)">Checked apps</a><a href="/pricing" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.5rem 0;border-bottom:0.5px solid var(--bdr)">Pricing</a>
+    <div style="font-size:11px;color:var(--mut);letter-spacing:.06em;margin-top:.55rem">LEARN</div><a href="/ai-updates" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.5rem 0;border-bottom:0.5px solid var(--bdr)">AI updates__AINEW__</a><a href="/blog" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.5rem 0;border-bottom:0.5px solid var(--bdr)">Blog</a><a href="/faq" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.5rem 0;border-bottom:0.5px solid var(--bdr)">FAQ</a><a href="/how-we-test" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.5rem 0;border-bottom:0.5px solid var(--bdr)">How we test</a>
+    <div style="font-size:11px;color:var(--mut);letter-spacing:.06em;margin-top:.55rem">ABOUT VERILAY</div><a href="/about" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.5rem 0;border-bottom:0.5px solid var(--bdr)">About</a><a href="/changelog" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.5rem 0;border-bottom:0.5px solid var(--bdr)">Changelog</a><a href="https://github.com/ekbm/verilay" target="_blank" rel="noopener" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.5rem 0;border-bottom:0.5px solid var(--bdr)">GitHub</a><a href="https://patchmap.verilay.dev" target="_blank" rel="noopener" style="font-size:16px;color:var(--txt);text-decoration:none;padding:.5rem 0">Patchmap &#x2197; <span style="font-size:13px;color:var(--mut)">Windows update changes</span></a>
   </div>
 </div>
 
@@ -12755,7 +12750,7 @@ __LAUNCH_BANNER__
     <div style="display:flex;gap:1rem;justify-content:center;margin-top:.5rem;flex-wrap:wrap">
       <a href="/ask-verilay" style="font-size:12px;color:var(--mut);text-decoration:none">Ask Verilay</a>
       <a href="/apps" style="font-size:12px;color:var(--mut);text-decoration:none">Checked apps</a>
-      <a href="/about" style="font-size:12px;color:var(--mut);text-decoration:none">About</a>
+      <a href="/about" style="font-size:12px;color:var(--mut);text-decoration:none">About</a> <a href="/faq" style="font-size:12px;color:var(--mut);text-decoration:none">FAQ</a>
       <a href="/blog" style="font-size:12px;color:var(--mut);text-decoration:none">Blog</a>
       <a href="/changelog" style="font-size:12px;color:var(--mut);text-decoration:none">Changelog</a>
       <a href="/checklist" style="font-size:12px;color:var(--mut);text-decoration:none">Free checklist</a>
@@ -12860,7 +12855,7 @@ __LAUNCH_BANNER__
   </a>
   <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:.5rem">
     <a href="/apps" style="font-size:12px;color:var(--mut);text-decoration:none">Checked apps</a>
-    <a href="/about" style="font-size:12px;color:var(--mut);text-decoration:none">About</a>
+    <a href="/about" style="font-size:12px;color:var(--mut);text-decoration:none">About</a> <a href="/faq" style="font-size:12px;color:var(--mut);text-decoration:none">FAQ</a>
     <a href="/blog" style="font-size:12px;color:var(--mut);text-decoration:none">Blog</a>
     <a href="/changelog" style="font-size:12px;color:var(--mut);text-decoration:none">Changelog</a>
     <a href="/checklist" style="font-size:12px;color:var(--mut);text-decoration:none">Free checklist</a>
