@@ -14,8 +14,9 @@ part that lives in Verilay:
 - POST /api/mcp/link: lets the MCP service check a link (and how many scans are left) WITHOUT using a scan.
 - The request form asks which optional extras people would want; the admin page counts them.
 
-Switched off unless VERILAY_MCP_ON=1 (pages answer Not found to everyone but the admin) and VERILAY_MCP_KEY (24+ random
-characters, the same value in both services) is set. Nothing here changes how a scan reads code or grades it.
+The pages answer Not found to everyone but the admin until VERILAY_MCP_ON=1. Links (which only exist once the admin
+approves a request) work whenever VERILAY_MCP_KEY (24+ random characters, the same value in both services) is set, so the
+admin can test before the pages go public. Nothing here changes how a scan reads code or grades it.
 """
 import datetime as _dt
 import hashlib
@@ -202,7 +203,7 @@ def _from_service(req):
 def claim(req, now=None):
     """Called by /analyse-stream. None = not an MCP scan (handled exactly as before). Otherwise a dict with "ip" (the
     key the usual limits are counted on) and, when the scan must not run, "error" (a plain message)."""
-    if not enabled() or not req.headers.get("X-Verilay-MCP-Link") or not _from_service(req):
+    if not req.headers.get("X-Verilay-MCP-Link") or not _from_service(req):     # links work before the pages go public (admin testing)
         return None
     try:
         row = _active_link(req.headers.get("X-Verilay-MCP-Link"))
@@ -226,7 +227,7 @@ def claim(req, now=None):
 @bp.route("/api/mcp/link", methods=["POST"])
 def api_link():
     """For the MCP service only: is this link active, and how many checks are left? Uses no scan."""
-    if not enabled() or not _from_service(request):
+    if not _from_service(request):            # works while the pages are hidden, so the admin can test first
         return jsonify({"error": "not found"}), 404
     row = _active_link(request.headers.get("X-Verilay-MCP-Link"))
     if not row:
