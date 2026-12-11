@@ -1845,6 +1845,7 @@ _ADMIN_TOOLS = [
     ("Review", [
         ("App directory review", "/apps/review", "Approve or hide apps people have listed in the directory."),
         ("AI updates: approvals", "/admin/whats-changed", "Drafts from the market watch: Publish, Edit or Skip. Only published ones are public."),
+        ("Verilay MCP access", "/admin/mcp", "Invite a tester (makes their personal link), approve requests, switch links off, and see interest in paid extras."),
     ]),
 ]
 
@@ -1859,7 +1860,10 @@ def _admin_tools_html():
         out.append(f'<details class="tgroup"><summary class="grp"><span>{_esc(group)} <span class="n">({len(tools)})</span></span></summary>'
                    f'<div class="tgrid">{cards}</div></details>')
     return ("".join(out) + '<script>(function(){try{if(window.matchMedia("(min-width: 768px)").matches)'
-            'document.querySelectorAll("details.tgroup").forEach(function(d){d.open=true;});}catch(e){}})();</script>')
+            'document.querySelectorAll("details.tgroup").forEach(function(d){d.open=true;});'
+            # Home-screen app (11 Dec): a new tab opens the browser, where the admin isn't signed in, so stay in the app.
+            'if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone)'
+            'document.querySelectorAll("a.tool").forEach(function(a){a.removeAttribute("target");});}catch(e){}})();</script>')
 
 
 def _usd(x, places=2):

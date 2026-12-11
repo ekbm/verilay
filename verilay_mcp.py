@@ -75,7 +75,9 @@ def monthly_scans():
 
 
 def server_url():
-    return (os.getenv("VERILAY_MCP_URL", "") or "https://mcp.verilay.dev").rstrip("/")
+    # Default = the live Railway address (11 Dec: mcp.verilay.dev isn't set up yet, and links came out with it). When the
+    # nicer address is ready, set VERILAY_MCP_URL=https://mcp.verilay.dev on the verilay service.
+    return (os.getenv("VERILAY_MCP_URL", "") or "https://verilay-mcp-production.up.railway.app").rstrip("/")
 
 
 def _now():
@@ -166,6 +168,19 @@ def new_request(email, builder, interests, agreed):
         except Exception:
             pass
     return row, ""
+
+
+def invite(email, builder):
+    """Admin only (11 Dec, for testers met in person): make an approved link at once. Returns (link, error)."""
+    email = str(email or "").strip().lower()[:254]
+    if not _EMAIL.match(email):
+        return "", "Enter a valid email address."
+    builder = builder if builder in _BUILDER_KEYS else "other"
+    row = next((r for r in _rows() if r.get("email") == email and r.get("status") in ("requested", "active", "off")), None)
+    if not row:
+        row = _insert({"email": email, "builder": builder, "interests": "", "status": "requested",
+                       "monthly_limit": monthly_scans(), "month": _month(), "used": 0, "agreed_terms_at": None})
+    return approve(row["id"]), ""
 
 
 def approve(row_id):
@@ -268,7 +283,7 @@ TERMS = [
 
 
 def _head(title, desc, robots):
-    return (f'\n<meta name="description" content="{_e(desc)}">\n<meta name="robots" content="{robots}">'
+    return (f'\n<meta name="description" content="{_e(desc)}">'
             f'\n<link rel="canonical" href="https://verilay.dev/mcp">')
 
 
@@ -276,7 +291,7 @@ def _render(title, body, robots="index,follow", desc=DESCRIPTION):
     page = _deps["page"]
     if page:
         try:
-            return page(_e(title), body, head=_head(title, desc, robots))
+            return page(_e(title), body, robots=robots, head=_head(title, desc, robots))   # one robots tag (11 Dec)
         except TypeError:
             return page(_e(title), body)
     return f"<!doctype html><title>{_e(title)}</title>{body}"
@@ -391,8 +406,17 @@ def _admin_html(new_link=""):
                 f"<td>{_e(str(r.get('created_at', ''))[:10])}</td><td>{btns}</td></tr>")
     eoi = ", ".join(f"{_e(lbl.split(':')[0].split(' (')[0])}: {counts[k]}" for k, lbl in ADDONS)
     state = "ON for everyone" if enabled() else "OFF (only you can see the pages)"
+    opts = "".join(f'<option value="{k}">{_e(lbl)}</option>' for k, lbl in BUILDERS)
+    invite = (f'<form method="post" action="/admin/mcp/invite" class="card" style="margin:1rem 0">'
+              f'<strong>Invite a tester</strong><p class="note" style="margin:.3rem 0 .6rem">Makes their personal link straight '
+              f'away. Show them the terms (the box below) and get their OK first, then send the link privately.</p>'
+              f'<input type="email" name="email" required maxlength="254" placeholder="their@email.com" style="width:100%;margin-bottom:.5rem">'
+              f'<select name="builder" style="width:100%;margin-bottom:.5rem">{opts}</select>'
+              f'<button class="btn" type="submit" style="width:100%">Make their link</button>'
+              f'<details style="margin-top:.6rem"><summary style="cursor:pointer;font-size:13px">Terms to show them</summary>'
+              f'<ul style="font-size:13px">{"".join(f"<li>{_e(t)}</li>" for t in TERMS)}</ul></details></form>')
     return f"""<h1>Verilay MCP access</h1><p>Pages: {state}. Free checks a month per link: {monthly_scans()}.
-MCP server address: <code>{_e(server_url())}</code></p>{shown}
+MCP server address: <code>{_e(server_url())}</code></p>{shown}{invite}
 <p><strong>Interest in paid options:</strong> {eoi}</p>
 <table style="width:100%;font-size:13px"><tr><th>Email</th><th>Builder</th><th>Status</th><th>Used</th><th>Interested in</th>
 <th>Asked</th><th></th></tr>{trs or '<tr><td colspan="7">No requests yet.</td></tr>'}</table>"""
@@ -403,6 +427,18 @@ def admin_page():
     if not _deps["is_admin"]():
         return "Not found", 404
     return _render("Verilay MCP access", _admin_html(), robots="noindex")
+
+
+@bp.route("/admin/mcp/invite", methods=["POST"])
+def admin_invite():
+    if not _deps["is_admin"]():
+        return "Not found", 404
+    if not _same_origin():
+        return Response("Please use the form on the admin page.", status=403)
+    link, err = invite(request.form.get("email"), request.form.get("builder"))
+    if err:
+        return _render("Verilay MCP access", f'<p style="color:#a32d2d">{_e(err)}</p>' + _admin_html(), robots="noindex"), 400
+    return _render("Verilay MCP access", _admin_html(new_link=link), robots="noindex")
 
 
 @bp.route("/admin/mcp/<row_id>", methods=["POST"])
