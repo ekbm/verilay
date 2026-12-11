@@ -329,14 +329,21 @@ def _form_html(msg="", email=""):
     a = "".join(f'<label style="display:block;margin:.25rem 0"><input type="checkbox" name="interest" value="{k}"> '
                 f'{_e(lbl)}</label>' for k, lbl in ADDONS)
     err = f'<p style="color:#a32d2d">{_e(msg)}</p>' if msg else ""
+    terms = "".join(f"<li>{_e(t)}</li>" for t in TERMS)
     return f"""<div class="eyebrow">Early access</div><h1>Ask for Verilay MCP access</h1>
-<p>Please read <a href="/mcp">how it works and the terms</a> first.</p>{err}
+<p>See <a href="/mcp" target="_blank" rel="noopener">how Verilay MCP works</a> (opens in a new tab).</p>{err}
 <form method="post" action="/mcp/request" class="card">
 <label>Your email<br><input type="email" name="email" required maxlength="254" value="{_e(email)}" style="width:100%"></label>
 <label style="display:block;margin-top:.75rem">Which builder do you use?<br><select name="builder">{b}</select></label>
 <fieldset style="margin-top:.75rem;border:none;padding:0"><legend>Paid options you'd be interested in later (optional)</legend>{a}</fieldset>
-<label style="display:block;margin-top:.75rem"><input type="checkbox" name="agree" value="1" required> I've read how
-Verilay MCP works and agree to its terms</label>
+<div style="margin-top:.75rem;border:0.5px solid #e8e6e0;border-radius:10px;padding:.6rem .9rem;background:#fafaf8">
+<strong style="font-size:14px">Terms for Verilay MCP</strong>
+<ul style="font-size:13px;margin:.4rem 0 0;padding-left:1.1rem">{terms}</ul>
+<p class="note" style="margin:.4rem 0 0">Verilay's <a href="/terms" target="_blank" rel="noopener">terms</a>,
+<a href="/privacy" target="_blank" rel="noopener">privacy page</a> and
+<a href="/ai-disclaimer" target="_blank" rel="noopener">AI disclaimer</a> also apply.</p></div>
+<label style="display:block;margin-top:.75rem"><input type="checkbox" name="agree" value="1" required> I agree to
+the terms above</label>
 <button class="btn" type="submit" style="margin-top:.75rem">Ask for access</button></form>"""
 
 
