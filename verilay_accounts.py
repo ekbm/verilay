@@ -14,8 +14,9 @@ longer has a code):
   • a link  — clicked, handled by /auth/callback. It needs a few lines of
     JavaScript, because Supabase returns the token in the URL *fragment*, which
     the browser never sends to a server.
-  • the older six-digit code path, /auth/code, still exists and still works, but
-    no page links to it and the email no longer contains a code.
+  • a code — /auth/code. Since 11 Dec 2026 the "Check your email" page has a box for it again, for
+    people using Verilay saved to their home screen (an iPhone home-screen app has its own storage, so the
+    link signs in Safari, not the app). The email template must include the code ({{ .Token }}).
 
 IMPORTANT — SECRET_KEY. Sessions here are signed with app.secret_key. Verilay
 previously fell back to a random key per process, which was harmless when nothing

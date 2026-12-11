@@ -859,6 +859,8 @@ def login():
   <p class="note">It can take a minute or two to arrive. Please wait for it rather than asking again: each new link cancels the one before.</p>
   <p class="note">The link works only once, and expires after a short time. Nothing arrived? Check spam, then
   <a href="/login">request another</a>.</p>
+  <div class="card"><form method="POST" action="/auth/code"><p style="margin:0 0 .5rem"><strong>Using Verilay from your home screen?</strong> A link opens your browser, not the home-screen app (11 Dec), so type the code from the email here instead:</p>
+  <input type="hidden" name="email" value="{_esc(sent_to)}"><input type="hidden" name="next" value="{_esc(nxt)}"><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{{6,10}}" maxlength="10" placeholder="123456" required aria-label="Code from the email"> <button class="btn" type="submit">Sign in with the code</button></form></div>
 """
         return _page("Check your email", body, robots="noindex")
 
