@@ -339,6 +339,21 @@ def mcp_page():
     return _render(TITLE, how_it_works_html(), robots="index,follow" if enabled() else "noindex")
 
 
+def terms_html():
+    terms = "".join(f"<li>{_e(t)}</li>" for t in TERMS)
+    return f"""<div class="eyebrow">Verilay MCP</div><h1>Terms for Verilay MCP</h1>
+<p>These apply when you connect Verilay to your AI builder (Claude, Lovable, Bolt, Replit, v0, Cursor and others) with
+your personal link.</p><ul>{terms}</ul>
+<p class="note">Verilay's <a href="/terms">terms</a>, <a href="/privacy">privacy page</a> and
+<a href="/ai-disclaimer">AI disclaimer</a> also apply. Questions: <a href="mailto:moses@verilay.dev">moses@verilay.dev</a></p>"""
+
+
+@bp.route("/mcp/terms")
+def mcp_terms():
+    """Always visible (11 Dec): testers are sent this link with their personal link, before the other pages go public."""
+    return _render("Terms for Verilay MCP", terms_html(), robots="noindex")
+
+
 def _form_html(msg="", email=""):
     b = "".join(f'<option value="{k}">{_e(lbl)}</option>' for k, lbl in BUILDERS)
     a = "".join(f'<label style="display:block;margin:.25rem 0"><input type="checkbox" name="interest" value="{k}"> '
@@ -384,13 +399,34 @@ def _same_origin():
         return False
 
 
+def invite_message(link):
+    """What the admin sends a tester (11 Dec, Moses: the terms as a link too)."""
+    return ("Hi! Here's your personal link to try Verilay inside your AI builder:\n\n"
+            f"{link}\n\n"
+            "Keep it private: it works like a password, so please don't share it or screenshot it.\n\n"
+            "How to add it:\n"
+            "- Claude: Settings > Connectors > Add custom connector, paste the link.\n"
+            "- Lovable: Connectors > Add custom > MCP server, paste the link, authentication: none.\n"
+            "- Others (Bolt, Replit, v0, Cursor): add a custom MCP server and paste the link.\n\n"
+            "Then ask your AI: \"Check my app with Verilay: <your public GitHub link>\"\n\n"
+            f"You get {monthly_scans()} free checks a month. By using the link you agree to the terms: "
+            "https://verilay.dev/mcp/terms\n\n"
+            "I'd love to hear how it goes. Thanks for trying it!\nMoses")
+
+
 def _admin_html(new_link=""):
     rows = _rows()
     counts = {k: sum(1 for r in rows if k in (r.get("interests") or "").split(",")) for k, _ in ADDONS}
     shown = ""
     if new_link:
+        msg = invite_message(new_link)
         shown = (f'<div class="card" style="border:2px solid #534AB7"><strong>Personal link (shown once, copy it now and '
-                 f'email it to the person):</strong><br><code style="word-break:break-all">{_e(new_link)}</code></div>')
+                 f'email it to the person):</strong><br><code style="word-break:break-all">{_e(new_link)}</code>'
+                 f'<p style="margin:.8rem 0 .3rem"><strong>Message to send them</strong> (link, steps and terms):</p>'
+                 f'<textarea id="mcp-msg" readonly rows="12" style="width:100%;font-size:13px">{_e(msg)}</textarea>'
+                 f'<button class="btn" type="button" style="width:100%;margin-top:.5rem" onclick="var t=document.getElementById(\'mcp-msg\');'
+                 f't.select();try{{navigator.clipboard.writeText(t.value);this.textContent=\'Copied\';}}catch(e){{document.execCommand(\'copy\');this.textContent=\'Copied\';}}">'
+                 f'Copy message</button></div>')
     trs = ""
     for r in rows:
         used, limit = _usage(r) if r.get("status") == "active" else (0, 0)
