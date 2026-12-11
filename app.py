@@ -938,7 +938,7 @@ try:   # "Which tool did you build this with?" one-tap answer (7 Dec 2026)
 except Exception as _bq_err:
     print(f"⚠️  Builder question failed to register: {_bq_err}", flush=True)
 try:   # "What's changed in AI builders" (7 Dec 2026): pages, feed, admin approvals; entries live in Supabase
-    import verilay_whats_changed as _wc; _wc.init(app, sb=_sb if _HAS_SUPABASE else None, is_admin=lambda: _request_is_admin(), page=paywall._page if _HAS_PAYWALL else None)
+    import verilay_whats_changed as _wc; _wc.init(app, sb=_sb if _HAS_SUPABASE else None, is_admin=lambda: _request_is_admin(), page=paywall._page if _HAS_PAYWALL else None); import verilay_mcp as _mcp; _mcp.init(app, sb=_sb if _HAS_SUPABASE else None, is_admin=lambda: _request_is_admin(), page=paywall._page if _HAS_PAYWALL else None, alert=notify.send_admin_alert)   # /mcp (11 Dec)
 except Exception as _wc_err:
     print(f"⚠️  What's changed failed to register: {_wc_err}", flush=True)
 
@@ -4802,16 +4802,16 @@ def _replay_cached(cx, client_type, method):
 @app.route("/analyse-stream", methods=["POST"])
 def analyse_stream():
     """Stream analysis results as newline-delimited JSON events."""
-    ip = get_ip()
+    _mcp = sys.modules["verilay_mcp"].claim(request) if "verilay_mcp" in sys.modules else None; ip = _mcp["ip"] if _mcp else get_ip()   # a check from Verilay MCP counts on its link (11 Dec)
     # What kind of client is asking (browser / script / AI agent ...). Only this label is kept: never the
     # browser string or the address. It lets the owner see whether scripts or AI tools already use the scan.
-    client_type = classify_client(request.headers)
+    client_type = "mcp" if _mcp else classify_client(request.headers)
     _is_eval = request_is_eval()     # Verilay's own accuracy check: no visitor limits, no reused results
-    allowed, reset_in = (True, 0) if _is_eval else check_rate_limit(ip)
+    allowed, reset_in = (False, 0) if (_mcp or {}).get("error") else (True, 0) if _is_eval else check_rate_limit(ip)
     if not allowed:
         print(f"[scan-blocked] client={client_type}", flush=True)
         def blocked():
-            yield json.dumps({"event":"error","data":f"Rate limit reached. Try again in {reset_in//60} minutes."}) + "\n"
+            yield json.dumps({"event":"error","data":(_mcp or {}).get("error") or f"Rate limit reached. Try again in {reset_in//60} minutes."}) + "\n"
         return _sse_response(blocked())
 
     method = request.form.get("method","github")
