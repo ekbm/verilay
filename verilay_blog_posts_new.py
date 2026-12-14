@@ -11,6 +11,69 @@ _A = 'style="color:#534AB7" rel="noopener"'
 
 POSTS = [
     {
+        "slug": "free-security-check-as-you-build",
+        "title": "Is Your App Safe? Free Security Check As You Build",
+        "seo_title": "Is Your App Safe? Free Security Check As You Build",
+        "date": "December 14, 2026",
+        "category": "Build",
+        "excerpt": "Check your app's security at every step of the build, inside Lovable, Bolt, Replit or Cursor via MCP. Free during the beta. Plain English, you approve every fix.",
+        "medium_url": None,
+        "read_time": "5 min read",
+        "featured": False,
+        "body": f"""
+<p><em>Most people check their app's security once, at the end, if at all. With Verilay connected to your AI builder, you can check at every step, and your AI fixes problems with your OK.</em></p>
+<h2>The problem: checking only at the end</h2>
+<p>When you build with an AI tool, the app grows fast. A sign-in page here, a payment button there, a database table, an AI chat. Each step adds something that could go wrong: a page anyone can open, a key in the wrong place, a check that only happens in the browser.</p>
+<p>Most people check once, just before launch, if at all. By then the problems are tangled together, and fixing one can break another.</p>
+<p><strong>What if your app was checked at every step instead?</strong></p>
+<h2>You're not alone in worrying</h2>
+<p>Even professional developers don't fully trust the code AI writes, and the numbers show why:</p>
+<ul>
+<li><strong>94% of developers don't fully trust that AI-generated code is correct, yet only 39% always check it</strong> before using it, according to Sonar's developer survey (November 2026). In its January 2026 survey the figures were 96% and 48%, so checking is going <em>down</em> while AI writes more of the code. (<a href="https://www.sonarsource.com/blog/ai-coding-trust-gap/" target="_blank" {_A}>Sonar</a>)</li>
+<li><strong>Nearly 4 in 10 AI coding tasks still fail security testing.</strong> Veracode's October 2026 tests of AI models found an average security pass rate of 62%, its first real improvement since 2025, with the weakest models passing only 44-50%. (<a href="https://veracode.com/press-release/veracode-finds-first-meaningful-gain-in-ai-code-security-since-2025-as-average-pass-rate-hits-62" target="_blank" {_A}>Veracode</a>)</li>
+<li><strong>More developers distrust AI accuracy (46%) than trust it (33%),</strong> according to Stack Overflow's 2025 developer survey. (<a href="https://stackoverflow.blog/2025/12/29/developers-remain-willing-but-reluctant-to-use-ai-the-2025-developer-survey-results-are-here/" target="_blank" {_A}>Stack Overflow</a>)</li>
+</ul>
+<p><em>(Sonar and Veracode sell code-checking tools, so keep that in mind, but their findings line up with each other and with Stack Overflow's.)</em></p>
+<p>If people who write code for a living feel this way, it's no surprise that people building their first app with AI do too. At an AI summit I attended this December, I met several builders with the same worry: <em>"It works, but is it safe?"</em> That question is exactly why I built Verilay, and why I wanted it to work while you build, not just at the end.</p>
+<h2>Now you can check as you build</h2>
+<p>Most AI builders can now connect to outside tools while they build. This is called <strong>MCP</strong> (Model Context Protocol), or "custom connectors". It's a common way for AI tools to talk to each other.</p>
+<p>Verilay now works this way. Once connected, you can ask your AI builder:</p>
+<blockquote><p>Check my app with Verilay.</p></blockquote>
+<p>And this happens:</p>
+<ol>
+<li><strong>Verilay checks your app</strong> and explains what it finds in plain English, most serious first.</li>
+<li><strong>Your AI explains each problem to you</strong> and checks it's real in your app.</li>
+<li><strong>It offers to fix one thing at a time.</strong> Nothing changes without your OK.</li>
+<li><strong>It checks again</strong> to confirm the fix worked.</li>
+</ol>
+<p>You stay in charge. Verilay only reads and reports; your AI builder does the fixing, with your agreement.</p>
+<h2>What it looked like on a test app</h2>
+<p>I tried it inside Lovable on a test app of mine. Verilay gave it an <strong>F</strong>: a few serious problems, including a sign-in check that could be fooled. Lovable's AI explained the problem, even remembering why it had written the code that way, and asked before changing anything. I said yes.</p>
+<p>Then I asked it to check again. The sign-in problem was gone, and the grade went from <strong>F to D</strong>, with serious problems down from 6 to 3. The remaining ones were still on the list, ready to fix one by one.</p>
+<p>That's the whole idea: <strong>check, fix, check again</strong>, without leaving your builder.</p>
+<h2>It also tells you which version it checked</h2>
+<p>One thing I learned while testing: your builder doesn't always save your latest changes to GitHub straight away. So every Verilay answer says exactly <strong>which version it checked</strong>, and warns you if that version is old. If you've made changes since, save them and check again.</p>
+<h2>Which builders work?</h2>
+<p>Any builder that supports custom MCP connectors. As of December 2026, according to each builder's own documentation, that includes <strong>Lovable, Bolt, Replit, v0, Base44, Cursor, GitHub Copilot and Claude</strong>. Builders change their features often, so check your builder's own settings if something looks different.</p>
+<h2>The honest limits (it's a beta)</h2>
+<ul>
+<li><strong>Access is on request.</strong> You ask, and I send you a personal link.</li>
+<li><strong>Public GitHub repos only, for now.</strong> Private repos are planned.</li>
+<li><strong>5 free checks a month</strong> during the beta.</li>
+<li><strong>The free check reads up to 25 files,</strong> so bigger apps are only partly checked, and it tells you how much it read.</li>
+<li><strong>It reads your code; it doesn't attack your app.</strong> It's an automated check, not a penetration test or a full security audit. A clean result means Verilay's checks pass, not a promise that your app is safe.</li>
+<li><strong>It's an extra, independent check</strong> alongside your builder's own security tools, not a replacement.</li>
+</ul>
+<h2>How to try it</h2>
+<ol>
+<li>Read <a href="/mcp">how Verilay MCP works</a> and the <a href="/mcp/terms">terms</a>.</li>
+<li><strong>Ask for access</strong> on that page. I'll email you a personal link.</li>
+<li>Add it to your builder as a custom MCP connector, connect your app to GitHub, and ask: <em>"Check my app with Verilay."</em></li>
+</ol>
+<p>It's free during the beta. I'd love your honest feedback, good or bad.</p>
+""",
+    },
+    {
         "slug": "how-i-test-verilay",
         "title": "How Accurate Is AI Code Review? How I Test Mine",
         "seo_title": "How Accurate Is AI Code Review? How I Test Mine",
