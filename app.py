@@ -534,7 +534,7 @@ def _save_report_row(data, user_id=None):
     read would silently find nobody. Free-analysis callers pass nothing
     and keep working exactly as before."""
     report_id = _uuid.uuid4().hex[:12]
-    _cc = visitor_country()                # the country only, kept for the admin's "Latest scans"; never shown on reports.
+    _cc = "" if data.get("client_type") == "mcp" else visitor_country()   # MCP: the request comes from the MCP server, not the person (14 Dec). The country only, kept for the admin's "Latest scans"; never shown on reports.
     if _cc:                                # From the request, never from the browser's copy of the report.
         data["country"] = _cc
     elif not isinstance(data.get("country"), str) or not _re.fullmatch(r"[A-Z]{2}", data.get("country") or ""):
@@ -9501,7 +9501,7 @@ def admin_pro_survey():
 # it was shared, Free/Pro/Deep, grade, areas not checked, files read, what it was built with, signed in or not, and
 # whether it was compared or answered a survey, each linking to its report (the admin may open private ones). Read-only;
 # only small fields are fetched (no findings, no code). Deleted reports are left out.
-_SCAN_HOW = {"github": "GitHub", "zip": "ZIP", "url": "Live URL", "github_private": "Private repo"}
+_SCAN_HOW = {"github": "GitHub", "zip": "ZIP", "url": "Live URL", "github_private": "Private repo"}; _VIA_MCP = '<span class="note">via MCP</span>'   # 14 Dec
 
 
 def is_test_row(r):
@@ -9544,14 +9544,14 @@ def _scan_rows(limit=60):
                  "built": (v.get("data") or {}).get("built_with"), "user_id": None, "compared": (v.get("data") or {}).get("comparison"),
                  "survey": (v.get("data") or {}).get("pro_survey"), "deleted": str(bool((v.get("data") or {}).get("deleted"))).lower(),
                  "incomplete": (v.get("data") or {}).get("analysis_incomplete"), "country": (v.get("data") or {}).get("country"),
-                 "came_from": (v.get("data") or {}).get("came_from"),
+                 "came_from": (v.get("data") or {}).get("came_from"), "client": (v.get("data") or {}).get("client_type"),
                  "rating": (v.get("data") or {}).get("feedback_helpful")}
                 for k, v in list(_reports.items())[-limit:]][::-1]
     cols = ("id,created_at,repo,score,input_method,user_id,tier:data->>scan_tier,deep:data->>is_deep_scan,private:data->>private,"
             "files:data->>files_read,notchecked:data->layers_not_checked,built:data->>built_with,compared:data->comparison->>grade_after,"
             "survey:data->pro_survey->>at,deleted:data->>deleted,incomplete:data->analysis_incomplete,country:data->>country,"
             "rating:data->>feedback_helpful,came_from:data->>came_from,eval:data->>eval,declined:data->>ai_declined,"
-            "vcode:data->verilay_code->>markers,copy:data->>_client_saved")
+            "vcode:data->verilay_code->>markers,copy:data->>_client_saved,client:data->>client_type")
     try:
         # Verilay's own test scans stay out, however many came in between (13 Nov 2026: about 170 test scans on 11-12 Nov
         # filled a fixed 180-row window, so the page showed only 7 real scans). How many were skipped is shown on the page.
@@ -9657,15 +9657,15 @@ def admin_scans():
         counts[kind(r)] = counts.get(kind(r), 0) + 1
     how_counts = {}
     for r in todays:
-        h = _SCAN_HOW.get(r.get("input_method") or "", r.get("input_method") or "?")
+        h = "MCP" if r.get("client") == "mcp" else _SCAN_HOW.get(r.get("input_method") or "", r.get("input_method") or "?")
         how_counts[h] = how_counts.get(h, 0) + 1
     by_country = {}
     for r in rows:
-        if r.get("country"):
+        if r.get("country") and r.get("client") != "mcp":    # an MCP check's address is the MCP server's (14 Dec)
             by_country[r["country"]] = by_country.get(r["country"], 0) + 1
     top = sorted(by_country.items(), key=lambda kv: -kv[1])   # every country, not just the top 8 (Moses, 3 Nov 2026: FR and PE were missing)
     countries = ('<br><b>Where from</b> (these scans): ' + " &middot; ".join(f"{_flag(k)}: {n}" for k, n in top)
-                 + (f' &middot; <span class="note">{sum(1 for r in rows if not r.get("country"))} without a country (older scans, or deep scans)</span>'
+                 + (f' &middot; <span class="note">{sum(1 for r in rows if not r.get("country") or r.get("client") == "mcp")} without a country (older scans, deep scans, or MCP)</span> &middot; <b>MCP checks</b> (these scans): {sum(1 for r in rows if r.get("client") == "mcp")}'
                     if any(not r.get("country") for r in rows) else "")) if top else ""
     by_source = {}
     for r in rows:
@@ -9704,7 +9704,7 @@ def admin_scans():
     for r in rows:
         k = kind(r)
         bg, fg = colour[k]
-        how = _SCAN_HOW.get(r.get("input_method") or "", esc(str(r.get("input_method") or "?")))
+        how = "MCP" if r.get("client") == "mcp" else _SCAN_HOW.get(r.get("input_method") or "", esc(str(r.get("input_method") or "?")))
         priv = str(r.get("private")).lower() == "true"
         nc = r.get("notchecked") if isinstance(r.get("notchecked"), list) else []
         inc = r.get("incomplete") if isinstance(r.get("incomplete"), list) else []
@@ -9733,7 +9733,7 @@ def admin_scans():
             extras.append('<b style="color:#A32D2D" title="' + esc(str(r.get("vcode"))[:200]) + '">&#9888; contains Verilay code</b>')
         lines += (f'<tr><td>{esc(str(r.get("created_at") or "")[:16].replace("T", " "))}</td>'
                   f'<td><a href="/report/{esc(str(r.get("id") or ""))}" target="_blank" rel="noopener">{esc(str(r.get("repo") or "Untitled")[:60])}</a>'
-                  f'{" &#128274;" if priv else ""}</td><td>{_flag(r.get("country"))}</td><td>{_htmlmod.escape(r.get("came_from") or "")}</td><td>{how}</td>'
+                  f'{" &#128274;" if priv else ""}</td><td>{_VIA_MCP if r.get("client") == "mcp" else _flag(r.get("country"))}</td><td>{_htmlmod.escape(r.get("came_from") or "")}</td><td>{how}</td>'
                   f'<td><span class="pill" style="background:{bg};color:{fg}">{k}</span></td><td><b>{grade}</b></td><td>{areas}</td>'
                   f'<td>{esc(str(r.get("files") or "–"))}</td><td>{built}</td>'
                   f'<td>{"&#128077;" if _rating(r) == "up" else ("&#128078;" if _rating(r) == "down" else "")}</td>'
