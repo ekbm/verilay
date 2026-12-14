@@ -414,48 +414,108 @@ def invite_message(link):
             "I'd love to hear how it goes. Thanks for trying it!\nMoses")
 
 
+_ADMIN_CSS = """<style>
+.ma-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:.2rem 0 1rem}
+.ma-pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
+.ma-off{background:#FAEEDA;color:#633806}.ma-on{background:#E1F5EE;color:#085041}.ma-req{background:#EEEDFE;color:#3C3489}.ma-gone{background:#f0efec;color:#6b6966}
+.ma-addr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#6b6966}
+.ma-addr code{background:#fff;border:0.5px solid #e8e6e0;border-radius:8px;padding:4px 8px;color:#1a1917}
+.ma-small{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid #d8d6d0;background:#fff;color:#1a1917;cursor:pointer;font-family:inherit}
+.ma-small.danger{color:#A32D2D;border-color:#F7C1C1}.ma-small.primary{background:#534AB7;border-color:#534AB7;color:#fff}
+.ma-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 1rem}
+.ma-stat{background:#fff;border:0.5px solid #e8e6e0;border-radius:10px;padding:.75rem .9rem}
+.ma-stat b{display:block;font-size:22px;color:#1a1917}.ma-stat span{font-size:12px;color:#6b6966}
+.ma-h{font-size:15px;font-weight:700;margin:1.4rem 0 .6rem}
+.ma-row{background:#fff;border:0.5px solid #e8e6e0;border-radius:10px;padding:.8rem 1rem;margin-bottom:.6rem;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.ma-who{flex:1 1 220px;min-width:0}.ma-who b{display:block;font-size:14px;overflow-wrap:anywhere}.ma-who span{font-size:12px;color:#6b6966}
+.ma-use{flex:0 1 150px;font-size:12px;color:#6b6966}.ma-bar{height:6px;background:#f0efec;border-radius:3px;margin-top:4px;overflow:hidden}
+.ma-bar i{display:block;height:6px;background:#534AB7;border-radius:3px}.ma-bar i.full{background:#E24B4A}
+.ma-acts{display:flex;gap:6px;flex-wrap:wrap}.ma-acts form{margin:0}
+.ma-chips{display:flex;flex-wrap:wrap;gap:6px}.ma-chip{font-size:12px;background:#fff;border:0.5px solid #e8e6e0;border-radius:999px;padding:4px 10px;color:#4a4846}
+.ma-chip b{color:#534AB7;margin-left:4px}
+</style>"""
+
+_STATUS = {"active": ("Active", "ma-on"), "requested": ("Waiting", "ma-req"), "off": ("Switched off", "ma-gone")}
+
+
+def _copy_js(target_id):
+    return ("var t=document.getElementById('" + target_id + "');var v=t.value!==undefined?t.value:t.textContent;"
+            "try{navigator.clipboard.writeText(v);}catch(e){if(t.select){t.select();document.execCommand('copy');}}"
+            "this.textContent='Copied';")
+
+
 def _admin_html(new_link=""):
+    """The admin page (14 Dec, Moses: 'format this page properly and better UI'): status, totals, invite, people, interest."""
     rows = _rows()
     counts = {k: sum(1 for r in rows if k in (r.get("interests") or "").split(",")) for k, _ in ADDONS}
+    active = [r for r in rows if r.get("status") == "active"]
+    used_month = sum(_usage(r)[0] for r in active)
+    waiting = sum(1 for r in rows if r.get("status") == "requested")
+    off = sum(1 for r in rows if r.get("status") == "off")
     shown = ""
     if new_link:
         msg = invite_message(new_link)
-        shown = (f'<div class="card" style="border:2px solid #534AB7"><strong>Personal link (shown once, copy it now and '
-                 f'email it to the person):</strong><br><code style="word-break:break-all">{_e(new_link)}</code>'
-                 f'<p style="margin:.8rem 0 .3rem"><strong>Message to send them</strong> (link, steps and terms):</p>'
-                 f'<textarea id="mcp-msg" readonly rows="12" style="width:100%;font-size:13px">{_e(msg)}</textarea>'
-                 f'<button class="btn" type="button" style="width:100%;margin-top:.5rem" onclick="var t=document.getElementById(\'mcp-msg\');'
-                 f't.select();try{{navigator.clipboard.writeText(t.value);this.textContent=\'Copied\';}}catch(e){{document.execCommand(\'copy\');this.textContent=\'Copied\';}}">'
-                 f'Copy message</button></div>')
-    trs = ""
+        shown = ('<div class="card" style="border:2px solid #534AB7"><strong>Their personal link</strong> '
+                 '<span class="note">(shown once: copy it now)</span><br><code id="mcp-link" style="word-break:break-all">'
+                 + _e(new_link) + '</code><p style="margin:.8rem 0 .3rem"><strong>Message to send them</strong> '
+                 '<span class="note">(link, steps and terms)</span></p><textarea id="mcp-msg" readonly rows="12" '
+                 'style="width:100%;font-size:13px">' + _e(msg) + '</textarea><button class="btn" type="button" '
+                 'style="width:100%;margin-top:.5rem" onclick="' + _copy_js("mcp-msg") + '">Copy message</button>'
+                 '<p class="note" style="margin:.5rem 0 0">Send it privately (email or direct message), never in a public '
+                 'comment or post.</p></div>')
+    people = ""
     for r in rows:
-        used, limit = _usage(r) if r.get("status") == "active" else (0, 0)
+        st = r.get("status") or "requested"
+        label, cls = _STATUS.get(st, (st, "ma-gone"))
+        rid = _e(str(r["id"]))
         acts = []
-        if r.get("status") in ("requested", "off"):
-            acts.append(("approve", "Approve" if r.get("status") == "requested" else "Turn on again"))
-        if r.get("status") == "active":
-            acts += [("approve", "New link"), ("off", "Switch off")]
-        btns = "".join(f'<form method="post" action="/admin/mcp/{_e(str(r["id"]))}" style="display:inline">'
-                       f'<input type="hidden" name="do" value="{a}"><button>{_e(l)}</button></form> ' for a, l in acts)
-        trs += (f"<tr><td>{_e(r.get('email', ''))}</td><td>{_e(dict(BUILDERS).get(r.get('builder'), ''))}</td>"
-                f"<td>{_e(r.get('status', ''))}</td><td>{used}/{limit}</td><td>{_e((r.get('interests') or '').replace(',', ', '))}</td>"
-                f"<td>{_e(str(r.get('created_at', ''))[:10])}</td><td>{btns}</td></tr>")
-    eoi = ", ".join(f"{_e(lbl.split(':')[0].split(' (')[0])}: {counts[k]}" for k, lbl in ADDONS)
-    state = "ON for everyone" if enabled() else "OFF (only you can see the pages)"
-    opts = "".join(f'<option value="{k}">{_e(lbl)}</option>' for k, lbl in BUILDERS)
-    invite = (f'<form method="post" action="/admin/mcp/invite" class="card" style="margin:1rem 0">'
-              f'<strong>Invite a tester</strong><p class="note" style="margin:.3rem 0 .6rem">Makes their personal link straight '
-              f'away. Show them the terms (the box below) and get their OK first, then send the link privately.</p>'
-              f'<input type="email" name="email" required maxlength="254" placeholder="their@email.com" style="width:100%;margin-bottom:.5rem">'
-              f'<select name="builder" style="width:100%;margin-bottom:.5rem">{opts}</select>'
-              f'<button class="btn" type="submit" style="width:100%">Make their link</button>'
-              f'<details style="margin-top:.6rem"><summary style="cursor:pointer;font-size:13px">Terms to show them</summary>'
-              f'<ul style="font-size:13px">{"".join(f"<li>{_e(t)}</li>" for t in TERMS)}</ul></details></form>')
-    return f"""<h1>Verilay MCP access</h1><p>Pages: {state}. Free checks a month per link: {monthly_scans()}.
-MCP server address: <code>{_e(server_url())}</code></p>{shown}{invite}
-<p><strong>Interest in paid options:</strong> {eoi}</p>
-<table style="width:100%;font-size:13px"><tr><th>Email</th><th>Builder</th><th>Status</th><th>Used</th><th>Interested in</th>
-<th>Asked</th><th></th></tr>{trs or '<tr><td colspan="7">No requests yet.</td></tr>'}</table>"""
+        if st == "requested":
+            acts.append(("approve", "Approve", "primary"))
+        elif st == "off":
+            acts.append(("approve", "Turn on again", ""))
+        else:
+            acts += [("approve", "New link", ""), ("off", "Switch off", "danger")]
+        btns = "".join('<form method="post" action="/admin/mcp/' + rid + '"><input type="hidden" name="do" value="' + a
+                       + '"><button class="ma-small ' + c + '">' + _e(l) + '</button></form>' for a, l, c in acts)
+        use = ""
+        if st == "active":
+            u, lim = _usage(r)
+            pct = 0 if not lim else min(100, round(100 * u / lim))
+            use = ('<div class="ma-use">' + str(u) + ' of ' + str(lim) + ' checks this month<div class="ma-bar"><i class="'
+                   + ("full" if lim and u >= lim else "") + '" style="width:' + str(pct) + '%"></i></div></div>')
+        wants = ", ".join(dict(ADDONS).get(k, k).split(":")[0].split(" (")[0] for k in (r.get("interests") or "").split(",") if k)
+        sub = " · ".join(x for x in (dict(BUILDERS).get(r.get("builder"), ""), "asked " + str(r.get("created_at", ""))[:10],
+                                      ("wants: " + wants) if wants else "") if x)
+        people += ('<div class="ma-row"><div class="ma-who"><b>' + _e(r.get("email", "")) + '</b><span>' + _e(sub)
+                   + '</span></div><span class="ma-pill ' + cls + '">' + _e(label) + '</span>' + use
+                   + '<div class="ma-acts">' + btns + '</div></div>')
+    if not people:
+        people = '<p class="note">No one yet. Invite a tester above.</p>'
+    chips = "".join('<span class="ma-chip">' + _e(lbl.split(":")[0].split(" (")[0]) + '<b>' + str(counts[k]) + '</b></span>'
+                    for k, lbl in ADDONS)
+    state = ('<span class="ma-pill ma-on">Live for everyone</span>' if enabled()
+             else '<span class="ma-pill ma-off">Hidden: only you see the pages</span>')
+    opts = "".join('<option value="' + k + '">' + _e(lbl) + '</option>' for k, lbl in BUILDERS)
+    terms = "".join("<li>" + _e(t) + "</li>" for t in TERMS)
+    invite = ('<form method="post" action="/admin/mcp/invite" class="card" style="margin:0 0 1rem">'
+              '<strong>Invite a tester</strong><p class="note" style="margin:.3rem 0 .6rem">Makes their personal link straight '
+              'away. Show them the terms first (below), get their OK, then send the link privately.</p>'
+              '<input type="email" name="email" required maxlength="254" placeholder="their@email.com" style="width:100%;margin-bottom:.5rem">'
+              '<select name="builder" style="width:100%;margin-bottom:.5rem">' + opts + '</select>'
+              '<button class="btn" type="submit" style="width:100%">Make their link</button>'
+              '<details style="margin-top:.6rem"><summary style="cursor:pointer;font-size:13px">Terms to show them</summary>'
+              '<ul style="font-size:13px;margin-top:.4rem">' + terms + '</ul><p class="note" style="margin:0">Public copy: '
+              '<a href="/mcp/terms" target="_blank" rel="noopener">verilay.dev/mcp/terms</a></p></details></form>')
+    return (_ADMIN_CSS + '<h1>Verilay MCP access</h1><div class="ma-top">' + state
+            + '<div class="ma-addr">Server <code id="mcp-addr">' + _e(server_url()) + '</code><button type="button" '
+            'class="ma-small" onclick="' + _copy_js("mcp-addr") + '">Copy</button></div></div>' + shown
+            + '<div class="ma-stats"><div class="ma-stat"><b>' + str(len(active)) + '</b><span>active links</span></div>'
+            '<div class="ma-stat"><b>' + str(waiting) + '</b><span>waiting for approval</span></div>'
+            '<div class="ma-stat"><b>' + str(used_month) + '</b><span>checks used this month</span></div>'
+            '<div class="ma-stat"><b>' + str(off) + '</b><span>switched off</span></div></div>'
+            + invite + '<div class="ma-h">People (' + str(len(rows)) + ')</div>' + people
+            + '<div class="ma-h">Interest in paid options</div><div class="ma-chips">' + chips + '</div>'
+            + '<p class="note" style="margin-top:1rem">Free checks a month per link: ' + str(monthly_scans()) + '.</p>')
 
 
 @bp.route("/admin/mcp")
