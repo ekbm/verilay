@@ -2,6 +2,20 @@
 
 Every improvement, fix and new feature of Verilay, in plain English, newest first. The same list is on the site: https://verilay.dev/changelog
 
+## December 14, 2026: Verilay MCP (beta): security checks inside your AI builder
+
+`New` · `Improve`
+
+**New: [Verilay MCP](https://verilay.dev/mcp) (beta).** Verilay now works inside AI builders that support custom MCP connectors, including Lovable, Bolt, Replit, v0, Base44, Cursor and Claude. Ask your builder “Check my app with Verilay”: Verilay checks your app and explains what it finds in plain English, most serious first. Your AI explains each problem, fixes one thing at a time with your OK, and checks again to confirm the fix worked.
+
+Every answer shows a simple traffic light (green: looking good, yellow: some things to fix, red: serious problems) and says exactly which version of your app was checked, so you know whether your latest changes were included.
+
+It’s free during the beta: 5 checks a month, public GitHub repositories for now. Access is on request: [ask on the Verilay MCP page](https://verilay.dev/mcp).
+
+**Sign in from your home screen.** If you saved Verilay to your phone’s home screen, you can now sign in with the code from the email.
+
+**New: [FAQ](https://verilay.dev/faq)**, answering common questions about your code, accuracy and pricing.
+
 ## December 7, 2026: AI updates: what’s changed in the tools you build with
 
 `New` · `Improve`

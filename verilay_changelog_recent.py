@@ -6,6 +6,21 @@ import datetime as _dt
 
 # (date shown, title, tags, paragraphs as HTML, publish-from date (UTC, so it appears with the 1 Dec price switch at 8am Perth))
 ENTRIES = [
+    ("December 14, 2026", "Verilay MCP (beta): security checks inside your AI builder", ["new", "improve"], [
+        "<strong>New: <a href=\"/mcp\" style=\"color:#534AB7\">Verilay MCP</a> (beta).</strong> Verilay now works inside AI "
+        "builders that support custom MCP connectors, including Lovable, Bolt, Replit, v0, Base44, Cursor and Claude. Ask "
+        "your builder &ldquo;Check my app with Verilay&rdquo;: Verilay checks your app and explains what it finds in plain "
+        "English, most serious first. Your AI explains each problem, fixes one thing at a time with your OK, and checks "
+        "again to confirm the fix worked.",
+        "Every answer shows a simple traffic light (green: looking good, yellow: some things to fix, red: serious problems) "
+        "and says exactly which version of your app was checked, so you know whether your latest changes were included.",
+        "It&rsquo;s free during the beta: 5 checks a month, public GitHub repositories for now. Access is on request: "
+        "<a href=\"/mcp\" style=\"color:#534AB7\">ask on the Verilay MCP page</a>.",
+        "<strong>Sign in from your home screen.</strong> If you saved Verilay to your phone&rsquo;s home screen, you can now "
+        "sign in with the code from the email.",
+        "<strong>New: <a href=\"/faq\" style=\"color:#534AB7\">FAQ</a></strong>, answering common questions about your "
+        "code, accuracy and pricing.",
+    ], "2026-12-14"),
     ("December 7, 2026", "AI updates: what&rsquo;s changed in the tools you build with", ["new", "improve"], [
         "<strong>New: <a href=\"/ai-updates\" style=\"color:#534AB7\">AI updates</a>.</strong> A new page follows the AI "
         "builders and platforms people build with: Lovable, Bolt, Replit, Base44, v0, Supabase, Claude, Grok and more. "
