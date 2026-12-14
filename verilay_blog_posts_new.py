@@ -19,7 +19,7 @@ POSTS = [
         "excerpt": "Check your app's security at every step of the build, inside Lovable, Bolt, Replit or Cursor via MCP. Free during the beta. Plain English, you approve every fix.",
         "medium_url": None,
         "read_time": "5 min read",
-        "featured": False,
+        "featured": True,   # pinned 14 Dec (Moses), was the 17 Oct post
         "body": f"""
 <p><em>Most people check their app's security once, at the end, if at all. With Verilay connected to your AI builder, you can check at every step, and your AI fixes problems with your OK.</em></p>
 <h2>The problem: checking only at the end</h2>

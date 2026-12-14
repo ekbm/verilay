@@ -303,35 +303,82 @@ def _visible():
     return True
 
 
+_PAGE_CSS = """<style>
+.mp .badge{display:inline-block;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:#EEEDFE;color:#3C3489;margin-bottom:.8rem}
+.mp-hero{background:#EEEDFE;border-radius:18px;padding:2.2rem 1.5rem;text-align:center;margin-bottom:2rem}
+.mp-hero h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 auto .8rem;max-width:760px}
+.mp-hero .badge{background:#fff}
+.mp-lead{font-size:16px;color:#3c3b38;max-width:640px;margin:0 auto 1.2rem;line-height:1.6}
+.mp-ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.mp-quiet{display:inline-block;font-size:14px;font-weight:600;padding:11px 22px;border-radius:20px;border:1px solid #d8d6d0;background:#fff;color:#1a1917;text-decoration:none}
+.mp h2{font-size:21px;font-weight:700;margin:2.2rem 0 1rem}
+.mp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.mp-card{background:#fff;border:0.5px solid #e8e6e0;border-radius:12px;padding:1.1rem 1.15rem}
+.mp-card h3{font-size:15px;font-weight:700;margin:0 0 .35rem}.mp-card p{font-size:14px;margin:0}
+.mp-num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#534AB7;color:#fff;font-weight:700;font-size:13px;margin-bottom:.6rem}
+.mp-vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.mp-vs .mp-card.new{border:2px solid #534AB7}
+.mp-vs dl{margin:0}.mp-vs dt{font-size:12px;font-weight:700;color:#6b6966;text-transform:uppercase;letter-spacing:.04em;margin-top:.8rem}
+.mp-vs dd{margin:.15rem 0 0;font-size:14px;color:#1a1917;line-height:1.5}
+.mp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:.6rem}.mp-chip{font-size:12px;background:#f8f8f7;border:0.5px solid #e8e6e0;border-radius:999px;padding:4px 10px}
+.mp-ticks{list-style:none;padding:0;margin:0}.mp-ticks li{padding:.35rem 0 .35rem 1.6rem;position:relative;font-size:14px}
+.mp-ticks li:before{content:"\\2713";position:absolute;left:0;color:#0F6E56;font-weight:700}
+.mp-notes li:before{content:"!";color:#854F0B}
+.mp-end{background:#1a1917;color:#fff;border-radius:16px;padding:1.8rem 1.5rem;text-align:center;margin-top:2.2rem}
+.mp-end h2{color:#fff;margin:0 0 .5rem}.mp-end p{color:#d3d1c7;margin:0 auto 1rem;max-width:560px}
+</style>"""
+
+
 def how_it_works_html():
-    rows = "".join(f"<tr><td><strong>{_e(a)}</strong></td><td>{_e(b)}</td><td>{_e(c)}</td></tr>" for a, b, c in COMPARISON)
-    builders = ", ".join(lbl for k, lbl in BUILDERS if k != "other")
-    terms = "".join(f"<li>{_e(t)}</li>" for t in TERMS)
-    return f"""<div class="eyebrow">Early access</div>
-<h1>{_e(TITLE)}</h1>
-<p>Many AI builders can now call outside tools while they build, through MCP (Model Context Protocol, a common way for
-AI tools to talk to each other). Connect Verilay, and your builder's AI can check your app's security as it goes,
-then explain and fix what it finds, with your OK.</p>
-<h2 style="font-size:18px;margin-top:1.5rem">Today vs with Verilay in your builder</h2>
-<div style="overflow-x:auto"><table class="cmp" style="width:100%;border-collapse:collapse;font-size:14px">
-<thead><tr><th style="text-align:left"></th><th style="text-align:left">Today (verilay.dev)</th><th style="text-align:left">With Verilay MCP</th></tr></thead>
-<tbody>{rows}</tbody></table></div>
-<h2 style="font-size:18px;margin-top:1.5rem">How to connect (about 2 minutes)</h2>
-<ol><li>Ask for access below. You'll get your own private link by email.</li>
-<li>In your builder, add a custom MCP server and paste the link. It works with {_e(builders)}.</li>
-<li>Connect your app to GitHub, and save your latest changes there.</li>
-<li>Ask your AI: <em>"Check my app with Verilay."</em></li></ol>
-<h2 style="font-size:18px;margin-top:1.5rem">What the free pass includes</h2>
-<ul><li>{monthly_scans()} free checks a month, the same check as the free scan on verilay.dev (up to 25 files)</li>
-<li>Plain-English findings, most serious first, with a link to the full report</li>
-<li>One app at a time, from its GitHub link</li></ul>
-<p class="note">Paid options (a build pass with more checks, top-ups, bigger and deep scans) aren't available yet. Tell us
-which you'd want when you ask for access.</p>
-<h2 id="terms" style="font-size:18px;margin-top:1.5rem">Terms for Verilay MCP</h2>
-<ul>{terms}</ul>
-<p class="note">Also see the <a href="/terms">terms</a>, the <a href="/privacy">privacy page</a> and the
-<a href="/ai-disclaimer">AI disclaimer</a>.</p>
-<p><a class="btn" href="/mcp/request">Ask for access</a></p>"""
+    """The MCP page (14 Dec, Moses: 'formatting is not right'): wide layout, beta badge, step cards, side-by-side
+    comparison, free pass, honest limits, terms, and a clear Ask for access."""
+    builders = "".join('<span class="mp-chip">' + _e(lbl) + '</span>' for k, lbl in BUILDERS if k != "other")
+    steps = [("Ask your AI", 'In your builder, say: "Check my app with Verilay."'),
+             ("Verilay checks", "It reads your app's code and explains what it finds in plain English, most serious first."),
+             ("Your AI explains and fixes", "One problem at a time, and only with your OK. Nothing changes without you."),
+             ("Check again", "Verilay confirms the fix worked, so you can see your app getting safer as you build.")]
+    step_html = "".join('<div class="mp-card"><span class="mp-num">' + str(i) + '</span><h3>' + _e(t) + '</h3><p>' + _e(d)
+                        + '</p></div>' for i, (t, d) in enumerate(steps, 1))
+    today = "".join('<dt>' + _e(a) + '</dt><dd>' + _e(b) + '</dd>' for a, b, c in COMPARISON)
+    mcp = "".join('<dt>' + _e(a) + '</dt><dd>' + _e(c) + '</dd>' for a, b, c in COMPARISON)
+    terms = "".join("<li>" + _e(t) + "</li>" for t in TERMS)
+    return (_PAGE_CSS + '<div class="page-wide mp">'
+            '<div class="mp-hero"><span class="badge">Beta &middot; free &middot; access on request</span>'
+            '<h1>' + _e(TITLE) + '</h1>'
+            '<p class="mp-lead">Many AI builders can now call outside tools while they build, through MCP (Model Context '
+            'Protocol). Connect Verilay, and your builder\'s AI can check your app\'s security as it goes, explain what it '
+            'finds, and fix it with your OK.</p>'
+            '<div class="mp-ctas"><a class="btn" href="/mcp/request">Ask for access</a>'
+            '<a class="mp-quiet" href="#terms">Read the terms</a></div></div>'
+            '<h2>How it works</h2><div class="mp-grid">' + step_html + '</div>'
+            '<h2>Today vs with Verilay in your builder</h2><div class="mp-vs">'
+            '<div class="mp-card"><h3>Today (verilay.dev)</h3><dl>' + today + '</dl></div>'
+            '<div class="mp-card new"><h3>With Verilay MCP</h3><dl>' + mcp + '</dl></div></div>'
+            '<h2>Connect in about 2 minutes</h2><div class="mp-grid">'
+            '<div class="mp-card"><span class="mp-num">1</span><h3>Ask for access</h3><p>You\'ll get your own private link '
+            'by email.</p></div>'
+            '<div class="mp-card"><span class="mp-num">2</span><h3>Add it to your builder</h3><p>Add a custom MCP server '
+            'and paste the link.</p><div class="mp-chips">' + builders + '</div></div>'
+            '<div class="mp-card"><span class="mp-num">3</span><h3>Save to GitHub</h3><p>Connect your app to GitHub and save '
+            'your latest changes there.</p></div>'
+            '<div class="mp-card"><span class="mp-num">4</span><h3>Ask your AI</h3><p><em>"Check my app with Verilay."</em>'
+            '</p></div></div>'
+            '<div class="mp-vs" style="margin-top:2.2rem"><div class="mp-card"><h3>The free pass (beta)</h3><ul class="mp-ticks">'
+            '<li>' + str(monthly_scans()) + ' free checks a month, the same check as the free scan on verilay.dev</li>'
+            '<li>Plain-English findings, most serious first, with a link to the full report</li>'
+            '<li>Every answer says which version of your app it checked</li></ul>'
+            '<p class="note" style="margin-top:.6rem">Paid options (a build pass with more checks, top-ups, bigger and deep '
+            'scans) aren\'t available yet. Tell us which you\'d want when you ask for access.</p></div>'
+            '<div class="mp-card"><h3>Good to know</h3><ul class="mp-ticks mp-notes">'
+            '<li>Public GitHub repos only, for now</li>'
+            '<li>The free check reads up to 25 files, and says how much it read</li>'
+            '<li>It reads your code; it never attacks your app or changes your code</li>'
+            '<li>An extra, independent check alongside your builder\'s own tools</li></ul></div></div>'
+            '<h2 id="terms">Terms for Verilay MCP</h2><div class="mp-card"><ul style="margin:0">' + terms + '</ul>'
+            '<p class="note" style="margin:.6rem 0 0">Also see the <a href="/terms">terms</a>, the <a href="/privacy">privacy '
+            'page</a> and the <a href="/ai-disclaimer">AI disclaimer</a>.</p></div>'
+            '<div class="mp-end"><h2>Try it on your app</h2><p>Free during the beta. I read every request and email your '
+            'personal link.</p><a class="btn" href="/mcp/request">Ask for access</a></div></div>')
 
 
 @bp.route("/mcp")
@@ -508,7 +555,7 @@ def _admin_html(new_link=""):
               '<details style="margin-top:.6rem"><summary style="cursor:pointer;font-size:13px">Terms to show them</summary>'
               '<ul style="font-size:13px;margin-top:.4rem">' + terms + '</ul><p class="note" style="margin:0">Public copy: '
               '<a href="/mcp/terms" target="_blank" rel="noopener">verilay.dev/mcp/terms</a></p></details></form>')
-    return (_ADMIN_CSS + '<h1>Verilay MCP access</h1><div class="ma-top">' + state
+    return (_ADMIN_CSS + '<div class="page-wide"></div><h1>Verilay MCP access</h1><div class="ma-top">' + state
             + '<div class="ma-addr">Server <code id="mcp-addr">' + _e(server_url()) + '</code><button type="button" '
             'class="ma-small" onclick="' + _copy_js("mcp-addr") + '">Copy</button></div></div>' + shown
             + '<div class="ma-stats"><div class="ma-stat"><b>' + str(len(active)) + '</b><span>active links</span></div>'

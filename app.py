@@ -6653,7 +6653,7 @@ Also check the whole app for the same kind of problem, and list every place you 
         "excerpt": "Is your Lovable, Replit or Bolt app safe to launch? Why I built a free check with no sign-up, no card and a real person to email.",
         "medium_url": None,
         "read_time": "5 min read",
-        "featured": True,
+        "featured": False,   # 14 Dec: the MCP post is pinned now; re-pin this one later if wanted
         "body": """
 <p>Most of what&rsquo;s said about scanning AI-built apps is aimed at developers: check every change, watch every push. If you write code for a living, that&rsquo;s sound advice. The same kinds of mistakes keep slipping in when an AI writes the code: keys left in files, routes anyone can call, packages with known holes. Catching them early matters.</p>
 <p>But I want to talk about the person who isn&rsquo;t a developer, because that was me.</p>

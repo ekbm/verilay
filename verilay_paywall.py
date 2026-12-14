@@ -77,7 +77,7 @@ _SHELL = """<!DOCTYPE html>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f8f7;color:#1a1917;min-height:100vh;font-size:15px}
-.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem}
+.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem} @media(min-width:1200px){.wrap{max-width:800px}.wrap:has(.page-wide){max-width:1180px}}  /* 14 Dec: big screens (Macs); a page with .page-wide gets the wide layout */
 nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:#fff;border-bottom:0.5px solid #e8e6e0;margin-bottom:2.5rem}
 h1{font-size:26px;font-weight:700;margin-bottom:.5rem}
 h2{font-size:17px;font-weight:600;margin:1.5rem 0 .5rem}
