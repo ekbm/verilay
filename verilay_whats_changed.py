@@ -361,7 +361,7 @@ def list_page():
         items = ('<p class="note" style="border-top:0.5px solid #e8e6e0;padding-top:.8rem">Nothing here yet. '
                  'We only add changes we can confirm on the company&rsquo;s own pages.</p>' if (want or kind) else
                  '<p class="note">The first entries are on their way.</p>')
-    body = (_CSS + '<div class="eyebrow">AI updates</div><h1>What&rsquo;s changed in AI builders</h1>'
+    body = (_CSS + '<div class="page-wide"></div><div class="eyebrow">AI updates</div><h1>What&rsquo;s changed in AI builders</h1>'
             '<p>Official changes and security alerts for the tools you build with, in plain English: what it means for your app '
             'and what to do. '
             'Every entry links to the company&rsquo;s own page. <a href="/ai-updates/feed.xml">Follow (RSS)</a></p>'

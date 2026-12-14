@@ -113,7 +113,7 @@ def _item_block(n, it):
 _CSS = """:root{--ease-out:cubic-bezier(.23,1,.32,1);--dur-base:180ms;--dur-fast:120ms}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f8f7;color:#1a1917;min-height:100vh;font-size:15px;-webkit-font-smoothing:antialiased}
-.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem}
+.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem} @media(min-width:1200px){.wrap{max-width:760px}}
 nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:#fff;border-bottom:0.5px solid #e8e6e0;margin-bottom:2.5rem}
 h2{font-size:17px;font-weight:600;margin:0 0 .5rem}
 p{color:#4a4846;line-height:1.65;margin-bottom:.75rem;font-size:14px}

@@ -77,7 +77,7 @@ _SHELL = """<!DOCTYPE html>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f8f7;color:#1a1917;min-height:100vh;font-size:15px}
-.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem} @media(min-width:1200px){.wrap{max-width:800px}.wrap:has(.page-wide){max-width:1180px}}  /* 14 Dec: big screens (Macs); a page with .page-wide gets the wide layout */
+.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem} @media(min-width:1200px){.wrap{max-width:760px}.wrap:has(.page-wide){max-width:1240px}}  /* 14 Dec: big screens: reading pages 760, browse pages (.page-wide) 1240 like the home page */
 nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:#fff;border-bottom:0.5px solid #e8e6e0;margin-bottom:2.5rem}
 h1{font-size:26px;font-weight:700;margin-bottom:.5rem}
 h2{font-size:17px;font-weight:600;margin:1.5rem 0 .5rem}
@@ -546,7 +546,7 @@ def deep_scan_landing():
     <a class="btn" href="/">Run a free analysis</a>
   </div>
 """
-        return _page("Deep scan", body)
+        return _page("Deep scan", '<div class="page-wide"></div>' + body)
 
     notice = ""
     if cancelled:
@@ -614,7 +614,7 @@ def deep_scan_landing():
   <a href="/terms">terms</a> and the <a href="/ai-disclaimer">AI disclaimer</a> for
   what this is and is not.</p>
 """
-    return _page("Deep scan", body)
+    return _page("Deep scan", '<div class="page-wide"></div>' + body)
 
 
 def _deep_unavailable_page():

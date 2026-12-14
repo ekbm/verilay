@@ -152,7 +152,7 @@ def how_we_test():
     body = page_html()
     page = _deps.get("page")
     if page:
-        return page("How we test Verilay", body)
+        return page("How we test Verilay", '<div class="page-wide"></div>' + body)
     return ("<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
             "<title>How we test Verilay</title></head><body style='font-family:sans-serif;max-width:760px;margin:0 auto;padding:1rem'>"
             + body + "</body></html>")

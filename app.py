@@ -7489,7 +7489,7 @@ BLOG_CSS = """
 :root{--ease-out:cubic-bezier(.23,1,.32,1);--dur-base:180ms;--dur-fast:120ms}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f8f7;color:#1a1917;min-height:100vh;font-size:15px;-webkit-font-smoothing:antialiased}
-.wrap{max-width:800px;margin:0 auto;padding:2rem 1.5rem}
+.wrap{max-width:800px;margin:0 auto;padding:2rem 1.5rem} @media(min-width:1200px){.wrap{max-width:1240px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:#fff;border-bottom:0.5px solid #e8e6e0;margin-bottom:2.5rem}
 nav a{transition:opacity var(--dur-base) ease,color var(--dur-base) ease}
 @media (hover: hover) and (pointer: fine){nav a:hover{opacity:.75}}
@@ -7642,7 +7642,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backgrou
 nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:#fff;border-bottom:0.5px solid #e8e6e0;margin-bottom:2.5rem}
 nav a{transition:opacity var(--dur-base) ease}
 @media (hover: hover) and (pointer: fine){nav a:hover{opacity:.75}}
-.wrap{max-width:680px;margin:0 auto;padding:0 1.5rem 3rem}
+.wrap{max-width:680px;margin:0 auto;padding:0 1.5rem 3rem} @media(min-width:1200px){.wrap{max-width:760px!important}}
 h2{font-size:18px;font-weight:700;margin:2rem 0 .75rem}
 p{color:#4a4846;line-height:1.75;margin-bottom:1rem;font-size:15px}
 .finding{background:#fff;border:0.5px solid #e8e6e0;border-radius:10px;padding:1rem;margin:.5rem 0;transition:box-shadow var(--dur-base) var(--ease-out)}
@@ -7967,7 +7967,7 @@ def privacy():
 :root{--ease-out:cubic-bezier(.23,1,.32,1);--dur-base:180ms;--dur-fast:120ms}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f8f7;color:#1a1917;min-height:100vh;font-size:15px;-webkit-font-smoothing:antialiased}
-.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem}
+.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem} @media(min-width:1200px){.wrap{max-width:760px}}
 nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:#fff;border-bottom:0.5px solid #e8e6e0;margin-bottom:2.5rem}
 nav a{transition:opacity var(--dur-base) ease}
 @media (hover: hover) and (pointer: fine){nav a:hover{opacity:.75}}
@@ -8086,7 +8086,7 @@ def terms():
 :root{--ease-out:cubic-bezier(.23,1,.32,1);--dur-base:180ms;--dur-fast:120ms}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f8f7;color:#1a1917;min-height:100vh;font-size:15px;-webkit-font-smoothing:antialiased}
-.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem}
+.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem} @media(min-width:1200px){.wrap{max-width:760px}}
 nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:#fff;border-bottom:0.5px solid #e8e6e0;margin-bottom:2.5rem}
 nav a{transition:opacity var(--dur-base) ease}
 @media (hover: hover) and (pointer: fine){nav a:hover{opacity:.75}}
@@ -8208,7 +8208,7 @@ def about():
 :root{--ease-out:cubic-bezier(.23,1,.32,1);--dur-base:180ms;--dur-fast:120ms}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f8f7;color:#1a1917;min-height:100vh;font-size:15px;-webkit-font-smoothing:antialiased}
-.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem}
+.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem} @media(min-width:1200px){.wrap{max-width:760px}}
 nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:#fff;border-bottom:0.5px solid #e8e6e0;margin-bottom:2.5rem}
 nav a{transition:opacity var(--dur-base) ease}
 @media (hover: hover) and (pointer: fine){nav a:hover{opacity:.75}}
@@ -8384,7 +8384,7 @@ def ai_disclaimer():
 :root{--ease-out:cubic-bezier(.23,1,.32,1);--dur-base:180ms;--dur-fast:120ms}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f8f7;color:#1a1917;min-height:100vh;font-size:15px;-webkit-font-smoothing:antialiased}
-.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem}
+.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem} @media(min-width:1200px){.wrap{max-width:760px}}
 nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:#fff;border-bottom:0.5px solid #e8e6e0;margin-bottom:2.5rem}
 nav a{transition:opacity var(--dur-base) ease}
 @media (hover: hover) and (pointer: fine){nav a:hover{opacity:.75}}
@@ -8479,7 +8479,7 @@ def changelog():
 :root{--ease-out:cubic-bezier(.23,1,.32,1);--dur-base:180ms;--dur-fast:120ms}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f8f7;color:#1a1917;min-height:100vh;font-size:15px;-webkit-font-smoothing:antialiased}
-.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem}
+.wrap{max-width:680px;margin:0 auto;padding:2rem 1.5rem} @media(min-width:1200px){.wrap{max-width:760px}}
 nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:#fff;border-bottom:0.5px solid #e8e6e0;margin-bottom:2.5rem}
 nav a{transition:opacity var(--dur-base) ease}
 @media (hover: hover) and (pointer: fine){nav a:hover{opacity:.75}}
@@ -10184,7 +10184,7 @@ window.addEventListener('hashchange',fromHash);fromHash();})();</script>""")
             '<p class="note">Prices in Australian dollars, plus any applicable tax at checkout. Planned products are not on sale yet: '
             'their details are our plan and may change before they open.</p>')
     if _HAS_PAYWALL:
-        return paywall._page("Pricing", body)
+        return paywall._page("Pricing", '<div class="page-wide"></div>' + body)
     return "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Pricing - Verilay</title></head><body>" + body + "</body></html>"
 
 

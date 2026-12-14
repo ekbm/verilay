@@ -633,7 +633,7 @@ def list_deep_report(report_id):
 # ── The directory page ────────────────────────────────────────────────────────
 
 _STYLE = """<style>
-.wrap{max-width:860px}
+.wrap{max-width:860px} @media(min-width:1200px){.wrap{max-width:1240px!important}}
 .dir-tools{display:flex;gap:8px;flex-wrap:wrap;margin:1.25rem 0 1rem}
 .dir-tools input[type=search]{flex:1 1 240px;padding:10px 12px;font-size:15px;border:1px solid #e8e6e0;border-radius:8px;font-family:inherit}
 .dir-tools select{width:auto;flex:0 1 auto}
