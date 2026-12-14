@@ -8248,7 +8248,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #534AB7;outline-offset:2p
         <a href="https://github.com/ekbm" target="_blank" style="font-size:11px;padding:3px 10px;background:#fff;border:0.5px solid #534AB7;border-radius:20px;color:#534AB7;text-decoration:none">GitHub</a>
       </div>
       <a href="https://peerpush.com/p/verilay" target="_blank" rel="noopener">
-        <img src="https://peerpush.com/p/verilay/badge.png" alt="Verilay on PeerPush" style="width:230px;max-width:100%">
+        <img src="https://peerpush.com/p/verilay/badge.png" alt="Verilay on PeerPush" style="width:230px;max-width:100%" onerror="this.outerHTML='<span style=&quot;font-size:13px;font-weight:600;color:#534AB7&quot;>&#11088; Verilay on PeerPush</span>'">
       </a>
     </div>
   </div>
@@ -12054,7 +12054,7 @@ __LAUNCH_BANNER__
   .hx h1 em{font-style:normal;color:var(--pu)}
   .hx-sub{font-size:16px;color:#4a4945;max-width:610px;margin:0 auto 1.4rem;line-height:1.6}
   .hx-box{display:flex;gap:8px;background:#fff;border:1.5px solid #cfc9f3;border-radius:999px;padding:6px;max-width:620px;margin:0 auto;box-shadow:var(--shadow-sm)}
-  .hx-box:focus-within{border-color:var(--pu);box-shadow:var(--shadow-pu)}
+  .hx-box:focus-within{border-color:var(--pu);box-shadow:var(--shadow-pu)}  @media(min-width:1400px){.wrap{max-width:1240px}.hx h1{max-width:900px}.hx-sub{max-width:760px}.hx .hx-box{max-width:780px}}  /* big screens, e.g. MacBooks (14 Dec): less empty space */
   .hx-box input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:15px;padding:0 16px;color:var(--txt)}
   .hx-box button{background:var(--pu);color:#fff;border:none;border-radius:999px;padding:13px 24px;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap}
   .hx-ticks{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:13px;color:var(--put);font-weight:600}
@@ -12867,7 +12867,7 @@ __LAUNCH_BANNER__
   </div>
   <div style="margin-top:1rem">
     <a href="https://peerpush.com/p/verilay" target="_blank" rel="noopener">
-      <img src="https://peerpush.com/p/verilay/badge.png" alt="Verilay on PeerPush" style="width:230px;max-width:100%">
+      <img src="https://peerpush.com/p/verilay/badge.png" alt="Verilay on PeerPush" style="width:230px;max-width:100%" onerror="this.outerHTML='<span style=&quot;font-size:13px;font-weight:600;color:#534AB7&quot;>&#11088; Verilay on PeerPush</span>'">
     </a>
   </div>
 </div>
