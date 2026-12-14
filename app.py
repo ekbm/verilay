@@ -7879,7 +7879,7 @@ def render_post(post):
   </a>
   <a href="/blog" style="font-size:13px;color:#6b6966;text-decoration:none">&#8592; Blog</a>
 </nav>
-<div class="wrap" style="max-width:680px">
+<div class="wrap" style="max-width:760px">
   <div style="margin-bottom:2rem">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:.75rem;flex-wrap:wrap">
       <span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;background:""" + bg + """;color:""" + fg + """\">""" + post.get("category", "") + """</span>
@@ -7944,7 +7944,7 @@ def blog_post(slug):
   <a href="/" style="font-weight:700;font-size:17px;text-decoration:none;color:#1a1917"><svg width="24" height="24" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;vertical-align:middle"><rect width="400" height="400" rx="88" fill="#534AB7"/><circle cx="200" cy="200" r="112" fill="#ffffff" fill-opacity="0.12"/><circle cx="200" cy="200" r="86" fill="#ffffff" fill-opacity="0.12"/><path d="M140 142 L200 268 L260 142" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 142 L278 142" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/></svg> <span style="font-weight:700;font-size:17px;color:#1a1917">Verilay</span></a>
   <a href="/blog" style="font-size:13px;color:#6b6966;text-decoration:none">Back to blog</a>
 </nav>
-<div class="wrap" style="max-width:680px">
+<div class="wrap" style="max-width:760px">
   <div style="background:#EEEDFE;border:0.5px solid #534AB7;border-radius:10px;padding:1.5rem;text-align:center">
     <div style="font-size:24px;margin-bottom:.75rem">&#x270D;</div>
     <div style="font-weight:600;margin-bottom:.5rem">""" + post["title"] + """</div>
