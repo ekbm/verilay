@@ -38,8 +38,21 @@ _e = _html.escape
 BUILDERS = [("lovable", "Lovable"), ("bolt", "Bolt"), ("replit", "Replit"), ("base44", "Base44"), ("v0", "v0"),
             ("firebase_studio", "Firebase Studio"), ("ai_studio", "Google AI Studio"), ("rork", "Rork"),
             ("flutterflow", "FlutterFlow"), ("supabase", "Supabase"), ("claude", "Claude"), ("openai", "OpenAI"),
-            ("grok", "Grok"), ("mcp", "MCP")]
+            ("grok", "Grok"), ("mcp", "MCP"),
+            # 14 Dec 2026 (security alerts): more tools people build with
+            ("cursor", "Cursor"), ("vercel", "Vercel"), ("firebase", "Firebase"), ("stripe", "Stripe"),
+            ("vite", "Vite"), ("nextjs", "Next.js"), ("react", "React"), ("express", "Express"), ("python", "Flask / Django")]
 _LABEL = dict(BUILDERS)
+# The chips, grouped so the row stays short (Moses, 14 Dec: "sort/filter for users").
+GROUPS = [("Builders", ["lovable", "bolt", "replit", "base44", "v0", "cursor", "firebase_studio", "ai_studio", "rork",
+                        "flutterflow"]),
+          ("Platforms", ["supabase", "firebase", "vercel", "stripe"]),
+          ("AI", ["claude", "openai", "grok", "mcp"]),
+          ("App building blocks", ["vite", "nextjs", "react", "express", "python"])]
+# Entry kinds: "check" (something to do), "know" (good to know), "alert" (security alert), "urgent" (security alert,
+# being exploited now: on CISA's Known Exploited Vulnerabilities list). Stored in the label column: no database change.
+KINDS = ("check", "know", "alert", "urgent")
+TYPES = [("", "All"), ("updates", "Platform updates"), ("alerts", "Security alerts")]
 
 # Lengths that keep an entry short (no walls of words). Longer text is cut, never refused, so a draft always arrives.
 LIMITS = {"title": 100, "changed": 160, "matters": 160, "affected": 160, "step": 200, "lesson": 900, "source_name": 80,
@@ -55,9 +68,10 @@ _CACHE_SECONDS = 20   # each server copy keeps its own; short so a newly publish
 _lock = threading.Lock()
 
 
-def init(app, sb=None, is_admin=None, page=None):
-    """Wire the part into the app. Call once, from app.py."""
+def init(app, sb=None, is_admin=None, page=None, alert=None):
+    """Wire the part into the app. Call once, from app.py. `alert(subject, lines)` emails the admin."""
     _deps["sb"] = sb
+    _deps["alert"] = alert
     if is_admin:
         _deps["is_admin"] = is_admin
     _deps["page"] = page
@@ -88,6 +102,17 @@ def _date(d):
         return None
 
 
+def _kind(e):
+    k = str(e.get("label") or "").lower()
+    if str(e.get("kind") or "").lower() == "security":          # the security watch sends kind + urgent
+        k = "urgent" if str(e.get("urgent")).lower() in ("true", "1", "yes") else "alert"
+    return k if k in KINDS else "know"
+
+
+def is_alert(r):
+    return (r or {}).get("label") in ("alert", "urgent")
+
+
 def normalise(entry):
     """A clean entry from whatever arrived (the task, or the edit form). Unknown builders are dropped."""
     e = entry if isinstance(entry, dict) else {}
@@ -105,7 +130,7 @@ def normalise(entry):
         minutes = None
     title = _clean(e.get("title"), LIMITS["title"])
     out = {"title": title, "builders": ",".join(builders),
-           "label": "check" if str(e.get("label") or "").lower() == "check" else "know", "minutes": minutes,
+           "label": _kind(e), "minutes": minutes,
            "changed": _clean(e.get("changed"), LIMITS["changed"]), "matters": _clean(e.get("matters"), LIMITS["matters"]),
            "affected": _clean(e.get("affected"), LIMITS["affected"]), "steps": steps,
            "lesson": _clean(e.get("lesson"), LIMITS["lesson"]), "quote": _clean(e.get("quote"), LIMITS["quote"]),
@@ -218,7 +243,11 @@ def _when(r):
 
 def _tags(r):
     tags = "".join(f'<span class="wc-tag">{_e(_LABEL.get(b, b))}</span>' for b in str(r.get("builders") or "").split(",") if b)
-    if r.get("label") == "check":
+    if r.get("label") == "urgent":
+        tags += '<span class="wc-alert">Security alert</span><span class="wc-urgent">Being exploited now</span>'
+    elif r.get("label") == "alert":
+        tags += '<span class="wc-alert">Security alert</span>'
+    elif r.get("label") == "check":
         tags += f'<span class="wc-act">Check this{(" &middot; " + str(int(r["minutes"])) + " min") if r.get("minutes") else ""}</span>'
     else:
         tags += '<span class="wc-know">Good to know</span>'
@@ -229,6 +258,10 @@ _CSS = ("<style>.wc-tag{display:inline-block;font-size:11px;font-weight:600;padd
         "color:#3C3489;margin:0 5px 4px 0}.wc-act{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;"
         "border-radius:20px;background:#FAEEDA;color:#633806;margin:0 5px 4px 0}.wc-know{display:inline-block;font-size:11px;"
         "font-weight:600;padding:2px 9px;border-radius:20px;background:#E1F5EE;color:#085041;margin:0 5px 4px 0}"
+        ".wc-alert{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;background:#FCEBEB;"
+        "color:#A32D2D;margin:0 5px 4px 0}.wc-urgent{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;"
+        "border-radius:20px;background:#A32D2D;color:#fff;margin:0 5px 4px 0}.wc-gl{font-size:11px;font-weight:600;color:#6b6966;"
+        "text-transform:uppercase;letter-spacing:.05em;margin:.5rem 0 .25rem}"
         ".wc-date{font-size:12px;color:#6b6966}.wc-chips a{display:inline-block;font-size:12px;padding:4px 11px;border-radius:20px;"
         "border:0.5px solid #d9d6ce;margin:0 4px 6px 0;text-decoration:none;color:#1a1917;background:#fff}.wc-chips a.on{"
         "background:#EEEDFE;color:#3C3489;border-color:#AFA9EC}.wc-item{display:block;text-decoration:none;color:inherit;"
@@ -300,22 +333,40 @@ def old_address(rest=""):
 def list_page():
     want = str(request.args.get("b") or "").lower()
     want = want if want in _LABEL else ""
+    kind = str(request.args.get("t") or "").lower()
+    kind = kind if kind in ("updates", "alerts") else ""
     rows = published()
-    shown = [r for r in rows if not want or want in str(r.get("builders") or "").split(",")]
-    chips = '<a href="/ai-updates"' + ('' if want else ' class="on"') + '>All</a>' + "".join(
-        f'<a href="/ai-updates?b={k}"' + (' class="on"' if k == want else '') + f'>{_e(v)}</a>' for k, v in BUILDERS)
+    shown = [r for r in rows if (not want or want in str(r.get("builders") or "").split(","))
+             and (not kind or (kind == "alerts") == is_alert(r))]
+
+    def link(b=None, t=None):
+        b = want if b is None else b
+        t = kind if t is None else t
+        q = "&".join(x for x in (f"t={t}" if t else "", f"b={b}" if b else "") if x)
+        return "/ai-updates" + ("?" + q if q else "")
+    used = {b for r in rows for b in str(r.get("builders") or "").split(",") if b}
+    types = "".join(f'<a href="{link(t=k)}"' + (' class="on"' if k == kind else '') + f'>{_e(v)}</a>' for k, v in TYPES)
+    groups = ""
+    for gname, keys in GROUPS:
+        ks = [k for k in keys if k in used or k == want]
+        if ks:
+            groups += (f'<div class="wc-gl">{_e(gname)}</div>' + "".join(
+                f'<a href="{link(b=k)}"' + (' class="on"' if k == want else '') + f'>{_e(_LABEL[k])}</a>' for k in ks))
+    chips = (types + f'<div class="wc-gl">Tool</div><a href="{link(b="")}"' + ('' if want else ' class="on"') + '>All tools</a>'
+             + groups)
     items = "".join(
         f'<a class="wc-item" href="/ai-updates/{_e(r["slug"])}">{_tags(r)}<span class="wc-date">{_e(_when(r))}</span>'
         f'<b>{_e(r.get("title"))}</b><span class="l">{_e(r.get("changed") or r.get("matters"))}</span></a>' for r in shown)
     if not items:
-        items = (f'<p class="note" style="border-top:0.5px solid #e8e6e0;padding-top:.8rem">Nothing yet for {_e(_LABEL[want])}. '
-                 'We only add changes we can confirm on the company&rsquo;s own pages.</p>' if want else
+        items = ('<p class="note" style="border-top:0.5px solid #e8e6e0;padding-top:.8rem">Nothing here yet. '
+                 'We only add changes we can confirm on the company&rsquo;s own pages.</p>' if (want or kind) else
                  '<p class="note">The first entries are on their way.</p>')
     body = (_CSS + '<div class="eyebrow">AI updates</div><h1>What&rsquo;s changed in AI builders</h1>'
-            '<p>Official changes in the tools you build with, in plain English: what it means for your app and what to do. '
+            '<p>Official changes and security alerts for the tools you build with, in plain English: what it means for your app '
+            'and what to do. '
             'Every entry links to the company&rsquo;s own page. <a href="/ai-updates/feed.xml">Follow (RSS)</a></p>'
             f'<div class="wc-chips" style="margin:.8rem 0">{chips}</div>{items}')
-    url = f"{BASE}/ai-updates" + (f"?b={want}" if want else "")
+    url = BASE + link()
     data = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "AI updates: what's changed in AI builders",
             "url": url, "publisher": {"@type": "Organization", "name": "Verilay", "url": BASE},
             "hasPart": [{"@type": "Article", "headline": str(r.get("title") or ""), "url": f'{BASE}/ai-updates/{r["slug"]}'} for r in shown[:50]]}
@@ -454,13 +505,44 @@ def api_drafts():
     body = request.get_json(silent=True) or {}
     entries = body.get("entries") if isinstance(body.get("entries"), list) else [body]
     result = {"added": 0, "exists": 0, "invalid": 0}
+    new = []
     for entry in entries[:10]:
         try:
-            result[add_draft(entry)] += 1
+            got = add_draft(entry)
+            result[got] += 1
+            if got == "added":
+                new.append(normalise(entry))
         except Exception as e:
             print(f"[whats-changed] draft not stored: {type(e).__name__}", flush=True)
             result["invalid"] += 1
+    if new:
+        _email_new_drafts(new)
     return jsonify(result)
+
+
+def draft_email(new):
+    """(subject, lines) for the admin email about new drafts (14 Dec, Moses: "notification via email")."""
+    urgent = [e for e in new if e.get("label") == "urgent"]
+    alerts = [e for e in new if e.get("label") in ("alert", "urgent")]
+    n = len(new)
+    subject = (f"URGENT security alert waiting: {urgent[0]['title'][:70]}" if urgent else
+               f"AI updates: {n} new draft{'s' if n != 1 else ''} waiting" + (f" ({len(alerts)} security alert{'s' if len(alerts) != 1 else ''})" if alerts else ""))
+    mark = {"urgent": "URGENT security alert", "alert": "Security alert", "check": "Check this", "know": "Good to know"}
+    lines = [f"{mark.get(e.get('label'), 'Update')}: {e.get('title')}" for e in new]
+    lines += ["", "Review, then Publish, Edit or Skip: https://verilay.dev/admin/whats-changed",
+              "Nothing is public until you publish it."]
+    return subject, lines
+
+
+def _email_new_drafts(new):
+    alert = _deps.get("alert")
+    if not alert:
+        return
+    subject, lines = draft_email(new)
+    try:
+        threading.Thread(target=alert, args=(subject, lines), daemon=True).start()
+    except Exception as e:
+        print(f"[whats-changed] draft email not sent: {type(e).__name__}", flush=True)
 
 
 # ── admin: Publish / Edit / Skip ───────────────────────────────────────────────────────────────────────────────────────
@@ -589,7 +671,7 @@ def admin_edit(entry_id):
     form = ('<form method="post">'
             + field("title", f"Headline (up to {LIMITS['title']} characters)", r.get("title"), LIMITS["title"])
             + field("builders", "Builders (keys, comma: " + ", ".join(k for k, _ in BUILDERS) + ")", r.get("builders"), 200)
-            + field("label", "check (something to do) or know (good to know)", r.get("label"), 10)
+            + field("label", "check (something to do), know (good to know), alert (security alert) or urgent (being exploited now)", r.get("label"), 10)
             + field("minutes", "Minutes it takes (for check)", r.get("minutes"), 3)
             + field("changed", "One-line summary (list page and feed)", r.get("changed"), LIMITS["changed"], True)
             + field("quote", f"From the source: an exact short quote, 1-2 sentences (up to {LIMITS['quote']} characters)", r.get("quote"), LIMITS["quote"], True)

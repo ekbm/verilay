@@ -938,7 +938,7 @@ try:   # "Which tool did you build this with?" one-tap answer (7 Dec 2026)
 except Exception as _bq_err:
     print(f"⚠️  Builder question failed to register: {_bq_err}", flush=True)
 try:   # "What's changed in AI builders" (7 Dec 2026): pages, feed, admin approvals; entries live in Supabase
-    import verilay_whats_changed as _wc; _wc.init(app, sb=_sb if _HAS_SUPABASE else None, is_admin=lambda: _request_is_admin(), page=paywall._page if _HAS_PAYWALL else None); import verilay_mcp as _mcp; _mcp.init(app, sb=_sb if _HAS_SUPABASE else None, is_admin=lambda: _request_is_admin(), page=paywall._page if _HAS_PAYWALL else None, alert=notify.send_admin_alert)   # /mcp (11 Dec)
+    import verilay_whats_changed as _wc; _wc.init(app, sb=_sb if _HAS_SUPABASE else None, is_admin=lambda: _request_is_admin(), page=paywall._page if _HAS_PAYWALL else None, alert=notify.send_admin_alert); import verilay_mcp as _mcp; _mcp.init(app, sb=_sb if _HAS_SUPABASE else None, is_admin=lambda: _request_is_admin(), page=paywall._page if _HAS_PAYWALL else None, alert=notify.send_admin_alert)   # /mcp (11 Dec)
 except Exception as _wc_err:
     print(f"⚠️  What's changed failed to register: {_wc_err}", flush=True)
 
