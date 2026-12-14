@@ -14,7 +14,7 @@ part that lives in Verilay:
 - POST /api/mcp/link: lets the MCP service check a link (and how many scans are left) WITHOUT using a scan.
 - The request form asks which optional extras people would want; the admin page counts them.
 
-The pages answer Not found to everyone but the admin until VERILAY_MCP_ON=1. Links (which only exist once the admin
+The info page and request form open to anyone with the link (not indexed); VERILAY_MCP_ON=1 lists them publicly. Links (which only exist once the admin
 approves a request) work whenever VERILAY_MCP_KEY (24+ random characters, the same value in both services) is set, so the
 admin can test before the pages go public. Nothing here changes how a scan reads code or grades it.
 """
@@ -298,7 +298,9 @@ def _render(title, body, robots="index,follow", desc=DESCRIPTION):
 
 
 def _visible():
-    return enabled() or _deps["is_admin"]()
+    """The info page and request form open to anyone with the link (14 Dec, Moses: mcp.verilay.dev looked offline and
+    nobody could ask). Every request is still approved by hand. VERILAY_MCP_ON=1 later only LISTS it (Google, sitemap)."""
+    return True
 
 
 def how_it_works_html():
@@ -493,8 +495,8 @@ def _admin_html(new_link=""):
         people = '<p class="note">No one yet. Invite a tester above.</p>'
     chips = "".join('<span class="ma-chip">' + _e(lbl.split(":")[0].split(" (")[0]) + '<b>' + str(counts[k]) + '</b></span>'
                     for k, lbl in ADDONS)
-    state = ('<span class="ma-pill ma-on">Live for everyone</span>' if enabled()
-             else '<span class="ma-pill ma-off">Hidden: only you see the pages</span>')
+    state = ('<span class="ma-pill ma-on">Listed publicly</span>' if enabled()
+             else '<span class="ma-pill ma-off">Open by link, not listed on Google</span>')
     opts = "".join('<option value="' + k + '">' + _e(lbl) + '</option>' for k, lbl in BUILDERS)
     terms = "".join("<li>" + _e(t) + "</li>" for t in TERMS)
     invite = ('<form method="post" action="/admin/mcp/invite" class="card" style="margin:0 0 1rem">'
