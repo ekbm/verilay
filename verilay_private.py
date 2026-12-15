@@ -31,6 +31,7 @@ from urllib.parse import quote
 from flask import Blueprint, jsonify, redirect, request, session, make_response
 
 import verilay_ghapp as gh
+import verilay_private_deep as pdeep
 import verilay_report_expiry as _expiry
 from verilay_checklist import _CSS, _LOGO
 
@@ -65,18 +66,19 @@ def _signed_in():
         return False
 
 
-def _signin_page():
+def _signin_page(deep=False):
     """Step 1 for a visitor who is not signed in: one short box. The link brings them back to /github/connect."""
     lim = gh.limits()
+    beta_line = "" if deep else (f'<li>Free beta: {lim["per_account_day"]} private scan{"" if lim["per_account_day"] == 1 else "s"} a day.</li>')
     body = (
         '<p style="font-size:15px">We email you a sign-in link. No password.</p>'
         '<ul style="margin:0 0 .75rem 1.2rem;font-size:14px;color:#4a4846;line-height:1.65">'
         '<li><strong>Your report stays private to your account.</strong> Open it on any device; nobody else can.</li>'
         '<li>Verilay reads your code once, then removes its own access. We keep the report, never your code.</li>'
-        f'<li>Free beta: {lim["per_account_day"]} private scan{"" if lim["per_account_day"] == 1 else "s"} a day.</li></ul>'
+        f'{beta_line}</ul>'
         '<form method="post" action="/login" style="background:#fff;border:0.5px solid #e8e6e0;border-radius:12px;padding:1rem 1.15rem" '
         'onsubmit="var b=this.querySelector(\'button[type=submit]\');if(b){b.disabled=true;b.textContent=\'Sending... this can take up to a minute\';}">'
-        '<input type="hidden" name="next" value="/github/connect">'
+        f'<input type="hidden" name="next" value="/github/connect{"?for=deep" if deep else ""}">'
         '<label for="email" style="display:block;font-size:14px;font-weight:600;margin-bottom:.35rem">Your email</label>'
         '<input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com" '
         'style="width:100%;box-sizing:border-box;border:0.5px solid #d3d1c7;border-radius:8px;padding:10px 12px;font-size:15px;font-family:inherit">'
@@ -92,7 +94,17 @@ def _signin_page():
 
 # ── who may use it ──────────────────────────────────────────────────────────
 
+def _for_deep():
+    """True while this browser is connecting a repository for a paid deep scan (item 91), and that is switched on for it."""
+    try:
+        return session.get("gh_for") == "deep" and pdeep.allowed(_deps["is_admin"]())
+    except Exception:
+        return False
+
+
 def allowed_now():
+    if _for_deep():
+        return True
     m = gh.mode()
     if m == "off" or not gh.configured():
         return False
@@ -238,7 +250,7 @@ def status():
     return resp
 
 
-def _intro_page(csrf, error="", status=200):
+def _intro_page(csrf, error="", status=200, deep=False):
     """The page a visitor reads, and agrees to, BEFORE they are sent to GitHub. Every number comes from the real settings."""
     lim = gh.limits()
     days = _expiry.private_days()
@@ -261,12 +273,13 @@ def _intro_page(csrf, error="", status=200):
         '<h2 style="font-size:16px;margin:1.25rem 0 .4rem">What Verilay keeps</h2>'
         '<ul style="margin:0 0 .75rem 1.2rem;font-size:14px;color:#4a4846;line-height:1.65">'
         f'<li>The <strong>report</strong> (findings, score, file names and a summary), private to your account and removed after {days} days. <strong>Never your code.</strong></li>'
-        f'<li>A daily count tied to a <strong>scrambled</strong> version of your GitHub account number, for about {COUNTER_KEEP_DAYS} days, to apply the daily limit.</li></ul>'
-        '<h2 style="font-size:16px;margin:1.25rem 0 .4rem">The limits</h2>'
-        '<ul style="margin:0 0 .75rem 1.2rem;font-size:14px;color:#4a4846;line-height:1.65">'
-        f'<li>This is a <strong>free beta</strong>: {lim["per_account_day"]} private scan{"" if lim["per_account_day"] == 1 else "s"} per GitHub account per day. It may change or stop at any time.</li>'
-        '<li>It is a <strong>first check</strong>, not a penetration test, and not a guarantee that an app is secure. It can miss things and can be wrong.</li></ul>'
-        '<h2 style="font-size:16px;margin:1.25rem 0 .4rem">Prefer not to connect?</h2>'
+        + ('</ul>' + pdeep.intro_html(days) if deep else
+           f'<li>A daily count tied to a <strong>scrambled</strong> version of your GitHub account number, for about {COUNTER_KEEP_DAYS} days, to apply the daily limit.</li></ul>'
+           '<h2 style="font-size:16px;margin:1.25rem 0 .4rem">The limits</h2>'
+           '<ul style="margin:0 0 .75rem 1.2rem;font-size:14px;color:#4a4846;line-height:1.65">'
+           f'<li>This is a <strong>free beta</strong>: {lim["per_account_day"]} private scan{"" if lim["per_account_day"] == 1 else "s"} per GitHub account per day. It may change or stop at any time.</li>'
+           '<li>It is a <strong>first check</strong>, not a penetration test, and not a guarantee that an app is secure. It can miss things and can be wrong.</li></ul>')
+        + '<h2 style="font-size:16px;margin:1.25rem 0 .4rem">Prefer not to connect?</h2>'
         '<p style="font-size:14px">You can <a href="/">upload a ZIP of your project instead</a>. Your code stays under your control until you upload it. '
         'If you do connect, you can also remove the Verilay app at any time in your GitHub settings.</p>'
         '<form method="post" action="/github/connect" style="margin-top:1.25rem;background:#fff;border:0.5px solid #e8e6e0;border-radius:12px;padding:1rem 1.15rem">'
@@ -278,20 +291,26 @@ def _intro_page(csrf, error="", status=200):
         'I own this repository, or I am allowed to share its code for analysis.</label>'
         '<button type="submit" id="go" class="cta-btn" style="border:0;cursor:pointer">Continue to GitHub</button>'
         '</form>')
-    return _page("Connect a private repository (beta)", body, status)
+    return _page("Connect a private repository for your deep scan" if deep else "Connect a private repository (beta)", body, status)
 
 
 @bp.route("/github/connect", methods=["GET", "POST"])
 @_safe
 def connect():
+    if request.method == "GET":
+        if request.args.get("for") == "deep" and pdeep.allowed(_deps["is_admin"]()):
+            session["gh_for"] = "deep"
+        else:
+            session.pop("gh_for", None)
     if not allowed_now():
         return _not_open()
+    deep = _for_deep()
     if not _signed_in():
-        return _signin_page()
+        return _signin_page(deep)
     if request.method == "GET":
         csrf = secrets.token_urlsafe(16)
         session["gh_csrf0"] = {"s": csrf, "t": time.time()}
-        return _intro_page(csrf)
+        return _intro_page(csrf, deep=deep)
     saved = session.pop("gh_csrf0", None)
     given = request.form.get("csrf", "")
     if not _fresh(saved, STATE_MAX_AGE) or not secrets.compare_digest(str(saved.get("s", "")), given):
@@ -299,7 +318,7 @@ def connect():
     if request.form.get("agree") != "yes" or request.form.get("allowed") != "yes":
         csrf = secrets.token_urlsafe(16)
         session["gh_csrf0"] = {"s": csrf, "t": time.time()}
-        return _intro_page(csrf, "Please tick both boxes to continue. Nothing is sent to GitHub until you do.", 400)
+        return _intro_page(csrf, "Please tick both boxes to continue. Nothing is sent to GitHub until you do.", 400, deep=deep)
     state = secrets.token_urlsafe(24)
     session["gh_state"] = {"s": state, "t": time.time()}
     try:
@@ -350,7 +369,8 @@ def choose():
         return _message("Please start again", "Your connection has expired. Please connect your repository again.", 400)
     try:
         repos = gh.list_repos(gh.installation_token(c["inst"]))
-        left = allowance(c["uh"])
+        deep = _for_deep()
+        left = None if deep else allowance(c["uh"])
     except gh.GhAppError as e:
         if e.detail:
             print(f"[private] choose failed: {e.detail}", flush=True)
@@ -361,9 +381,10 @@ def choose():
     session["gh_csrf"] = csrf
     lim = gh.limits()
     intro = ('<p>Pick <strong>one</strong> repository to check. Verilay has <strong>read-only</strong> access: it reads the code once, '
-             'then removes its own access to your GitHub account straight away. Nothing is changed in your repository.</p>'
-             f'<p style="font-size:13px;color:#6b6966">This is a free beta with limits: {lim["per_account_day"]} private scans per GitHub account per day. '
-             f'You have {escape(str(left["account_left"]))} left today.</p>')
+             'then removes its own access to your GitHub account straight away. Nothing is changed in your repository.</p>')
+    if not deep:
+        intro += (f'<p style="font-size:13px;color:#6b6966">This is a free beta with limits: {lim["per_account_day"]} private scans per GitHub account per day. '
+                  f'You have {escape(str(left["account_left"]))} left today.</p>')
     intro += (f'<p style="font-size:13px;color:#6b6966"><strong>What we keep:</strong> the report (findings, score and file names), private to your account '
               f'and removed after {_expiry.private_days()} days. Never your code. <a href="/privacy">Privacy policy</a></p>')
     if any(not r["private"] for r in repos):
@@ -399,6 +420,10 @@ def pick():
         repos = gh.list_repos(gh.installation_token(c["inst"]))
         if full not in {r["full_name"] for r in repos}:
             return _message("Choose a repository", "That repository isn't one you shared with Verilay.", 400)
+        if _for_deep():                      # a paid deep scan (item 91): no free-beta allowance; pay or start next
+            pdeep.remember_pick(session, full, c["inst"], c["uh"])
+            session.pop("gh_for", None)
+            return redirect("/deep-scan?private_repo=" + quote(full, safe="/") + "#start", 302)
         _check_allowance(c["uh"])
     except gh.GhAppError as e:
         return _message("Could not check that repository", _shown(e), 500)

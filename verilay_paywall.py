@@ -27,6 +27,7 @@ import verilay_billing as billing
 import verilay_prompts as _prompts
 import verilay_accounts as accounts
 import verilay_deepscan as deepscan
+import verilay_private_deep as pdeep
 import verilay_notify as notify
 import verilay_beehiiv as beehiiv
 
@@ -571,6 +572,7 @@ def deep_scan_landing():
   }})();
   </script>"""
     sample = _sample_report_html()
+    _repo_value, _repo_rule, _pv_line = pdeep.landing_bits(session, request.args.get("private_repo", ""), admin, _esc)   # item 91
     body = f"""
   {_DEEP_STYLE}
   {notice}
@@ -595,11 +597,12 @@ def deep_scan_landing():
     <form method="POST" action="/checkout">
       <label for="repo">Which app?</label>
       <input type="text" id="repo" name="repo" placeholder="github.com/you/your-app"
-             autocomplete="off" autocapitalize="none" spellcheck="false" required>
+             autocomplete="off" autocapitalize="none" spellcheck="false" required{_repo_value}>
       <p class="note" style="margin:.5rem 0 1rem">
-        A deep scan is tied to one repository, so we need its address. It must be
-        a public GitHub repo. Re-scans of this same app are included.
+        A deep scan is tied to one repository, so we need its address. {_repo_rule}
+        Re-scans of this same app are included.
       </p>
+      {_pv_line}
       {admin_line}
       <button class="btn" type="submit">{btn_label}</button>
     </form>
@@ -644,7 +647,10 @@ def checkout():
     if not _is_admin_user(user):
         _canon = billing.normalise_repo(repo)
         if _canon:
-            _err = _public_repo_error(_canon)
+            _pick = pdeep.pick_for(session, _canon)     # item 91: this browser's connected private repository
+            if _pick and entitlement_for_request(_canon):
+                return redirect(f"/deep/{_canon}", code=303)      # already bought: start it, never charge twice
+            _err = None if _pick else _public_repo_error(_canon)
             if _err:
                 return redirect(f"/deep-scan?err={_url_q(_err)}")
     try:
@@ -2200,9 +2206,7 @@ def deep_scan(owner, repo):
     scan's 25, checks every dependency against OSV.dev with full detail, and merges
     everything into one report. Runs for a few minutes — close this tab if you like,
     the scan keeps going and the report is saved to your account when it's done.</p>
-    <form method="POST" action="/deep/{_esc(owner)}/{_esc(repo)}/start">
-      <button class="btn" type="submit">Start the deep scan</button>
-    </form>
+    {pdeep.start_form_html(session, owner, repo, full, _is_admin_user(accounts.current_user()), _public_repo_error, _esc)}
   </div>
   <p class="note"><a href="/">Run the free analysis meanwhile</a></p>
 """
@@ -2226,9 +2230,14 @@ def deep_scan_start(owner, repo):
         return redirect(f"/deep-job/{existing['id']}?already_running=1")
 
     # A purchased scan only reads public repositories (the repo may have been made private since it was
-    # bought). The admin is exempt. Checked before anything is started or counted.
-    if not _is_admin_user(accounts.current_user()):
+    # bought), or (item 91) the private repository this browser connected for it. The admin is exempt. Checked before
+    # anything is started or counted.
+    _admin = _is_admin_user(accounts.current_user())
+    _pick = pdeep.pick_for(session, full, _admin)
+    if not _admin and not _pick:
         _err = _public_repo_error(full)
+        if _err and pdeep.allowed(False):
+            return _page("Deep scan", pdeep.refusal_html("Connect your repository", pdeep.NOT_CONNECTED, _esc), robots="noindex"), 403
         if _err:
             return _page("Deep scan", f'<h1>This repository cannot be scanned</h1><p>{_esc(_err)}</p>'
                          '<p><a class="btn btn-quiet" href="/account">Back to your account</a></p>', robots="noindex"), 403
@@ -2254,7 +2263,11 @@ def deep_scan_start(owner, repo):
             return _page("Deep scan", f'<h1>Busy right now</h1><p>{_esc(DEEP_BUSY_MESSAGE)}</p>'
                          f'<p><a class="btn" href="/deep/{_esc(owner)}/{_esc(repo)}">Try again</a></p>', robots="noindex"), 503
 
-    if _is_admin_user(accounts.current_user()):
+    if _pick:                              # item 91: a one-hour read-only key for this one repository, used once by the job
+        _msg = pdeep.open_access(session, full, _pick)
+        if _msg:
+            return _page("Deep scan", pdeep.refusal_html("Could not open your repository", _msg, _esc), robots="noindex"), 502
+    elif _admin:
         from verilay_repo_access import mark_owner_private
         mark_owner_private(full)           # the admin's own private apps may be read with the monitoring key, once
     # The country, for the admin's "Latest scans" (3 Nov 2026): the scan saves its report from a background thread with
@@ -2262,8 +2275,9 @@ def deep_scan_start(owner, repo):
     _cc = (request.headers.get("CF-IPCountry") or "").strip().upper()
     if user_id and re.fullmatch(r"[A-Z]{2}", _cc) and _cc != "XX":
         DEEP_SCAN_COUNTRY[str(user_id)] = _cc
-    job_id = deepscan.create_job(full, purchase_id, user_id)
-    deepscan.start_job(job_id, user_id)
+    with pdeep.access_released_on_error(full, _pick):     # never leave Verilay's access in place when no scan will read it
+        job_id = deepscan.create_job(full, purchase_id, user_id)
+        deepscan.start_job(job_id, user_id)
     return redirect(f"/deep-job/{job_id}")
 
 

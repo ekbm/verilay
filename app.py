@@ -59,6 +59,7 @@ import verilay_sitecheck as sitecheck
 import verilay_checklist as checklist
 import verilay_usage as usage
 import verilay_private as privatemod
+import verilay_private_deep as privatedeep    # item 91: the deep scan of a private repository
 from verilay_glance import render_glance_html, sample_preview_html
 import verilay_fonts as vl_fonts
 import verilay_fixtags as fixtags
@@ -371,7 +372,7 @@ def save_report_data(data, user_id=None):
             data["country"] = _cc
     if data.get("is_deep_scan") and not _deep_repo_is_public(data.get("repo")):
         data["owner_only"] = True     # see _deep_repo_is_public
-    return save_report_with_token(data, user_id)[0]
+    return save_report_with_token(privatedeep.mark_report(data), user_id)[0]   # a private read stays private
 
 
 def _report_row(report_id):
@@ -12974,6 +12975,8 @@ _deep_key = threading.local()
 
 def deep_fetch_all_files(owner, name, token):
     _deep_key.own = False
+    if (_pv := privatedeep.read(owner, name, fetch_all_files_tarball)) is not None:   # connected private repo: read once
+        return _pv
     try:
         return fetch_all_files_tarball(owner, name, token)
     except ValueError:
