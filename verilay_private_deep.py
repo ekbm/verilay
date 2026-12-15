@@ -160,13 +160,6 @@ def connect_link():
     return "/github/connect?for=deep"
 
 
-def landing_note():
-    """The line under the deep-scan form, when the switch is on for this visitor."""
-    return ('<p class="note" style="margin:.25rem 0 1rem"><strong>Private repository?</strong> '
-            f'<a href="{connect_link()}">Connect it with GitHub</a> first (read-only, one repository). Verilay reads it once '
-            'for each scan, then removes its own access. The report is private to your account.</p>')
-
-
 def intro_html(private_days):
     """The 'limits' part of the connect page, for a deep scan instead of the free beta."""
     return ('<h2 style="font-size:16px;margin:1.25rem 0 .4rem">For your deep scan</h2>'
@@ -204,15 +197,46 @@ class access_released_on_error:
         return False
 
 
+_TAB = ('border:0.5px solid #AFA9EC;border-radius:10px;padding:.55rem .9rem;font:inherit;font-size:14px;font-weight:600;'
+        'cursor:pointer;flex:1;background:#fff;color:#3C3489')
+
+
+def _choice_html():
+    """Two clear choices at the top of the deep-scan form, like the free scan's tabs (Moses, 15 Dec 2026).
+    'Private' hides the address box and the pay button and shows a Connect GitHub button instead. Without script the
+    choices stay below the form and the Connect button still works."""
+    return (
+        '<div id="dp-choice" role="tablist" aria-label="Which kind of repository?" style="display:flex;gap:8px;margin:0 0 1rem">'
+        f'<button type="button" role="tab" data-k="pub" aria-selected="true" style="{_TAB}">Public GitHub repo</button>'
+        f'<button type="button" role="tab" data-k="priv" aria-selected="false" style="{_TAB}">Private GitHub repo</button></div>'
+        '<div id="dp-priv" style="display:none">'
+        '<p style="font-size:14px;margin:0 0 .6rem">Connect your private repository with GitHub first: <strong>read-only, one '
+        'repository</strong>. You sign in with your email, choose the repository on GitHub, then come back here to pay.</p>'
+        '<ul style="margin:0 0 1rem 1.2rem;font-size:13.5px;color:#4a4846;line-height:1.6">'
+        '<li>Verilay reads your code once for each scan, then removes its own access.</li>'
+        '<li>The report is private to your account. We keep the report, never your code.</li></ul>'
+        f'<a class="btn" href="{connect_link()}">Connect GitHub</a></div>'
+        '<script>(function(){var f=document.querySelector(\'form[action="/checkout"]\'),t=document.getElementById("dp-choice"),'
+        'pv=document.getElementById("dp-priv");if(!f||!t||!pv)return;f.insertBefore(t,f.firstChild);f.insertBefore(pv,t.nextSibling);'
+        'function show(k){var hide=[f.querySelector("label[for=repo]"),f.querySelector("#repo"),f.querySelector("p.note"),f.querySelector("button[type=submit]")];'
+        't.querySelectorAll("button").forEach(function(b){var on=b.getAttribute("data-k")===k;'
+        'b.setAttribute("aria-selected",on?"true":"false");b.style.background=on?"#534AB7":"#fff";b.style.color=on?"#fff":"#3C3489";});'
+        'pv.style.display=k==="priv"?"block":"none";hide.forEach(function(e){if(e)e.style.display=k==="priv"?"none":"";});}'
+        't.addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(b)show(b.getAttribute("data-k"));});'
+        'function go(){show(location.hash==="#private"?"priv":"pub");}'
+        'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();</script>')
+
+
 def landing_bits(session, private_repo, is_admin, esc):
-    """(input value attribute, the repository rule, the note line) for the deep-scan form."""
+    """(input value attribute, the repository rule, the extra html) for the deep-scan form."""
     repo = str(private_repo or "")[:200]
     if repo and pick_for(session, repo, is_admin):
-        return (f' value="{esc(repo)}"', "Your private repository is connected below.",
+        return (f' value="{esc(repo)}" readonly', "Your private repository is connected.",
                 f'<p class="note" style="margin:.25rem 0 1rem;color:#3C3489"><strong>Connected: {esc(repo)}</strong> (private, '
-                'read-only). Verilay reads it once when you start the scan, then removes its own access.</p>')
+                'read-only). Verilay reads it once when you start the scan, then removes its own access. '
+                '<a href="/deep-scan#start">Use a public repo instead</a></p>')
     if allowed(is_admin):
-        return "", "It must be a public GitHub repo, or a private one you connect with GitHub.", landing_note()
+        return "", "It must be a public GitHub repo.", _choice_html()
     return "", "It must be a public GitHub repo.", ""
 
 
