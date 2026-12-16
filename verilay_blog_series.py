@@ -44,6 +44,16 @@ SERIES = [
     },
 ]
 
+# One-line teasers for parts not out yet (16 Dec 2026, Moses: curiosity, from what was learned building Verilay).
+# Working titles: each post gets its own Google title from real searches when it is written.
+TEASERS = {
+    "it-works-vs-its-done": "My app worked perfectly on my laptop. Five of its tests didn't on a clean computer. What \u201cdone\u201d really means.",
+    "who-checks-what-ai-built-apps": "Your builder checks some things, your database others, you the rest. Problems hide in the gaps between them.",
+    "when-a-human-engineer-is-worth-it": "Building like an engineer takes you far. But payments, personal data and a growing user base are where a person's eyes are worth paying for.",
+    "choosing-an-ai-app-builder": "What I compare beyond the first demo.",
+    "day-30-after-your-ai-app-launches": "Your app is live. The check-ups that keep it safe, and stop wasted credits.",
+}
+
 _e = lambda s: _html.escape(s, quote=True)
 
 
@@ -62,6 +72,15 @@ def series_for(slug):
 
 def _coming(date):
     return "coming " + date if date else "planned"
+
+
+def _cap(text):
+    return text[:1].upper() + text[1:]
+
+
+def _teaser(slug, size="12.5px"):
+    t = TEASERS.get(slug)
+    return ('<div style="font-size:' + size + ';color:#6b6966;line-height:1.5;font-weight:400">' + _e(t) + '</div>') if t else ""
 
 
 def cards_html(posts):
@@ -104,8 +123,9 @@ def box_html(slug, posts):
         elif pslug in live:
             rows.append('<li><span style="color:' + s["accent"] + '">&#10003;</span> <a href="/blog/' + pslug + '" style="color:' + s["accent"] + '">'
                         + str(i + 1) + '. ' + _e(title) + '</a></li>')
-        elif date:
-            rows.append('<li style="color:#9a9893">' + str(i + 1) + '. ' + _e(title) + ' &middot; ' + _coming(date) + '</li>')
+        elif date or pslug in TEASERS:
+            rows.append('<li style="color:#9a9893;line-height:1.5;margin:.3rem 0">' + str(i + 1) + '. ' + _e(title) + ' &middot; ' + _coming(date)
+                        + _teaser(pslug) + '</li>')
         else:
             hidden += 1
     if hidden:
@@ -138,6 +158,7 @@ def nav_html(slug, posts):
         else:
             right = ('<div style="' + cell + ';text-align:right"><div style="font-size:12px;color:#9a9893">Next part &rarr;</div>'
                      '<div style="font-weight:600;font-size:14px;margin-top:2px">' + _e(title) + '</div>'
-                     '<div style="font-size:12px;color:#9a9893;margin-top:2px">' + ("C" + _coming(date)[1:]) + '</div></div>')
+                     + _teaser(pslug) +
+                     '<div style="font-size:12px;color:#9a9893;margin-top:4px">' + _cap(_coming(date)) + '</div></div>')
     return ('<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:2rem 0">'
             + left + right + '</div>')
