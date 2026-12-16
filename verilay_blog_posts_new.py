@@ -11,6 +11,89 @@ _A = 'style="color:#534AB7" rel="noopener"'
 
 POSTS = [
     {
+        "slug": "why-ai-builders-leave-the-database-open",
+        "title": "Supabase RLS Explained: Is Your Database Open?",
+        "seo_title": "Supabase RLS Explained: Is Your Database Open?",
+        "date": "December 16, 2026",
+        "category": "Guide",
+        "excerpt": "Supabase RLS explained in plain English: why AI-built apps leave the database open, what 'RLS disabled in public' means, and how to check your app for free.",
+        "medium_url": None,
+        "read_time": "7 min read",
+        "featured": False,
+        "body": f"""
+<p><em>Building AI Apps Like an Engineer, part 5: the open database. Why AI-built apps so often leave their database readable by anyone, what "row level security" really means, and how to check yours in five minutes.</em></p>
+<p>In the earlier parts of this series, our example was a food delivery app: customers order food, we store their names, addresses, phone numbers and order history, and each restaurant sees only its own orders.</p>
+<p>That last sentence, "each restaurant sees only its own orders", sounds obvious. But in many AI-built apps it isn't true. And the reason is one setting most people have never heard of.</p>
+<h2>Why your app's key is in the page (and that's normal)</h2>
+<p>Apps built with Lovable, Bolt and many others use <strong>Supabase</strong> as their database. Your app talks to Supabase directly from the visitor's browser, and to do that it needs a key. That key, the <strong>public key</strong> (Supabase calls it the anon or publishable key), sits inside your app's code, where anyone can see it.</p>
+<p>That's by design. The key isn't the lock. It's more like the shop's front door: everyone can walk in. <strong>What stops strangers reaching the stockroom is a different thing: the database's own rules.</strong></p>
+<h2>What row level security (RLS) means, in plain English</h2>
+<p><strong>Row level security</strong> is a set of rules that sit inside the database and decide, row by row, who can see or change what. For our app:</p>
+<ul>
+<li>A customer can see <strong>their own</strong> orders, not anyone else's.</li>
+<li>A restaurant can see the orders <strong>for that restaurant</strong>.</li>
+<li>Someone who isn't signed in can see <strong>no orders at all</strong>.</li>
+</ul>
+<p>With RLS <strong>on</strong> and good rules in place, it doesn't matter that the key is public. The database checks every request against the rules.</p>
+<p>With RLS <strong>off</strong>, there are no rules. Anyone who has the public key (that's anyone who opens your app) can ask the database directly for everything.</p>
+<h2>The same request, two different answers</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:1rem 0 .5rem">
+<div style="background:#fff;border:1.5px solid #F7C1C1;border-radius:12px;padding:1rem 1.1rem">
+<div style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:.6rem"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A32D2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>No database rules (RLS off)</div>
+<p style="margin:0 0 .5rem;font-size:14px">1. Someone opens your app. The public key is in the page, by design.</p>
+<p style="margin:0 0 .7rem;font-size:14px">2. They skip your app and ask the database directly: "give me all orders".</p>
+<p style="margin:0;padding:.6rem .7rem;border-radius:8px;background:#FCEBEB;color:#A32D2D;font-weight:700;font-size:14px">Every customer's name, address and orders come back.</p>
+</div>
+<div style="background:#fff;border:1.5px solid #9FE1CB;border-radius:12px;padding:1rem 1.1rem">
+<div style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:.6rem"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#085041" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Database rules on (RLS on)</div>
+<p style="margin:0 0 .5rem;font-size:14px">1. Someone opens your app. The public key is in the page, by design.</p>
+<p style="margin:0 0 .7rem;font-size:14px">2. They skip your app and ask the database directly: "give me all orders".</p>
+<p style="margin:0;padding:.6rem .7rem;border-radius:8px;background:#E1F5EE;color:#085041;font-weight:700;font-size:14px">Only their own orders come back. Signed out: nothing.</p>
+</div>
+</div>
+<p class="note" style="font-size:13px;color:#6b6966">Simplified illustration. In Supabase this is called row level security; other databases have similar rules. <a href="#check-your-app">How to check yours</a>.</p>
+<p>The scary part: <strong>your app still looks completely normal.</strong> Your pages only show each customer their own orders, because your app's code filters them. But the database itself will hand everything to anyone who asks it directly.</p>
+<h2>Does this really happen? Yes, though less than it used to</h2>
+<p>It's not just theory. In 2025, a security researcher found that apps built with a popular AI builder were letting strangers read or change database tables because of missing or weak rules; it was recorded as an official, critical vulnerability (<a href="https://nvd.nist.gov/vuln/detail/CVE-2025-48757" target="_blank" {_A}>CVE-2025-48757</a>, covering versions up to April 2025). Independent researchers have reported similar open tables in other AI-built apps since.</p>
+<p>To be fair to the builders, they've responded. As of December 2026, according to their own documentation:</p>
+<ul>
+<li><strong>Lovable</strong> has a built-in Security view whose basic scan checks row level security rules, and it can automatically fix common rule problems while it builds. Its docs also note that a clean result isn't a guarantee. (<a href="https://docs.lovable.dev/features/security" target="_blank" {_A}>Lovable docs</a>)</li>
+<li><strong>Bolt</strong> has a Security Audit that flags missing row level security and overly open rules, with an "Ask Bolt to fix" button. (<a href="https://support.bolt.new/cloud/database/security" target="_blank" {_A}>Bolt docs</a>)</li>
+<li><strong>Supabase</strong> shows a Security Advisor warning, and in 2026 stopped making new tables reachable automatically (more on that below).</li>
+</ul>
+<p>Builders change these features often, so check your own builder's settings.</p>
+<h2>Why databases still end up open</h2>
+<p>Even with those checks, open databases still happen. From what I've seen while building Verilay, it's usually one of these:</p>
+<ol>
+<li><strong>The app was built before these checks existed,</strong> and nobody has looked since.</li>
+<li><strong>The warning was there but never acted on,</strong> or the scan was never run.</li>
+<li><strong>The AI opened things up to make something work.</strong> A page fails because the database refuses a request, so the rule gets loosened. The error disappears; so does the protection.</li>
+<li><strong>A rule exists, but it's too wide,</strong> for example "anyone can read" on a table with personal details. A simple "is row level security on?" check passes, but the data is still exposed. This is the one checks most easily miss.</li>
+<li><strong>The full-access key is in the page.</strong> Supabase has a second key, the <strong>service role key</strong>, which skips every row level security rule. It belongs only on a server. If it ends up in your app's browser code, anyone can copy it, and your rules no longer matter at all.</li>
+</ol>
+<p>None of this shows up when you click around your own app. Everything works. That's exactly why it's easy to miss.</p>
+<h2>"RLS disabled in public": what that warning means</h2>
+<p>If you open your Supabase project, you may have seen this in <strong>Advisors &rarr; Security</strong>: <em>"RLS disabled in public"</em>.</p>
+<p>It means a table in your database's main ("public") area has no row level security. Supabase treats this as an <strong>error</strong>, its highest level, and its own explanation is blunt: <em>"Publicly exposing full CRUD to the internet is a critically unsafe configuration."</em> (<a href="https://supabase.github.io/splinter/0013_rls_disabled_in_public" target="_blank" {_A}>Supabase linter</a>) "CRUD" means create, read, update and delete: anyone could read, change or delete those rows.</p>
+<p><strong>Don't silence it the quick way.</strong> Adding a rule that lets everyone in (in Supabase, a policy using <code>true</code>) makes the warning go away but leaves the door open. Supabase's linter flags that separately as an overly permissive policy.</p>
+<h2>Something changed in 2026</h2>
+<p>Supabase has been tightening the defaults. According to its own changelog (28 April 2026), new tables are <strong>no longer automatically reachable</strong> through its API: the change became the default for new projects from 30 May 2026 and was scheduled for all existing projects from 30 October 2026. Supabase also notes that tables that already existed keep their current access. (<a href="https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically" target="_blank" {_A}>Supabase changelog</a>)</p>
+<p>So newer apps are safer by default, but <strong>apps built before that, and tables an AI deliberately opened up, can still be wide open.</strong> Builders and platforms change these things often, so check your own project rather than relying on a default.</p>
+<h2 id="check-your-app">How to check your app (about 5 minutes)</h2>
+<ol>
+<li><strong>Open Supabase &rarr; Advisors &rarr; Security.</strong> Any "RLS disabled in public" error? Write down the table names.</li>
+<li><strong>Open Table Editor</strong> and look at each table that holds personal data (users, profiles, orders, addresses, messages). Is RLS shown as enabled?</li>
+<li><strong>For each table, ask: who should see these rows?</strong> Only the owner? Only staff? Nobody signed out? If a rule says "everyone", ask why.</li>
+<li><strong>Ask your AI builder for a plain-English review,</strong> for example: <em>"List every database table, whether RLS is on, and in one sentence who each rule lets read and change the rows. Don't change anything yet."</em></li>
+<li><strong>Or run a free check:</strong> Verilay reads your app's code and database rules and flags open tables in plain English, with no sign-up. Paste your GitHub link at <a href="https://verilay.dev">verilay.dev</a>.</li>
+</ol>
+<p><strong>If something is open:</strong> fix one table at a time. Turn RLS on, add a rule that matches who should see the rows, then test that your app still works, signed in and signed out.</p>
+<h2>The engineering lesson</h2>
+<p>Engineers call this <strong>"never trust the browser."</strong> Anything that runs in the visitor's browser (your app's pages, buttons and filters) can be skipped. The real protection has to live on the server side: here, in the database's own rules. <strong>If the database would hand the data to a stranger who asks directly, the app isn't safe, however it looks.</strong></p>
+<p><em>Next in the series: "It works" vs "it's done". Earlier parts: <a href="/blog/building-ai-apps-like-an-engineer-start-here">Start here</a>, <a href="/blog/plain-english-glossary-for-ai-app-builders">the plain-English glossary</a> and <a href="/blog/ai-builder-rules-file">the rules file</a>.</em></p>
+""",
+    },
+    {
         "slug": "free-security-check-as-you-build",
         "title": "Is Your App Safe? Free Security Check As You Build",
         "seo_title": "Is Your App Safe? Free Security Check As You Build",
