@@ -6144,7 +6144,8 @@ import verilay_blog_posts_new as _blognew; BLOG_POSTS = _blognew.POSTS + [   # n
 <p>In my first post in this series, I admitted I'd spent months nodding along to words I didn't understand. Frontend. Deploy. Row-level security.</p>
 <p>This is the list I wish I'd had. Every term is explained with the same food delivery app from <a href="/blog/building-ai-apps-like-an-engineer-start-here">Start Here</a>, and where it helps, there's a question you can ask your AI builder about your own app.</p>
 <p>It's not complete. It will grow with every post in the series.</p>
-<h2>What an app is made of</h2>
+<h2>The parts of an app</h2>
+<p>The short definitions. For a walk-through of how the parts fit together, see <a href="/blog/building-ai-apps-like-an-engineer-start-here">Start here</a>.</p>
 <p><strong>Frontend.</strong> The part you see and tap: menus, photos, the "Place order" button. It runs on your phone or in your browser. Anything in the frontend, a curious person can look inside and change.</p>
 <p><strong>Backend (or server).</strong> The company's own computers, where the real decisions happen: is this person signed in, is the price right, did the payment go through. Customers can't reach in and change it.</p>
 <p><strong>Database.</strong> Everything the app remembers: accounts, addresses, past orders. Only the backend should be able to read or change it.</p>
@@ -6470,93 +6471,33 @@ Also check the whole app for the same kind of problem, and list every place you 
         "category": "Story",
         "excerpt": "I'm learning how engineers build software, then checking whether AI app builders follow the same path, and which guardrails make them.",
         "medium_url": None,
-        "read_time": "6 min read",
+        "read_time": "3 min read",
         "featured": False,
         "body": """
-<p><em>An introduction to a new series. I&rsquo;m learning the process software engineers follow, checking whether AI builders follow it too, and testing which guardrails make them.</em></p>
+<p><em>An introduction to a series. I&rsquo;m learning the process software engineers follow, checking whether AI builders follow it too, and testing which guardrails make them. Updated 19 December 2026: trimmed, now that the series is under way.</em></p>
 
 <p>Two sentences come up almost every time AI-built apps are mentioned.</p>
 <p>From developers, IT teams and investors: <strong>&ldquo;AI-built apps are half-built. Messy, insecure, not real software.&rdquo;</strong></p>
 <p>From almost everyone else: <strong>&ldquo;I don&rsquo;t understand any of this. Everyone&rsquo;s talking about vibe coding and I feel left behind.&rdquo;</strong></p>
-<p>I&rsquo;ve heard both. I&rsquo;ve felt the second one myself. So I&rsquo;ve decided to find out for myself whether the first one is true, and whether it has to be.</p>
+<p>I&rsquo;ve heard both. I&rsquo;ve felt the second one myself. So I decided to find out whether the first one is true, and whether it has to be.</p>
 
-<h2>The question I&rsquo;m trying to answer</h2>
+<h2>The question</h2>
 <p><strong>If I learn how a software engineer builds an app properly, can I get an AI builder to build it that way too?</strong></p>
-<p>Not &ldquo;can AI write code&rdquo;. It clearly can. The real question is whether it follows the same <em>path</em> an engineer follows: the planning, the checks, the testing, the care after launch. And if it doesn&rsquo;t, what guardrails make it?</p>
-<p>That&rsquo;s what this series is: my notes as I learn the path, check the AI against it, and test what works.</p>
+<p>Not &ldquo;can AI write code&rdquo;. It clearly can. The question is whether it follows the same <em>path</em> an engineer follows: the planning, the checks, the testing, the care after launch. And if it doesn&rsquo;t, what guardrails make it?</p>
 
-<h2>Why the question matters</h2>
-<p>Building an app has never been easier. Lovable, Replit, Bolt, Cursor and others turn an idea into a working app in an afternoon. They&rsquo;re also growing fast, adding hosting, databases, logins, payments and even their own security checks.</p>
-<p>But the worries aren&rsquo;t made up. In May, a security firm called RedAccess reported finding about 380,000 publicly reachable apps built on Lovable, Base44, Netlify and Replit. Around 5,000 of them exposed sensitive information, including business records and personal details. (<a href="https://www.axios.com/2026/05/07/loveable-replit-vibe-coding-privacy" target="_blank" rel="noopener">Axios</a>, <a href="https://securityboulevard.com/2026/05/thousands-of-vibe-coded-apps-exposing-corporate-personal-data-redaccess/" target="_blank" rel="noopener">Security Boulevard</a>)</p>
-<p>What struck me most: <strong>nobody hacked those apps.</strong> Most were simply left open, public when they should have been private. That isn&rsquo;t a clever attack. It&rsquo;s a step in the process that never happened.</p>
-<p>Which made me wonder how many other steps get skipped.</p>
+<h2>Why it matters</h2>
+<p>In May 2026, a security firm called RedAccess reported finding about 380,000 publicly reachable apps built on Lovable, Base44, Netlify and Replit. Around 5,000 of them exposed sensitive information, including business records and personal details. (<a href="https://www.axios.com/2026/05/07/loveable-replit-vibe-coding-privacy" target="_blank" rel="noopener">Axios</a>, <a href="https://securityboulevard.com/2026/05/thousands-of-vibe-coded-apps-exposing-corporate-personal-data-redaccess/" target="_blank" rel="noopener">Security Boulevard</a>)</p>
+<p>What struck me most: <strong>nobody hacked those apps.</strong> Most were simply left open, public when they should have been private. That isn&rsquo;t a clever attack. It&rsquo;s a step in the process that never happened. Which made me wonder how many other steps get skipped.</p>
 
-<h2>What I&rsquo;ve learned so far: the path</h2>
-<p>The first thing I learned is that engineers don&rsquo;t just write code. They follow a process, and writing code is only one stage of it. Here&rsquo;s the path as I understand it so far:</p>
-<ul>
-<li><strong>Rules:</strong> agree how the work will be done before it starts.</li>
-<li><strong>Requirements:</strong> who it&rsquo;s for, what data it holds, what it won&rsquo;t do yet.</li>
-<li><strong>Architecture:</strong> which parts run on the user&rsquo;s screen and which run on a server you control. (This is where most leaks seem to start.)</li>
-<li><strong>Build:</strong> keep secrets secret, check permissions in the right place, make small changes.</li>
-<li><strong>Test:</strong> prove it works, including when things go wrong or someone tries what they shouldn&rsquo;t.</li>
-<li><strong>Release:</strong> go live in a way you can undo.</li>
-<li><strong>Operate:</strong> know when something breaks, before your users tell you.</li>
-<li><strong>Maintain:</strong> keep it healthy, because an app that&rsquo;s safe in January can be unsafe in June without you changing a thing.</li>
-</ul>
-<p>And at every stage, engineers ask three questions:</p>
-<ul>
-<li><strong>What could go wrong?</strong></li>
-<li><strong>How would I know if it did?</strong></li>
-<li><strong>How do I undo it?</strong></li>
-</ul>
+<h2>The path, in one breath</h2>
+<p>Engineers don&rsquo;t just write code. They agree rules, work out requirements, decide what runs where, build in small steps, test, release in a way they can undo, watch the app once it&rsquo;s live, and keep it healthy. At every stage they ask three questions: <strong>what could go wrong, how would I know, and how do I undo it?</strong> <a href="/blog/building-ai-apps-like-an-engineer-start-here">Start here</a> explains each step with one example app.</p>
 
-<h2>My hunch (to be tested)</h2>
-<p>Here&rsquo;s the honest part. My hunch is that AI builders are very good at one stage, writing the code, and quietly skip a lot of the others. Not because they can&rsquo;t do them, but because nobody asks them to.</p>
-<p>I&rsquo;ve seen small signs of it already. When I asked a builder to fix a security problem, it told me it was done. It was, inside the builder. But the fix hadn&rsquo;t reached GitHub, so as far as everything else could see, nothing had changed. &ldquo;Done&rdquo; and &ldquo;done properly&rdquo; weren&rsquo;t the same thing.</p>
-<p>If the hunch is right, the problem with AI-built apps isn&rsquo;t the AI. It&rsquo;s the missing half of the process. And that should be fixable by someone who learns the process, even without writing the code themselves.</p>
-<p>But a hunch isn&rsquo;t a finding. So I&rsquo;m going to check.</p>
+<h2>My hunch, and how I&rsquo;m checking it</h2>
+<p>My hunch is that AI builders are very good at one stage, writing the code, and quietly skip a lot of the others. Not because they can&rsquo;t do them, but because nobody asks them to. I saw a small sign early on: a builder told me a security fix was done. It was, inside the builder, but it hadn&rsquo;t reached GitHub, so as far as everything else could see, nothing had changed.</p>
+<p>A hunch isn&rsquo;t a finding, so for each stage I do four things: <strong>learn it</strong> in plain English, <strong>watch the AI</strong> on a normal request, <strong>add a guardrail</strong> if it skips the stage (a rules file, the right question at the right moment, an outside check, or a human), and <strong>check the guardrail held</strong> with evidence, not the AI&rsquo;s word. I report what I find, including when the AI does better than I expected and when a guardrail I liked doesn&rsquo;t work.</p>
 
-<h2>How I&rsquo;ll check</h2>
-<p>For each stage of the path, I&rsquo;ll do the same four things:</p>
-<ol>
-<li><strong>Learn it.</strong> What does an engineer actually do at this stage, and why? In plain English, with every term explained.</li>
-<li><strong>Watch the AI.</strong> Give an AI builder a normal request and see whether it does that stage on its own.</li>
-<li><strong>Add a guardrail.</strong> If it skips the stage, try a guardrail: a standing rule in the builder&rsquo;s instructions, a question to ask at the right moment, or an outside check.</li>
-<li><strong>Check the guardrail held.</strong> Not &ldquo;the AI said it did it&rdquo;, but evidence that it actually did.</li>
-</ol>
-<p>I&rsquo;ll report what I find, including when the AI does better than I expected, and when a guardrail I liked doesn&rsquo;t work.</p>
-
-<h2>The guardrails I&rsquo;m starting with</h2>
-<p>These are my starting ideas. Part of the point is finding out which ones work.</p>
-<ul>
-<li><strong>A rules file.</strong> Most builders let you give standing instructions that are read before every change. Lovable calls it Instructions (it was called Knowledge when I wrote this; updated 7 December 2026), Cursor has Rules, Claude Code reads a CLAUDE.md file. I want to know whether a good rules file can make an AI follow the engineer&rsquo;s path by default.</li>
-<li><strong>The right question at the right moment.</strong> For example, before building: &ldquo;What data does this app store, and what happens if it leaks?&rdquo; Or after a change: &ldquo;Show me the test that proves this works for the wrong user too.&rdquo;</li>
-<li><strong>An outside check.</strong> Something that looks at the result without trusting the builder&rsquo;s word. Some platforms now check their own work. Lovable, for example, runs a quick security scan every time you publish, and its own documentation says those scans don&rsquo;t replace a thorough security review (<a href="https://docs.lovable.dev/features/security" target="_blank" rel="noopener">Lovable docs</a>). That&rsquo;s where my own tool, Verilay, comes in: an independent second look at the code and the live site. I&rsquo;ll be clear about what it can and can&rsquo;t check, the same as any other tool.</li>
-<li><strong>A human, at the right moments.</strong> Engineers have their work reviewed by other engineers as normal practice. I want to find out when that second pair of human eyes matters most.</li>
-</ul>
-
-<h2>Who might find this useful</h2>
-<p><strong>If you&rsquo;ve never built anything</strong> and feel left out of the conversation: you&rsquo;re learning alongside me. Every term gets explained. No question is too basic.</p>
-<p><strong>If you&rsquo;ve built an app with AI</strong> and quietly wonder whether it&rsquo;s &ldquo;proper&rdquo;: you can run the same checks on your own app as I go.</p>
-<p><strong>If you&rsquo;re a developer, in IT, or an investor</strong> and you&rsquo;re sceptical: I&rsquo;d genuinely value you checking my work. If I&rsquo;ve misunderstood how engineers do something, tell me.</p>
-
-<h2>What&rsquo;s coming</h2>
-<p>Roughly in this order, though your questions may change it:</p>
-<ul>
-<li><strong><a href="/blog/building-ai-apps-like-an-engineer-start-here">Start here</a>:</strong> how software gets built, explained from the beginning</li>
-<li><strong>A plain-English glossary</strong>, growing with each post</li>
-<li><strong>The rules file:</strong> can one setting make an AI builder follow the engineer&rsquo;s path?</li>
-<li><strong>The open database:</strong> why it keeps happening, and what catches it</li>
-<li><strong>&ldquo;It works&rdquo; vs &ldquo;it&rsquo;s done&rdquo;:</strong> what proof should look like</li>
-<li><strong>Who checks what:</strong> AI code reviewers, security scanners, penetration testing and human engineers</li>
-<li><strong>When a human engineer is worth it</strong>, and why it&rsquo;s not about distrusting AI</li>
-<li><strong>Choosing an AI app builder:</strong> the questions that actually matter</li>
-<li><strong>Day 30:</strong> what happens after an app goes live</li>
-</ul>
-
-<h2>Tell me where to start</h2>
-<p>Which question would you most like answered first? Email me at <a href="mailto:moses@verilay.dev">moses@verilay.dev</a>.</p>
-<p>And if you feel left behind by all of this: so did I. That&rsquo;s why I&rsquo;m writing it down.</p>
+<h2>Who it&rsquo;s for</h2>
+<p>If you&rsquo;ve never built anything and feel left out, you&rsquo;re learning alongside me, and every term gets explained. If you&rsquo;ve built an app with AI and wonder whether it&rsquo;s &ldquo;proper&rdquo;, you can run the same checks on yours. And if you&rsquo;re a developer and sceptical, I&rsquo;d value you checking my work: tell me where I&rsquo;ve got it wrong at <a href="mailto:moses@verilay.dev">moses@verilay.dev</a>.</p>
 """,
     },
     {
@@ -6986,95 +6927,59 @@ Also check the whole app for the same kind of problem, and list every place you 
 """,
     },
     {
-        "slug": "more-accurate-dependency-scoring",
-        "title": "How I Made Verilay&rsquo;s Dependency Scoring More Accurate &mdash; By Asking a Different AI to Check My Work",
-        "date": "September 15, 2026",
-        "category": "Build",
-        "excerpt": "Verilay and a different AI tool checked the same app for dependency risks and didn&rsquo;t fully agree. Tracing the gap made the scoring meaningfully more precise for every app Verilay checks.",
-        "medium_url": None,
-        "read_time": "6 min read",
-        "featured": False,
-        "body": """
-<p>This week I tightened up one of the more important numbers Verilay shows you: how many of your app&rsquo;s dependencies actually put your users at risk. Here&rsquo;s the improvement, and the slightly unusual way I found it.</p>
-<p>I run Verilay on my own other apps as a matter of habit &mdash; it&rsquo;s the fastest way to catch something before a real user does. This time, on one of them, I also did something I don&rsquo;t normally bother with: I asked Lovable, the AI tool that app is actually built with, to run its own independent check on the exact same code.</p>
-<p>Two different tools, same repository, checking for the same thing. I wanted to see whether they&rsquo;d agree.</p>
-
-<h2>Where the two didn&rsquo;t line up</h2>
-<p>They mostly did &mdash; both picked out the same single library as the one that genuinely mattered for real visitors. Good sign.</p>
-<p>Where they diverged was in how loudly each one described everything else. Lovable was calm about it: most of the remaining flags were tools like <code>vite</code> and <code>vitest</code>, things that only run on my own computer while building the app, nowhere near anything a visitor could reach. Verilay&rsquo;s own count was treating all of it as equally urgent.</p>
-<p>That gap was worth closing properly rather than shrugging off, since the whole point of Verilay is that the number means something.</p>
-
-<h2>Tracing it down to two specific things</h2>
-<p>Rather than guess, I ran Verilay&rsquo;s own dependency-checking logic directly against the real repository, outside the app, so I could watch exactly what it was doing with each finding.</p>
-<p>Two adjustments made the biggest difference.</p>
-<p><strong>Severity levels needed to line up more precisely</strong> with the public vulnerability database Verilay checks against. That database rates each issue as Critical, High, Moderate, or Low &mdash; Verilay was treating Critical and High as the same tier. High is genuinely worth fixing, but it isn&rsquo;t the same level of urgency as Critical, and folding them together made the headline number louder than it needed to be.</p>
-<p><strong>Build-only tools needed their own lane.</strong> A tool your app relies on while you&rsquo;re building it &mdash; but which never ships to a real visitor&rsquo;s browser &mdash; is a real thing to eventually clean up, but it isn&rsquo;t the same category of risk as something a stranger could actually exploit. The interesting part: even deeply buried, indirect tools (the ones your app pulls in automatically through other tools, several layers removed from anything you chose directly) already carry an honest label inside your project&rsquo;s own lockfile, saying exactly whether they&rsquo;re build-only or genuinely shipped. Verilay was reading that file for version numbers and skipping the one field that actually mattered.</p>
-
-<h2>What it looks like now</h2>
-<table style="width:100%;border-collapse:collapse;margin:1rem 0">
-<tr><th style="text-align:left;padding:6px 10px;border-bottom:1px solid #e8e6e0"></th><th style="text-align:left;padding:6px 10px;border-bottom:1px solid #e8e6e0">Before</th><th style="text-align:left;padding:6px 10px;border-bottom:1px solid #e8e6e0">After</th></tr>
-<tr><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec">How severity is weighted</td><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec">Critical and High combined</td><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec">Matched to the real database, tier by tier</td></tr>
-<tr><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec">Build-only tools</td><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec">Counted the same as shipped ones</td><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec">Reported, but no longer inflate your score</td></tr>
-<tr><td style="padding:6px 10px">Cross-checked against an independent AI&rsquo;s own audit</td><td style="padding:6px 10px">Not yet</td><td style="padding:6px 10px">Yes &mdash; same conclusion, same real issue found</td></tr>
-</table>
-<p>On that app, the one finding that genuinely mattered stayed flagged correctly the whole way through. What changed is that the dozens of build-only tools sitting around it no longer drown it out.</p>
-<p>Full technical detail is in <a href="/changelog" style="color:#534AB7">the changelog entry for this update</a>.</p>
-
-<h2>The bit worth taking away</h2>
-<p>If you&rsquo;re building anything that scores or ranks things automatically, it&rsquo;s worth occasionally handing the same input to a second, independent tool and seeing where the two disagree. Not because your first tool is untrustworthy &mdash; because a disagreement between two honest attempts is one of the fastest ways to find the specific spot worth double-checking, out of everything you could have double-checked.</p>
-<p>For your own AI-built app, the same idea applies at a smaller scale: if Lovable or Replit tells you something is fine and a separate check says otherwise (or the reverse), that disagreement is the interesting part, worth a few minutes to resolve &mdash; not something to average away.</p>
-""",
-    },
-    {
         "slug": "the-lockfile-was-lying",
-        "title": "The Scariest Number in My Security Report Wasn&rsquo;t the Vulnerability. It Was the File That Was Lying About Them.",
+        "title": "Why a Lockfile Can Make Your Security Score Wrong",
         "date": "August 21, 2026",
         "category": "Story",
-        "excerpt": "I ran my own free tool on my own app and got an F. Fixing the one real vulnerability didn&rsquo;t explain why the score jumped to a perfect A &mdash; the real answer was a file that had quietly stopped telling the truth.",
+        "excerpt": "My own app scored an F, then a perfect A after one small fix. The real reason was a lockfile that had quietly stopped telling the truth. What that means for yours.",
         "medium_url": None,
         "read_time": "6 min read",
         "featured": False,
         "body": """
-<p>I ran Verilay &mdash; the tool I built &mdash; on my own app, BuildBook. It came back with a grade of F. 23 critical findings, 18 warnings, 41 &ldquo;dependencies&rdquo; flagged as risky.</p>
-<p>If you&rsquo;ve built something with Lovable, Bolt, or Replit, you&rsquo;ve got dependencies too, whether you&rsquo;ve ever seen that word or not. Think of them as ingredients your app borrows instead of making from scratch &mdash; a calendar widget, a way to generate PDFs, a login system. Nobody hand-builds all of that themselves. You (or rather, your AI builder) reach for hundreds of these pre-made pieces, bundle them together, and that&rsquo;s most of what your app actually is.</p>
+<p>I ran Verilay, the tool I built, on one of my own apps. It came back with an F, with dozens of its &ldquo;dependencies&rdquo; flagged as risky.</p>
+<p>If you&rsquo;ve built something with Lovable, Bolt, or Replit, you&rsquo;ve got dependencies too, whether you&rsquo;ve ever seen that word or not. Think of them as ingredients your app borrows instead of making from scratch: a calendar widget, a way to generate PDFs, a login system. Nobody hand-builds all of that themselves. You (or rather, your AI builder) reach for hundreds of these pre-made pieces, bundle them together, and that&rsquo;s most of what your app actually is.</p>
 <p>Which means when one of those borrowed ingredients has a known security problem, it&rsquo;s now a problem in <em>your</em> app too, even though you never wrote a line of it.</p>
-<p>That&rsquo;s what a &ldquo;dependency vulnerability&rdquo; scan checks. And I want to walk you through what happened when I ran that check on my own app &mdash; not because the vulnerability itself was dramatic, but because of something much quieter I found underneath it, that I think is worth understanding if you&rsquo;re building with AI tools too.</p>
+<p>That&rsquo;s what a &ldquo;dependency vulnerability&rdquo; scan checks. And I want to walk you through what happened when I ran that check on my own app. Not because the vulnerability itself was dramatic, but because of something much quieter I found underneath it, that I think is worth understanding if you&rsquo;re building with AI tools too.</p>
 
 <h2>What the scan actually told me</h2>
-<p>Verilay&rsquo;s free scan checks every one of your app&rsquo;s ingredients against a public list of known security problems. It came back and said: 41 out of 963 ingredients have a documented issue, 23 of them serious.</p>
-<p>On purpose, the free scan doesn&rsquo;t tell you <em>which</em> 41 &mdash; that detail is reserved for the paid version. Instead, it hands you a ready-to-paste message and tells you to give it to your own AI builder, so <em>it</em> can go find the specifics. So that&rsquo;s what I did: copied the message Verilay gave me, pasted it into Lovable, and asked it to investigate.</p>
+<p>Verilay&rsquo;s free scan checks every one of your app&rsquo;s ingredients against a public list of known security problems. It came back and said dozens of them have a documented issue, many of them marked serious.</p>
+<p>On purpose, the free scan doesn&rsquo;t tell you <em>which</em> ones. That detail is in the paid deep scan. Instead, it hands you a ready-to-paste message and tells you to give it to your own AI builder, so <em>it</em> can go find the specifics. So that&rsquo;s what I did: copied the message Verilay gave me, pasted it into Lovable, and asked it to investigate.</p>
 
 <h2>Most of the alarm turned out to be noise</h2>
 <p>Here&rsquo;s the first thing worth knowing: not every &ldquo;vulnerability&rdquo; is something a stranger could actually use against you.</p>
-<p>Lovable&rsquo;s investigation split the 41 flagged ingredients into two very different piles. Most of them &mdash; the majority &mdash; were tools that only run on <em>my</em> computer while I&rsquo;m building the app. Things like the tool that packages everything together before it goes live. A security problem in a tool like that is a real thing, technically, but nobody visiting BuildBook could ever touch it. It&rsquo;s like a security flaw in the factory machine that boxes up a product, versus a flaw in the product itself &mdash; only one of those can hurt a customer.</p>
-<p>Buried in that pile was one real one: a login-related library called react-router, sitting on an old version with a documented bug called an &ldquo;open redirect.&rdquo; In plain terms: a link that looks like it&rsquo;s taking you somewhere trusted, but can be secretly rigged to bounce you somewhere else instead &mdash; the exact kind of thing someone could exploit right after a person logs in, since BuildBook uses that library to decide where to send you after signing in.</p>
+<p>Lovable&rsquo;s investigation split the flagged ingredients into two very different piles. Most of them were tools that only run on <em>my</em> computer while I&rsquo;m building the app. Things like the tool that packages everything together before it goes live. A security problem in a tool like that is a real thing, technically, but nobody visiting my app could ever touch it. It&rsquo;s like a security flaw in the factory machine that boxes up a product, versus a flaw in the product itself &mdash; only one of those can hurt a customer.</p>
+<p>Buried in that pile was one real one: a login-related library called react-router, sitting on an old version with a documented bug called an &ldquo;open redirect.&rdquo; In plain terms: a link that looks like it&rsquo;s taking you somewhere trusted, but can be secretly rigged to bounce you somewhere else instead: the exact kind of thing someone could exploit right after a person logs in, since my app uses that library to decide where to send you after signing in.</p>
 <p>That one, Lovable fixed: one small version bump, no other changes needed. Small, targeted, done.</p>
 
 <h2>The re-scan that didn&rsquo;t move</h2>
-<p>I ran Verilay again to confirm the fix. Same result. Still 41 flagged, still an F.</p>
-<p>Turned out the fix had been made inside Lovable, but hadn&rsquo;t actually been pushed out to the real, live version of the code yet &mdash; a boring, easy-to-miss gap between &ldquo;I told it to fix this&rdquo; and &ldquo;the fix is actually live.&rdquo; Once I double-checked and made sure it had gone out properly, I ran the scan a third time.</p>
+<p>I ran Verilay again to confirm the fix. Same result. Same flags, still an F.</p>
+<p>Turned out the fix had been made inside Lovable, but hadn&rsquo;t actually been pushed out to the real, live version of the code yet: a boring, easy-to-miss gap between &ldquo;I told it to fix this&rdquo; and &ldquo;the fix is actually live.&rdquo; Once I double-checked and made sure it had gone out properly, I ran the scan a third time.</p>
 <p>This time: zero critical, zero warnings. Grade A. Every single ingredient checked out clean.</p>
 <p>Not &ldquo;most of them.&rdquo; All of them. And that&rsquo;s the part that didn&rsquo;t make sense to me.</p>
 
-<h2>Why would fixing one thing fix forty?</h2>
-<p>I&rsquo;d only asked Lovable to fix the one real issue &mdash; the login redirect bug. That shouldn&rsquo;t have had anything to do with the other 40 unrelated build-tool flags. So I asked Lovable directly: tell me exactly what changed, don&rsquo;t summarize, I want the real answer.</p>
+<h2>Why would fixing one thing fix the rest?</h2>
+<p>I&rsquo;d only asked Lovable to fix the one real issue, the login redirect bug. That shouldn&rsquo;t have had anything to do with the other, unrelated build-tool flags. So I asked Lovable directly: tell me exactly what changed, don&rsquo;t summarize, I want the real answer.</p>
 <p>It turned out two completely separate things had happened, back to back, that I&rsquo;d assumed were one:</p>
-<p><strong>The actual fix</strong> was exactly as small as it looked &mdash; just that one login library, bumped to a newer, safer version. Nothing else touched.</p>
-<p><strong>Everything else got cleaned up by accident</strong>, because of something unrelated: the file that&rsquo;s supposed to be an exact, accurate list of every ingredient the app actually uses &mdash; its &ldquo;lockfile&rdquo; &mdash; had quietly fallen out of date. It was missing dozens of ingredients the app was genuinely using (things for generating PDFs, handling 3D graphics, running tests) that it simply didn&rsquo;t know about anymore. When a routine &ldquo;refresh this list&rdquo; step ran, it rebuilt that file from scratch &mdash; and rebuilding it happened to update all those old, flagged build-tools to their current, safe versions at the same time.</p>
+<p><strong>The actual fix</strong> was exactly as small as it looked: just that one login library, bumped to a newer, safer version. Nothing else touched.</p>
+<p><strong>Everything else got cleaned up by accident</strong>, because of something unrelated: the file that&rsquo;s supposed to be an exact, accurate list of every ingredient the app actually uses (its &ldquo;lockfile&rdquo;) had quietly fallen out of date. It was missing dozens of ingredients the app was genuinely using (things for generating PDFs, handling 3D graphics, running tests) that it simply didn&rsquo;t know about anymore. When a routine &ldquo;refresh this list&rdquo; step ran, it rebuilt that file from scratch &mdash; and rebuilding it happened to update all those old, flagged build-tools to their current, safe versions at the same time.</p>
 <p>Two unrelated events, landing back to back, that looked from the outside like one satisfying fix.</p>
 
 <h2>The file whose only job was to tell the truth</h2>
 <p>This is the part I actually want you to remember.</p>
-<p>That lockfile has exactly one job: be an honest, accurate record of what your app is really running. Nothing more. And it had been quietly wrong &mdash; missing real ingredients that were genuinely in use &mdash; for who knows how long, without a single symptom. Nothing broke. Nothing looked off. The app worked completely normally the entire time it was wrong.</p>
-<p>The only reason anyone found out is that a security check happened to go looking at exactly the right moment, and someone (well &mdash; Lovable) refused to just say &ldquo;looks fine&rdquo; without checking.</p>
+<p>That lockfile has exactly one job: be an honest, accurate record of what your app is really running. Nothing more. And it had been quietly wrong, missing real ingredients that were genuinely in use, for who knows how long, without a single symptom. Nothing broke. Nothing looked off. The app worked completely normally the entire time it was wrong.</p>
+<p>The only reason anyone found out is that a security check happened to go looking at exactly the right moment, and someone (well, Lovable) refused to just say &ldquo;looks fine&rdquo; without checking.</p>
 <p>That&rsquo;s the pattern I keep running into, over and over, building a tool that reads AI-built apps for a living: the scariest problems aren&rsquo;t the ones that break something visibly. They&rsquo;re the ones that just quietly stop being true, and keep on working anyway, right up until the day someone actually checks.</p>
 
 <h2>What this means for your own app</h2>
 <p>A few honest things worth taking away, if you&rsquo;re building with Lovable, Bolt, Replit, or anything similar:</p>
-<p><strong>A vulnerability count is only as honest as the record it&rsquo;s reading from.</strong> If that record has drifted &mdash; like mine had &mdash; the number you&rsquo;re looking at could be wrong in either direction: hiding a real risk that isn&rsquo;t showing up, or scaring you over something nobody can actually reach.</p>
-<p><strong>Not every flagged issue is equally dangerous.</strong> A scanner can&rsquo;t always tell the difference between &ldquo;a stranger could exploit this tomorrow&rdquo; and &ldquo;this only matters to someone who already has access to your build tools.&rdquo; That&rsquo;s exactly why the free scan hands you a prompt instead of a verdict &mdash; go get your AI builder to actually look, rather than panicking at a raw number.</p>
-<p><strong>When something fixes itself more than you expected, ask why.</strong> I almost just wrote down &ldquo;we fixed one bug and it cleared 41 issues&rdquo; and moved on &mdash; which would have been a nice story and a wrong one. The real answer took one more question to find, and it turned out to be the more useful thing to know.</p>
-<p>The good news, this time, was real. It just wasn&rsquo;t the good news I thought I was getting &mdash; and the extra five minutes it took to find out the real reason taught me more than the fix itself did.</p>
+<p><strong>A vulnerability count is only as honest as the record it&rsquo;s reading from.</strong> If that record has drifted, as mine had, the number you&rsquo;re looking at could be wrong in either direction: hiding a real risk that isn&rsquo;t showing up, or scaring you over something nobody can actually reach.</p>
+<p><strong>Not every flagged issue is equally dangerous.</strong> A scanner can&rsquo;t always tell the difference between &ldquo;a stranger could exploit this tomorrow&rdquo; and &ldquo;this only matters to someone who already has access to your build tools.&rdquo; That&rsquo;s exactly why the free scan hands you a prompt instead of a verdict: go get your AI builder to actually look, rather than panicking at a raw number.</p>
+<p><strong>When something fixes itself more than you expected, ask why.</strong> I almost just wrote down &ldquo;we fixed one bug and it cleared every issue&rdquo; and moved on, which would have been a nice story and a wrong one. The real answer took one more question to find, and it turned out to be the more useful thing to know.</p>
+<p>The good news, this time, was real. It just wasn&rsquo;t the good news I thought I was getting, and the extra five minutes it took to find out the real reason taught me more than the fix itself did.</p>
+<h2>A follow-up, a few weeks later: when two checks disagree</h2>
+<p>In September I ran the same kind of check on another of my apps, and this time I also asked my AI builder to audit the same packages. Both picked out the same single package as the one that mattered for real visitors. Where they differed was how loudly they described everything else.</p>
+<p>That gap led to two changes in Verilay. Its severity levels now match the public vulnerability database&rsquo;s own (Critical, High, Moderate, Low) instead of treating Critical and High as one. And tools used only while building your app are reported in their own group, so they no longer drown out the one that matters.</p>
+<p>The lesson for your own app: if your AI builder says something is fine and a separate check says otherwise (or the reverse), that disagreement is the interesting part. Spend a few minutes finding out why, rather than picking whichever answer you prefer.</p>
 """,
     },
     {
@@ -7913,6 +7818,7 @@ def render_post(post):
 BLOG_SLUG_ALIASES = {
     "app-chaos-what-happens-next": "vibe-coding-next-problem-apps-nobody-maintains",
     "a-scan-result-is-not-understanding": "is-your-lovable-or-replit-app-safe-free-check-no-sign-up",
+    "more-accurate-dependency-scoring": "the-lockfile-was-lying",   # merged into it, 19 Dec 2026 (blog review)
 }
 
 

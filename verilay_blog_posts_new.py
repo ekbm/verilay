@@ -95,8 +95,8 @@ POSTS = [
     },
     {
         "slug": "free-security-check-as-you-build",
-        "title": "Is Your App Safe? Free Security Check As You Build",
-        "seo_title": "Is Your App Safe? Free Security Check As You Build",
+        "title": "Security Check in Lovable and Cursor (MCP Beta)",
+        "seo_title": "Security Check in Lovable and Cursor (MCP Beta)",   # was "Is Your App Safe? ..." until 19 Dec 2026: clashed with the 17 Oct post
         "date": "December 14, 2026",
         "category": "Build",
         "excerpt": "Check your app's security at every step of the build, inside Lovable, Bolt, Replit or Cursor via MCP. Free during the beta. Plain English, you approve every fix.",
