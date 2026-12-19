@@ -100,13 +100,28 @@ def _chip(kind):
             f'border-radius:20px">{_t(text)}</span>')
 
 
+# "Read more" for questions a blog post explains in depth (19 Dec 2026, blog review: the checklist is the hub).
+READ_MORE = {
+    "tables": ("why-ai-builders-leave-the-database-open", "Supabase RLS explained: is your database open?"),
+    "two_accounts": ("why-ai-builders-leave-the-database-open", "Why a stranger can still read your data"),
+    "secrets": ("plain-english-glossary-for-ai-app-builders", "Keys and secrets, in plain English"),
+    "limits": ("free-tool-limit-wasnt-real", "The time my own limit wasn't real"),
+    "packages": ("the-lockfile-was-lying", "Why a lockfile can make your security score wrong"),
+}
+
+
+def _read_more(it):
+    r = READ_MORE.get(it.get("id"))
+    return (f' <a href="/blog/{escape(r[0])}" style="color:#534AB7">Read more: {escape(r[1])} &rarr;</a>') if r else ""
+
+
 def _item_block(n, it):
     num = f"{n}. " if n else ""
     q = it["q"] if "q" in it else it["title"]
     return (f'<div class="ck" id="{escape(it.get("id", "extra"))}">'
             f'<h2>{num}{_t(q)}</h2>'
             f'<p><strong>Why it matters.</strong> {_t(it["why"])}</p>'
-            f'<p><strong>How to check.</strong> {_t(it["how"])}</p>'
+            f'<p><strong>How to check.</strong> {_t(it["how"])}{_read_more(it)}</p>'
             f'<p style="margin-bottom:0">{_chip(it["kind"])} <span style="font-size:13px;color:#6b6966">{_t(it["cover"])}</span></p></div>')
 
 

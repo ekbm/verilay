@@ -60,6 +60,7 @@ import verilay_checklist as checklist
 import verilay_usage as usage
 import verilay_private as privatemod
 import verilay_private_deep as privatedeep    # item 91: the deep scan of a private repository
+import verilay_blog_author as blogauthor       # byline + author data on every post (blog review, 19 Dec 2026)
 from verilay_glance import render_glance_html, sample_preview_html
 import verilay_fonts as vl_fonts
 import verilay_fixtags as fixtags
@@ -6558,20 +6559,17 @@ Also check the whole app for the same kind of problem, and list every place you 
 <p>A developer answers those in seconds. If you built your app with AI because you don&rsquo;t write code, each one is a wall. And that&rsquo;s where most people stop. Not at the scan. At the second reply from their builder.</p>
 <p>I also learned something less comfortable: <strong>my own scanner made the first step harder than it needed to be.</strong> On the Lovable app, the first thing the builder did was shrink Verilay&rsquo;s list, because Verilay counted build tools as if your visitors downloaded them. That&rsquo;s on me, and it&rsquo;s the next thing I&rsquo;m fixing. A scan should tell you what actually reaches your users first.</p>
 
-<h2>Coming soon: fixing it end to end, with Verilay</h2>
+<h2>What happened next</h2>
 <p>Verilay will always give you the free prompt. If you&rsquo;re comfortable working with your builder, that&rsquo;s all you need.</p>
 <p style="background:#FEF9C3;border-radius:8px;padding:.6rem .8rem;font-size:15px"><em><strong>Update, 23 November 2026:</strong> I couldn&rsquo;t keep that promise as written. From 1 December, scanning, re-scanning and the plain-English explanation of every problem stay free, but the ready-made fix prompts are part of the <a href="/pricing">Fix pack</a>. I&rsquo;d rather say so here than quietly change the line above.</em></p>
-<p>For everyone else, I&rsquo;m building <strong>fix sessions</strong>: a guided way to see a problem through to the end, as a paid option alongside the free prompt.</p>
+<p style="background:#FEF9C3;border-radius:8px;padding:.6rem .8rem;font-size:15px"><em><strong>Update, 19 December 2026:</strong> I also planned &ldquo;fix sessions&rdquo; here: a paid, guided way to see each problem through to the end. I haven&rsquo;t built them, and I&rsquo;d rather say so than leave the plan standing as if it were coming.</em></p>
+<p>Two things now cover most of what I wanted from them:</p>
 <ul>
-<li>Verilay checks your GitHub code is up to date, then sorts the problems into what your visitors get, what&rsquo;s exposed on your backend, and what&rsquo;s only a build tool.</li>
-<li>You send the prompt to your builder, then paste its reply back into Verilay.</li>
-<li>Verilay tells you what the builder changed, what it skipped, and what else it touched. When the builder asks you a question, Verilay tells you how to answer.</li>
-<li>Before you publish, Verilay asks your builder to check the fix won&rsquo;t break normal use.</li>
-<li>Then Verilay rescans your code and gives you a fix record: <strong>Fixed</strong>, <strong>Protected</strong> (blocked for now, proper fix later), or <strong>Left on purpose</strong>.</li>
+<li><strong>Re-scans explain what changed.</strong> Scan the same app again and the report shows what&rsquo;s gone, what&rsquo;s still there and what&rsquo;s new.</li>
+<li><strong>Checking inside your builder.</strong> With <a href="/mcp">Verilay MCP (beta)</a>, your AI builder can check your app, fix one problem at a time with your OK, and check again.</li>
 </ul>
-<p>&ldquo;Fixed&rdquo; will mean one thing only: Verilay rescanned your code and the problem is gone. Not that your builder said so, and not that your whole app is now secure.</p>
-<p>So the full loop looks like this: <strong>monitoring</strong> notices something changed, a <strong>deep scan</strong> shows you exactly what, and a <strong>fix session</strong> sees it through to &ldquo;Fixed&rdquo;.</p>
-<p>If you&rsquo;d like to be one of the first to try fix sessions, email me at <a href="mailto:moses@verilay.dev">moses@verilay.dev</a>. If you&rsquo;d like Verilay to watch your apps the way it watches mine, <a href="/monitoring">tell me on the monitoring page</a>. Until then, the free scan and its prompts are at <a href="/">verilay.dev</a>.</p>
+<p>&ldquo;Fixed&rdquo; still means one thing only: Verilay rescanned your code and the problem is gone. Not that your builder said so, and not that your whole app is now secure.</p>
+<p>If you&rsquo;d like Verilay to watch your apps the way it watches mine, <a href="/monitoring">tell me on the monitoring page</a>. Questions? Email me at <a href="mailto:moses@verilay.dev">moses@verilay.dev</a>.</p>
 """,
     },
     {
@@ -6664,7 +6662,7 @@ Also check the whole app for the same kind of problem, and list every place you 
 <p>About 600,000 new apps arrived on Apple&rsquo;s App Store in 2025, up 30% on the year before. In the first six months of 2026, another 560,000 arrived. That&rsquo;s nearly a whole year&rsquo;s worth in half a year. Those numbers are Sensor Tower&rsquo;s estimates, reported by The New York Times in July.</p>
 <p>Here&rsquo;s the part that matters if you&rsquo;ve built one of them. Over the same six months, App Store downloads grew 2%.</p>
 <p><strong>Twice as many apps. Almost the same number of people downloading them.</strong></p>
-<p>And that&rsquo;s only Apple&rsquo;s store. Plenty of apps built with Lovable, Bolt or Replit never go near an app store. They&rsquo;re websites with a login, shared on LinkedIn or in a Facebook group. Reported figures for Lovable alone run from 100,000 to 200,000 new projects started every day. Most of those will never be finished, let alone launched. But the ones that are launched are all asking the same people for the same few minutes of attention.</p>
+<p>And that&rsquo;s only Apple&rsquo;s store. Plenty of apps built with Lovable, Bolt or Replit never go near an app store. They&rsquo;re websites with a login, shared on LinkedIn or in a Facebook group. Lovable alone says 1.2 million new projects are built on it every week (November 2026). Most of those will never be finished, let alone launched. But the ones that are launched are all asking the same people for the same few minutes of attention.</p>
 
 <h2>Why &ldquo;just market it&rdquo; isn&rsquo;t enough</h2>
 <p>Getting noticed is half of it. The other half is getting someone to actually sign up.</p>
@@ -6710,8 +6708,8 @@ Also check the whole app for the same kind of problem, and list every place you 
 <ul>
 <li>App Store numbers: Sensor Tower estimates, via The New York Times, reported by <a href="https://9to5mac.com/2026/07/20/report-app-store-added-nearly-as-many-new-apps-in-h1-2026-as-in-all-of-2025/" target="_blank" rel="noopener" style="color:#534AB7">9to5Mac, 20 July 2026</a>.</li>
 <li><a href="https://www.veracode.com/press-release/ai-generated-code-poses-major-security-risks-in-nearly-half-of-all-development-tasks-veracode-research-reveals/" target="_blank" rel="noopener" style="color:#534AB7">Veracode 2025 GenAI Code Security Report</a>.</li>
-<li>The scan of 1,645 Lovable apps (CVE-2025-48757, disputed by Lovable): <a href="https://www.superblocks.com/blog/lovable-vulnerabilities" target="_blank" rel="noopener" style="color:#534AB7">Superblocks write-up</a>.</li>
-<li>Lovable project figures come from secondary reports and vary, for example <a href="https://tech-insider.org/ie/lovable-vibe-coding-12-billion-2026/" target="_blank" rel="noopener" style="color:#534AB7">tech-insider.org</a>.</li>
+<li>The scan of 1,645 Lovable apps (CVE-2025-48757, disputed by Lovable): <a href="https://mattpalmer.io/posts/statement-on-CVE-2025-48757/" target="_blank" rel="noopener" style="color:#534AB7">the researcher&rsquo;s statement</a>.</li>
+<li>Lovable&rsquo;s own figures: <a href="https://lovable.dev/blog/two-years-of-lovable" target="_blank" rel="noopener" style="color:#534AB7">Two years of Lovable</a> (Lovable, November 2026).</li>
 </ul>
 """,
     },
@@ -6766,7 +6764,7 @@ Also check the whole app for the same kind of problem, and list every place you 
 <li><strong>&ldquo;After I delete something, can I still reach it by its link, an API or a search?&rdquo;</strong> Try it yourself. Delete something, then open the old address.</li>
 </ol>
 <p>That last one took me far too long to try on my own tool. It&rsquo;s the same lesson as <a href="/blog/part-of-my-tool-that-trusted-a-strangers-page" style="color:#534AB7">the hole I found in the second fetch</a>: the part that looks handled is the part I stop checking.</p>
-<p>The <a href="/changelog" style="color:#534AB7">changelog</a> has the short version. Verilay&rsquo;s code is public at <a href="https://github.com/ekbm/verilay" target="_blank" rel="noopener" style="color:#534AB7">github.com/ekbm/verilay</a>. If there&rsquo;s another door I haven&rsquo;t found, I&rsquo;d rather you told me.</p>
+<p>The <a href="/changelog" style="color:#534AB7">changelog</a> has the short version. Try the three questions on your own app this week: the last one takes two minutes.</p>
 """,
     },
     {
@@ -6838,7 +6836,7 @@ Also check the whole app for the same kind of problem, and list every place you 
         "seo_title": "How IT Can Review Employee-Built AI Apps Before They Go Live",
         "date": "October 5, 2026",
         "category": "Security",
-        "excerpt": "How IT can review and approve apps staff build with AI before they go live: a light first-pass process, what to check, and a free IT Review Pack in Verilay to help.",
+        "excerpt": "How IT can review apps staff build with AI before they go live: a light first-pass process, what to check, and a free printable approval checklist.",
         "medium_url": None,
         "read_time": "7 min read",
         "featured": False,
@@ -6848,15 +6846,15 @@ Also check the whole app for the same kind of problem, and list every place you 
 <p>Put those together and you get a quiet problem most IT teams already suspect: someone in marketing, finance or operations has built a useful little app over a weekend, it's touching company data, and nobody who knows what a database access rule is has ever looked at it.</p>
 
 <div style="background:#EEEDFE;border-radius:10px;padding:1rem 1.2rem;margin:1.25rem 0;color:#3C3489">
-<p style="margin:0 0 .4rem;font-weight:700">In short: a free first check for IT teams</p>
-<p style="margin:0">Every Verilay report now includes an <strong>IT Review Pack</strong>: one printable page that tells you whether an AI-built app looks safe to approve, what to fix first, and what the check didn't cover. Upload the app's code, get the pack, attach it to your approval ticket. It's free, and it's a first pass, not a certificate. <a href="#it-review-pack" style="color:#534AB7">See what's in it &darr;</a></p>
+<p style="margin:0 0 .4rem;font-weight:700">In short: a light first check before you approve</p>
+<p style="margin:0">A short process for reviewing an app someone else built with AI, and what to look for. Verilay's free report includes a printable <strong>Approval checklist</strong> you can attach to an approval ticket: what to fix first, and what the check didn't cover. It's free, and it's a first pass, not a certificate. <a href="#it-review-pack" style="color:#534AB7">See what's in it &darr;</a></p>
 </div>
 
-<p>The rest of this post covers what the research says, what IT teams can realistically do about it, and exactly what the IT Review Pack checks.</p>
+<p>The rest of this post covers what the research says, what IT teams can realistically do about it, and exactly what the approval checklist covers.</p>
 
 <h2>The numbers, from people who went and checked</h2>
 <p>These studies scanned real, public apps built with AI tools. Not predictions or surveys about what <em>might</em> happen.</p>
-<table style="width:100%;border-collapse:collapse;margin:1rem 0;font-size:14px"><tr><th style="text-align:left;padding:6px 10px;border-bottom:1px solid #e8e6e0">What they found</th><th style="text-align:left;padding:6px 10px;border-bottom:1px solid #e8e6e0">Who found it</th></tr><tr><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top">98% of 1,072 AI-built apps had a security flaw; 16% had critical ones</td><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top"><a href="https://www.symbioticsec.ai/blog/we-scanned-1-072-vibe-coded-apps-98-had-security-flaws" style="color:#534AB7">Symbiotic Security</a>, June 2026</td></tr><tr><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top">Across 5,600 public AI-built apps: 2,000+ high-impact vulnerabilities, 400+ exposed keys and passwords, 175 leaks of personal data such as medical records and bank details</td><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top"><a href="https://escape.tech/blog/methodology-how-we-discovered-vulnerabilities-apps-built-with-vibe-coding/" style="color:#534AB7">Escape</a></td></tr><tr><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top">About 380,000 public AI-built apps and assets found; around 5,000 contained sensitive company information</td><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top"><a href="https://venturebeat.com/security/vibe-coded-apps-shadow-ai-s3-bucket-crisis-ciso-audit-framework" style="color:#534AB7">RedAccess, reported by VentureBeat</a></td></tr><tr><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top">170+ Lovable projects had databases anyone could read or change, because access rules weren't doing their job (tracked as CVE-2025-48757)</td><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top"><a href="https://www.superblocks.com/blog/lovable-vulnerabilities" style="color:#534AB7">Superblocks</a></td></tr><tr><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top">Business builders outnumber professional developers 4 to 1; over 80% of security leaders lack full visibility of what they build</td><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top"><a href="https://kanopysecurity.com/knowledge-center/reports/ai-agents-business-apps-security-report-2026/" style="color:#534AB7">Kanopy Security</a> survey of 200 security leaders</td></tr></table>
+<table style="width:100%;border-collapse:collapse;margin:1rem 0;font-size:14px"><tr><th style="text-align:left;padding:6px 10px;border-bottom:1px solid #e8e6e0">What they found</th><th style="text-align:left;padding:6px 10px;border-bottom:1px solid #e8e6e0">Who found it</th></tr><tr><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top">98% of 1,072 AI-built apps had a security flaw; 16% had critical ones</td><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top"><a href="https://www.symbioticsec.ai/blog/we-scanned-1-072-vibe-coded-apps-98-had-security-flaws" style="color:#534AB7">Symbiotic Security</a>, June 2026</td></tr><tr><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top">Across 5,600 public AI-built apps: 2,000+ high-impact vulnerabilities, 400+ exposed keys and passwords, 175 leaks of personal data such as medical records and bank details</td><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top"><a href="https://escape.tech/blog/methodology-how-we-discovered-vulnerabilities-apps-built-with-vibe-coding/" style="color:#534AB7">Escape</a></td></tr><tr><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top">About 380,000 public AI-built apps and assets found; around 5,000 contained sensitive company information</td><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top"><a href="https://venturebeat.com/security/vibe-coded-apps-shadow-ai-s3-bucket-crisis-ciso-audit-framework" style="color:#534AB7">RedAccess, reported by VentureBeat</a></td></tr><tr><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top">170+ Lovable projects had databases anyone could read or change, because access rules weren't doing their job (tracked as CVE-2025-48757)</td><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top"><a href="https://mattpalmer.io/posts/statement-on-CVE-2025-48757/" style="color:#534AB7">Matt Palmer (researcher)</a></td></tr><tr><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top">Business builders outnumber professional developers 4 to 1; over 80% of security leaders lack full visibility of what they build</td><td style="padding:6px 10px;border-bottom:0.5px solid #f0efec;vertical-align:top"><a href="https://kanopysecurity.com/knowledge-center/reports/ai-agents-business-apps-security-report-2026/" style="color:#534AB7">Kanopy Security</a> survey of 200 security leaders</td></tr></table>
 <p>One honest caveat: no study I could find measures <em>employee-built</em> apps specifically. The vulnerability studies scan AI-built apps in general, and the visibility survey asks about employee-built apps without testing them. But the AI tools are the same ones, and so are the mistakes. There's no reason to think the app your colleague built is the exception.</p>
 
 <h2>Why the usual process doesn't catch these apps</h2>
@@ -6877,7 +6875,7 @@ Also check the whole app for the same kind of problem, and list every place you 
 
 <h2>"But the AI tool already checked it"</h2>
 <p>Many AI builders now include a security scan, and your colleague may well tell you their app "passed". That's a good start, but it isn't a review.</p>
-<p>Here's a public example. In April 2025, Lovable added a security scan to its platform. According to <a href="https://www.superblocks.com/blog/lovable-vulnerabilities" style="color:#534AB7">Superblocks' write-up of the incident</a>, the scan <strong>only checked whether database access rules existed, not whether they actually worked</strong>. Around the same time, a researcher found 303 exposed endpoints across 170 Lovable projects whose access rules weren't doing their job.</p>
+<p>Here's a public example. In April 2025, Lovable added a security scan to its platform. According to <a href="https://mattpalmer.io/posts/statement-on-CVE-2025-48757/" style="color:#534AB7">the researcher who reported the flaw</a>, the scan <strong>only checked whether database access rules existed, not whether they actually worked</strong>. Around the same time, a researcher found 303 exposed endpoints across 170 Lovable projects whose access rules weren't doing their job.</p>
 <p>I'm a non-developer who builds my own products with AI tools, and I've seen the same pattern first-hand: ask the tool that built an app whether the app is safe, and it tends to say yes. The honest issues usually surface when something <em>else</em> looks: a different tool, or a person reading the result critically.</p>
 <p>That's not a criticism of any one platform. It's the reason the pattern matters: <strong>when the tool that built the app is also the tool grading it, nobody independent has looked.</strong> That's the gap an IT team fills: a second opinion from something that didn't write the code.</p>
 
@@ -6892,9 +6890,8 @@ Also check the whole app for the same kind of problem, and list every place you 
 </ol>
 <p>Steps 1 and 5 are about process. Steps 2 to 4 are where tools help.</p>
 
-<h2 id="it-review-pack">The new IT Review Pack in Verilay</h2>
-<p>Verilay has always been built for the person who made the app: plain English, no jargon, here's what's wrong and how to fix it. What it didn't have was a version for <strong>the person deciding whether that app is allowed to run.</strong></p>
-<p>So every Verilay report now includes a free <strong>IT Review Pack</strong>: a single printable page you can attach to an approval ticket. It shows:</p>
+<h2 id="it-review-pack">A printable approval checklist</h2>
+<p>To make the first pass easier to record, every Verilay report includes a free <strong>Approval checklist</strong>: one printable page you can attach to an approval ticket. It shows:</p>
 <ul>
 <li><strong>A suggested decision:</strong> "Don't approve yet", "Approve with fixes" or "Approve, within the limits below", with a risk level. It's labelled as a suggestion; the reviewer decides.</li>
 <li><strong>Repeatable checks</strong> for exposed keys, known-vulnerable libraries and weak cryptography. These run over every file and give the same answer every time.</li>
@@ -6906,7 +6903,7 @@ Also check the whole app for the same kind of problem, and list every place you 
 <p>Your colleague can upload their project as a ZIP, so it works without GitHub access. The code is read in memory only, and never saved.</p>
 
 <h2>What it doesn't do</h2>
-<p>The IT Review Pack's banner says <strong>"Risk reduced and reviewed &mdash; not certified safe"</strong>, and I mean it. It reads the code. It doesn't:</p>
+<p>The checklist's banner says <strong>"Risk reduced and reviewed &mdash; not certified safe"</strong>, and I mean it. It reads the code. It doesn't:</p>
 <ul>
 <li>test the live, running app or its hosting</li>
 <li>prove that one user can't see another user's data (that needs a two-account test)</li>
@@ -6920,9 +6917,9 @@ Also check the whole app for the same kind of problem, and list every place you 
 <ol>
 <li>Go to <a href="https://verilay.dev" style="color:#534AB7">verilay.dev</a>.</li>
 <li>Paste a GitHub link, or upload the project as a ZIP. Most AI builders have an "Export" or "Download ZIP" option.</li>
-<li>When the report is ready, click <strong>IT Review Pack</strong>, then <strong>Print or save as PDF</strong>.</li>
+<li>When the report is ready, open <strong>Share and approval checklist</strong>, click <strong>Approval checklist</strong>, then <strong>Print or save as PDF</strong>.</li>
 </ol>
-<p>It's free, and there's no account needed. If you're running this across a team and want something it doesn't do yet, email me at <a href="mailto:moses@verilay.dev?subject=Verilay%20for%20IT%20teams" style="color:#534AB7">moses@verilay.dev</a>. I'm building the next part based on what IT teams actually ask for.</p>
+<p>It's free, and there's no account needed. If something you need is missing, email me at <a href="mailto:moses@verilay.dev" style="color:#534AB7">moses@verilay.dev</a>.</p>
 <p style="font-size:13px;color:#6b6966"><em>Verilay is open source: <a href="https://github.com/ekbm/verilay" style="color:#534AB7">github.com/ekbm/verilay</a>. AI-assisted analysis can contain false positives or miss issues, and is not a professional security audit. See the <a href="/ai-disclaimer" style="color:#534AB7">AI disclaimer</a>.</em></p>
 """,
     },
@@ -6987,52 +6984,52 @@ Also check the whole app for the same kind of problem, and list every place you 
         "title": "The Part of My Tool That Trusted a Stranger&rsquo;s Page",
         "date": "August 20, 2026",
         "category": "Build",
-        "excerpt": "My SSRF guard checked the address you typed. It never checked the addresses pulled out of the page that address returned &mdash; so the dangerous request never had to pass through the box where anyone types anything.",
+        "excerpt": "My SSRF guard checked the address you typed. It never checked the addresses pulled out of the page that address returned, so the dangerous request never had to pass through the box where anyone types anything.",
         "medium_url": None,
         "read_time": "6 min read",
         "featured": False,
         "body": """
 <p>Two posts ago I found a part of Verilay that was asking an AI to do a lookup instead of a judgement. One post ago I found a rate limit that had never actually limited anything. This one&rsquo;s about a hole that never went anywhere near the box where people type.</p>
-<p>That last part is what makes it worth writing up. Most security advice assumes the danger arrives through the front door &mdash; a form field, a search box, a URL you paste in. This one came in through the back, carried by a page that wasn&rsquo;t even mine.</p>
+<p>That last part is what makes it worth writing up. Most security advice assumes the danger arrives through the front door: a form field, a search box, a URL you paste in. This one came in through the back, carried by a page that wasn&rsquo;t even mine.</p>
 
 <h2>What the URL scan does</h2>
 <p>Verilay can check a live app three ways: paste a GitHub link, upload a ZIP, or paste the app&rsquo;s actual web address. That third one is for people who don&rsquo;t have their code handy, or just want a quick look before digging further.</p>
-<p>Give it a URL and Verilay fetches the page, the same way your browser would. Then it goes a step further &mdash; it looks for <code>&lt;script src=&quot;...&quot;&gt;</code> tags in the HTML and fetches those too, because that&rsquo;s where hardcoded API keys most often turn up in a live app. A key sitting in <code>main.js</code> is invisible if you only look at the HTML that loaded it.</p>
+<p>Give it a URL and Verilay fetches the page, the same way your browser would. Then it goes a step further: it looks for <code>&lt;script src=&quot;...&quot;&gt;</code> tags in the HTML and fetches those too, because that&rsquo;s where hardcoded API keys most often turn up in a live app. A key sitting in <code>main.js</code> is invisible if you only look at the HTML that loaded it.</p>
 <p>Two fetches, then. The page, and whatever scripts it points to.</p>
 
-<h2>The thing I thought I had</h2>
-<p>Fetching an address someone gives you is a genuinely dangerous thing for a server to do, and I knew it going in. A server sitting on Railway isn&rsquo;t sitting on the open internet the way your laptop is &mdash; it can potentially reach internal addresses that have no business being reachable from outside. Cloud metadata endpoints. Internal services with no login screen because nobody ever expected a request to reach them from where they are. Point a careless fetcher at the right internal address and it&rsquo;ll happily hand back whatever&rsquo;s there.</p>
-<p>This has a name &mdash; server-side request forgery, SSRF &mdash; and I&rsquo;d built a guard against it before Verilay ever went live. Reject anything that isn&rsquo;t <code>http</code> or <code>https</code>. Reject the addresses everyone knows to reject: <code>localhost</code>, <code>127.0.0.1</code>, <code>169.254.169.254</code> (the cloud metadata address, the one attackers actually go looking for), the private ranges that start <code>10.</code>, <code>172.16.</code>, <code>192.168.</code>.</p>
+<h2>What I thought I&rsquo;d covered</h2>
+<p>Fetching an address someone gives you is a genuinely dangerous thing for a server to do, and I knew it going in. A server sitting on Railway isn&rsquo;t sitting on the open internet the way your laptop is: it can potentially reach internal addresses that have no business being reachable from outside. Cloud metadata endpoints. Internal services with no login screen because nobody ever expected a request to reach them from where they are. Point a careless fetcher at the right internal address and it&rsquo;ll happily hand back whatever&rsquo;s there.</p>
+<p>This has a name: server-side request forgery, or SSRF. And I&rsquo;d built a guard against it before Verilay ever went live. Reject anything that isn&rsquo;t <code>http</code> or <code>https</code>. Reject the addresses everyone knows to reject: <code>localhost</code>, <code>127.0.0.1</code>, <code>169.254.169.254</code> (the cloud metadata address, the one attackers actually go looking for), the private ranges that start <code>10.</code>, <code>172.16.</code>, <code>192.168.</code>.</p>
 <p>That felt thorough. It checked out fine every time I tested it with an obviously internal address.</p>
 
 <h2>Where it actually had gaps</h2>
 <p>Three, once I went looking properly.</p>
-<p><strong>It checked the address you typed, not the address it actually talked to.</strong> <code>169.254.169.254</code> was blocked. A hostname like <code>sneaky.example.com</code> was not &mdash; even if that hostname&rsquo;s DNS record quietly pointed straight at <code>169.254.169.254</code>. The guard was reading the name on the envelope and never checking where the letter actually got delivered.</p>
-<p><strong>It followed redirects without looking again.</strong> A perfectly ordinary, public URL is allowed to reply &ldquo;actually, go here instead&rdquo; &mdash; and it&rsquo;s allowed to send you somewhere else again after that. My code followed those redirects automatically, the default and the convenient thing to do, and only ever checked the <em>first</em> address. A safe-looking URL that redirected to an internal one would sail through, because nothing re-checked the final destination.</p>
-<p>Both of those are real, and both are now fixed &mdash; every hostname gets resolved to an actual address before it&rsquo;s trusted, and every redirect is followed by hand, one hop at a time, with each new address checked exactly like the first.</p>
+<p><strong>It checked the address you typed, not the address it actually talked to.</strong> <code>169.254.169.254</code> was blocked. A hostname like <code>sneaky.example.com</code> was not, even if that hostname&rsquo;s DNS record quietly pointed straight at <code>169.254.169.254</code>. The guard was reading the name on the envelope and never checking where the letter actually got delivered.</p>
+<p><strong>It followed redirects without looking again.</strong> A perfectly ordinary, public URL is allowed to reply &ldquo;actually, go here instead&rdquo;, and it&rsquo;s allowed to send you somewhere else again after that. My code followed those redirects automatically, the default and the convenient thing to do, and only ever checked the <em>first</em> address. A safe-looking URL that redirected to an internal one would sail through, because nothing re-checked the final destination.</p>
+<p>Both of those are real, and both are now fixed: every hostname gets resolved to an actual address before it&rsquo;s trusted, and every redirect is followed by hand, one hop at a time, with each new address checked exactly like the first.</p>
 
 <h2>The one that actually surprised me</h2>
 <p>Here&rsquo;s the third, and it&rsquo;s the one I keep coming back to, because I&rsquo;d built a careful guard and still walked straight past it.</p>
-<p>Remember the two fetches &mdash; the page, then the scripts it points to? I&rsquo;d put my SSRF guard on the <em>first</em> one. The address you type gets validated properly. Blocked ranges, resolved DNS, revalidated redirects, all of it.</p>
-<p>But the second fetch doesn&rsquo;t come from you. It comes from <code>&lt;script src=&quot;...&quot;&gt;</code> tags sitting inside <em>someone else&rsquo;s page</em> &mdash; a page I don&rsquo;t control, that could say anything. And that second fetch was going out with none of the same checking.</p>
+<p>Remember the two fetches: the page, then the scripts it points to? I&rsquo;d put my SSRF guard on the <em>first</em> one. The address you type gets validated properly. Blocked ranges, resolved DNS, revalidated redirects, all of it.</p>
+<p>But the second fetch doesn&rsquo;t come from you. It comes from <code>&lt;script src=&quot;...&quot;&gt;</code> tags sitting inside <em>someone else&rsquo;s page</em>: a page I don&rsquo;t control, that could say anything. And that second fetch was going out with none of the same checking.</p>
 <p>It&rsquo;s the difference between checking ID at the front door and then letting in anyone your guest phones up and waves through the side. The front door was solid. I&rsquo;d just never asked who else the front door was quietly vouching for.</p>
 <p>So a malicious page didn&rsquo;t need to attack Verilay&rsquo;s input box at all. It just needed a <code>&lt;script src=&quot;http://169.254.169.254/whatever&quot;&gt;</code> sitting somewhere in its own HTML, and Verilay would fetch it on the page&rsquo;s behalf, no user input involved at any point.</p>
-<p>That&rsquo;s what made it worth its own post rather than a line in the last one. It&rsquo;s not a clever trick. It&rsquo;s the second fetch nobody thought to ask &ldquo;does this one need checking too?&rdquo; &mdash; because the obvious, scrutinised, this-is-where-attacks-come-from spot was the first fetch, and the second one just rode along on the same trust.</p>
+<p>That&rsquo;s what made it worth its own post rather than a line in the last one. It&rsquo;s not a clever trick. It&rsquo;s the second fetch nobody thought to ask &ldquo;does this one need checking too?&rdquo;, because the obvious, scrutinised, this-is-where-attacks-come-from spot was the first fetch, and the second one just rode along on the same trust.</p>
 
 <h2>The fix</h2>
-<p>One rule now, applied everywhere Verilay fetches anything: every address gets resolved, checked, and revalidated at each redirect &mdash; the page you gave it, and every script address pulled out of that page. Same function, called from both places. No side door with its own, weaker set of rules.</p>
-<p>That&rsquo;s really the whole fix. The interesting part wasn&rsquo;t the code &mdash; it&rsquo;s about four lines different from before. The interesting part was noticing there were two doors and I&rsquo;d only ever locked one of them.</p>
-<p>One honest limitation, since overselling a fix is its own kind of dishonesty: Verilay resolves a hostname and <em>then</em> makes the request. If a name&rsquo;s DNS record changed in the gap between those two moments, the address it checked and the address it fetched wouldn&rsquo;t be quite the same one. Closing that completely means pinning the connection to the exact address you validated, which breaks how modern web hosting actually works under the hood. For a tool reading public web apps, checking properly at every hop and not hanging around is the right trade-off &mdash; but &ldquo;fixed&rdquo; here means &ldquo;no longer wide open,&rdquo; not &ldquo;provably airtight,&rdquo; and I&rsquo;d rather say that than let this post imply more than the code actually guarantees.</p>
+<p>One rule now, applied everywhere Verilay fetches anything: every address gets resolved, checked, and revalidated at each redirect: the page you gave it, and every script address pulled out of that page. Same function, called from both places. No side door with its own, weaker set of rules.</p>
+<p>That&rsquo;s really the whole fix. The interesting part wasn&rsquo;t the code: it&rsquo;s about four lines different from before. The interesting part was noticing there were two doors and I&rsquo;d only ever locked one of them.</p>
+<p>One honest limitation, since overselling a fix is its own kind of dishonesty: Verilay resolves a hostname and <em>then</em> makes the request. If a name&rsquo;s DNS record changed in the gap between those two moments, the address it checked and the address it fetched wouldn&rsquo;t be quite the same one. Closing that completely means pinning the connection to the exact address you validated, which breaks how modern web hosting actually works under the hood. For a tool reading public web apps, checking properly at every hop and not hanging around is the right trade-off, but &ldquo;fixed&rdquo; here means &ldquo;no longer wide open,&rdquo; not &ldquo;provably airtight,&rdquo; and I&rsquo;d rather say that than let this post imply more than the code actually guarantees.</p>
 
 <h2>If you&rsquo;re building anything that fetches URLs</h2>
-<p><strong>Ask what &ldquo;the input&rdquo; actually is.</strong> I thought the input was the URL box. It was also every address extracted from whatever that URL returned &mdash; a second, invisible input I hadn&rsquo;t counted as one.</p>
-<p><strong>Validating once isn&rsquo;t validating everywhere it matters.</strong> If your server ever makes a follow-up request based on the <em>result</em> of an earlier request &mdash; a redirect, a linked resource, a reference pulled out of a response &mdash; that follow-up needs the exact same scrutiny as the original. It&rsquo;s easy to write the careful check once, feel done, and never notice a second path exists.</p>
+<p><strong>Ask what &ldquo;the input&rdquo; actually is.</strong> I thought the input was the URL box. It was also every address extracted from whatever that URL returned: a second, invisible input I hadn&rsquo;t counted as one.</p>
+<p><strong>Validating once isn&rsquo;t validating everywhere it matters.</strong> If your server ever makes a follow-up request based on the <em>result</em> of an earlier request, a redirect, a linked resource, a reference pulled out of a response, that follow-up needs the exact same scrutiny as the original. It&rsquo;s easy to write the careful check once, feel done, and never notice a second path exists.</p>
 <p><strong>Resolve before you trust a hostname.</strong> Blocking known-bad addresses is not the same as blocking known-bad <em>destinations</em>. A name can point anywhere, and DNS will happily tell you where, if you ask before you fetch instead of after.</p>
 
-<h2>The uncomfortable part, again</h2>
+<h2>Why the side door was easy to miss</h2>
 <p>I keep writing these posts with the same shape: I built the careful-looking version first, felt satisfied, and the actual gap was somewhere I&rsquo;d stopped looking precisely because I&rsquo;d already decided that part was handled.</p>
-<p>The front door was genuinely solid. That&rsquo;s what made the side door so easy to miss &mdash; everything about the first fetch <em>looked</em> like the security-sensitive part, so it got all the attention, and the second fetch inherited none of it by default.</p>
-<p>Verilay&rsquo;s code is public at <a href="https://github.com/ekbm/verilay" target="_blank" rel="noopener">github.com/ekbm/verilay</a>, including the fetch logic this post is about. If there&rsquo;s a fourth door I haven&rsquo;t found, I&rsquo;d rather someone tell me than find out the way I found this one.</p>
+<p>The front door was genuinely solid. That&rsquo;s what made the side door so easy to miss: everything about the first fetch <em>looked</em> like the security-sensitive part, so it got all the attention, and the second fetch inherited none of it by default.</p>
+<p>If you fetch anything on behalf of your users, start your own check with the follow-up requests, not the first one. The fetch logic this post describes is in <a href="https://github.com/ekbm/verilay" target="_blank" rel="noopener">Verilay&rsquo;s public code</a>, if you want to check my work.</p>
 """,
     },
     {
@@ -7040,7 +7037,7 @@ Also check the whole app for the same kind of problem, and list every place you 
         "title": "My Free Tool Had a Limit. It Turned Out the Limit Wasn&rsquo;t Real.",
         "date": "August 11, 2026",
         "category": "Build",
-        "excerpt": "My AI bill went up, so I went looking. The rate limit had been counting a number visitors write themselves — so it had never limited anything.",
+        "excerpt": "My AI bill went up, so I went looking. The rate limit had been counting a number visitors write themselves, so it had never limited anything.",
         "medium_url": None,
         "read_time": "5 min read",
         "featured": False,
@@ -7052,9 +7049,9 @@ It's a different conversation when a few hundred do.</p>
 <p>Last week my bill went up enough that I went looking for why. What I found wasn't a surge
 of users. It was a limit that had never worked.</p>
 
-<h2>The thing I thought I had</h2>
+<h2>What I thought was protecting me</h2>
 <p>Verilay has always had a rate limit: <strong>ten analyses per hour, per person.</strong>
-More than generous — most people run one, fix something, run it again. Ten is plenty, and it
+More than generous: most people run one, fix something, run it again. Ten is plenty, and it
 means nobody can sit there in a loop spending my money.</p>
 <p>The code was simple enough. For each visitor, keep a list of when they last ran something,
 throw away anything older than an hour, and refuse the eleventh.</p>
@@ -7062,8 +7059,8 @@ throw away anything older than an hour, and refuse the eleventh.</p>
 
 <h2>How a website knows who you are</h2>
 <p>When your browser asks a website for a page, it sends along some extra information: what
-browser you're using, what language you prefer, and — if the request passed through anything
-in the middle — where it came from.</p>
+browser you're using, what language you prefer, and, if the request passed through anything
+in the middle, where it came from.</p>
 <p>That last one lives in something called <code>X-Forwarded-For</code>. It's a list of
 addresses, added to by each stop along the way, so the final website can work out who
 originally asked.</p>
@@ -7085,19 +7082,19 @@ identical copies, and whichever one is free takes your request.</p>
 <p>Each copy keeps its own list of who's been doing what. And they don't talk to each
 other.</p>
 <p>So even for an honest visitor who wasn't faking anything, "ten per hour" was really up to
-forty — ten at each of four doors, none of the doormen aware the others exist.</p>
+forty: ten at each of four doors, none of the doormen aware the others exist.</p>
 
 <h2>The fix</h2>
 <p>For the first problem, the fix was small. Verilay sits behind Cloudflare, and Cloudflare
-adds its own record of where a request genuinely came from — one the visitor can't write on,
+adds its own record of where a request genuinely came from: one the visitor can't write on,
 because Cloudflare overwrites anything they put there. Read that instead of the clipboard and
 the limit starts working.</p>
 <p>There was a small indignity here. Verilay had <strong>two</strong> functions doing this
 same job, in two different parts of the code. One of them already did it correctly. The two
 had been written at different times and drifted apart, and I'd been looking at the wrong one
 for months. There's now only one, and the other calls it.</p>
-<p>The four-doors problem is a bigger fix — the copies need somewhere shared to keep the
-count — and I haven't done it yet. It's on the list. But it's a four-times-too-loose problem,
+<p>The four-doors problem is a bigger fix, the copies need somewhere shared to keep the
+count, and I haven't done it yet. It's on the list. But it's a four-times-too-loose problem,
 not an infinitely-loose one, which is a much better place to be.</p>
 
 <h2>What this actually costs</h2>
@@ -7106,8 +7103,8 @@ enough.</p>
 <table>
 <tr><th>Scenario</th><th>Cost to me</th></tr>
 <tr><td>One analysis</td><td>2–3 cents</td></tr>
-<tr><td>A good day — 100 people</td><td>$2–3</td></tr>
-<tr><td>A launch — 1,000 analyses</td><td>$20–30</td></tr>
+<tr><td>A good day: 100 people</td><td>$2–3</td></tr>
+<tr><td>A launch: 1,000 analyses</td><td>$20–30</td></tr>
 <tr><td>One person in a loop, unlimited</td><td>However long they feel like</td></tr>
 </table>
 <p>The first three are fine. I'd happily pay $30 for a thousand people trying something I
@@ -7120,7 +7117,7 @@ I'll eventually charge for something.</p>
 
 <h2>If you're running something similar</h2>
 <p>Three things worth checking today, none of which take long.</p>
-<p><strong>Do you actually have a limit?</strong> Not "did you mean to add one" — go and try
+<p><strong>Do you actually have a limit?</strong> Not "did you mean to add one": go and try
 to break it. Run your thing eleven times in a row. If the eleventh works, you don't have a
 limit, whatever the code says. I'd never done this, which is exactly why I didn't know.</p>
 <p><strong>Are you trusting something the visitor sent you?</strong> Anything arriving from
@@ -7135,7 +7132,7 @@ alongside it. Automatic top-ups without a cap is a trapdoor, and I nearly left i
 <h2>The uncomfortable part</h2>
 <p>I build a tool that checks other people's apps for exactly this class of mistake.</p>
 <p>I'd like to say I found this because I'm thorough. I found it because I looked at a bill,
-got a small fright, and went digging. The check I'd have needed didn't exist — not in
+got a small fright, and went digging. The check I'd have needed didn't exist: not in
 Verilay, not anywhere I'd thought to look.</p>
 <p>That's most of what I've learned building this thing. The problems aren't usually hiding in
 the clever parts. They're in the parts you wrote early, believed you'd finished, and never
@@ -7147,14 +7144,13 @@ went back to.</p>
         "title": "The Part of My AI Tool That Shouldn&rsquo;t Have Been AI",
         "date": "July 24, 2026",
         "category": "Build",
-        "excerpt": "My security tool asked an AI to look for passwords in 25 of your files. Finding a password isn't a judgement call — it's a lookup. What changed when I stopped asking.",
+        "excerpt": "My security tool asked an AI to look for passwords in 25 of your files. Finding a password isn't a judgement call: it's a lookup. What changed when I stopped asking.",
         "medium_url": None,
         "read_time": "7 min read",
         "featured": False,
         "body": """
-<p>Back in June I wrote about
-<a href="/blog/ran-own-security-tool-different-grade">running Verilay on Verilay and getting a
-different grade almost every time</a>. Same app, same code, different answer. For a tool whose
+<p>Earlier this year I ran Verilay on Verilay and got a
+different grade almost every time. Same app, same code, different answer. For a tool whose
 entire job is telling you whether something is safe, that's not a great look, and I said
 so.</p>
 <p>I've now fixed a big part of that. The fix was to take the AI out.</p>
@@ -7164,7 +7160,7 @@ it.</p>
 
 <h2>What it was doing</h2>
 <p>Verilay reads your code and tells you what's in it. One of the things it checks is whether
-you've left a password or an API key sitting in a file — a real and very common problem in
+you've left a password or an API key sitting in a file: a real and very common problem in
 apps built with Lovable or Replit, because the AI that built your app will cheerfully paste a
 key straight into the code if you're not watching.</p>
 <p>The way I had built that check was, roughly:</p>
@@ -7173,7 +7169,7 @@ like an API key.</p></blockquote>
 <p>And Claude would look, and usually find them, and explain them beautifully.</p>
 <p>It took me an embarrassingly long time to notice the three things wrong with that.</p>
 <p><strong>It was only looking at 25 files.</strong> Verilay picks the 25 files most likely to
-matter and sends those. If your app has 300 files — which is normal — then the other 275 were
+matter and sends those. If your app has 300 files, which is normal, then the other 275 were
 never looked at. A key sitting in file number 26 was invisible. Not "probably found", not
 "less likely to be found". Invisible.</p>
 <p><strong>It gave a different answer each time.</strong> Not wildly different, but enough.
@@ -7191,7 +7187,7 @@ exactly sixteen more characters. Not usually. Always. A Stripe live key always s
 <code>sk_live_</code>. A private key file always begins with a line saying
 <code>-----BEGIN PRIVATE KEY-----</code>.</p>
 <p>These aren't things you weigh up. They're things you look up. It's the difference between
-"is this a good password?" — a judgement — and "does this postcode exist?" — a lookup.</p>
+"is this a good password?", a judgement, and "does this postcode exist?", a lookup.</p>
 <p>I was paying for judgement on a lookup.</p>
 <p>So I wrote plain code to do it instead. A few hundred lines, no AI involved. It knows the
 shapes of around twenty different kinds of key, it reads <strong>every file in your
@@ -7212,14 +7208,14 @@ found. You can go and look. You don't have to take anyone's word for it, mine or
 
 <h2>The example that made it worth doing</h2>
 <p>Here's the one that convinced me.</p>
-<p>If your app uses Supabase — and if you built with Lovable, it almost certainly does — you
+<p>If your app uses Supabase, and if you built with Lovable, it almost certainly does, you
 have two keys. They look nearly identical. Both are long strings of gibberish starting
 <code>eyJ</code>.</p>
 <p>One of them is the <strong>anon key</strong>. It's meant to be in your app, visible to
 everyone. That's by design and it's fine.</p>
 <p>The other is the <strong>service role key</strong>. It ignores every privacy rule you have
-set up. Anyone holding it can read, change or delete every row in your database — every
-customer, every address, every phone number — regardless of what permissions you
+set up. Anyone holding it can read, change or delete every row in your database, every
+customer, every address, every phone number, regardless of what permissions you
 configured.</p>
 <p>Putting the second one where the first one belongs is, I think, the single most damaging
 mistake a non-developer can make with an AI-built app. And you would never spot it by eye,
@@ -7227,7 +7223,7 @@ because the two look the same.</p>
 <p>The plain code can tell them apart. It unpacks the key and reads what's inside, which takes
 about a thousandth of a second. It checks every file, so it doesn't matter where the key is
 hiding.</p>
-<p>The old way — asking an AI to skim 25 files — might have caught it. Might not have. Might
+<p>The old way, asking an AI to skim 25 files, might have caught it. Might not have. Might
 have caught it on Tuesday and missed it on Wednesday.</p>
 <p>That's not good enough for something that serious.</p>
 
@@ -7239,17 +7235,17 @@ have caught it on Tuesday and missed it on Wednesday.</p>
 meaning attached.</p>
 <p>The AI turns it into this:</p>
 <blockquote><p>Your Supabase master key is in this file. It looks almost identical to the safe
-public key, but it ignores every privacy rule you've set up — anyone who finds it can read,
+public key, but it ignores every privacy rule you've set up: anyone who finds it can read,
 change or delete every row in your database, including other people's personal details.</p>
 <p>Remove it from this file, then go to Supabase → Project Settings → API and roll the
 service_role key.</p></blockquote>
 <p>That's the part I can't write rules for. Understanding what your app does, working out
 which of your problems matters most, and explaining it to someone who has never written a line
-of code — that's judgement, and it's exactly what the AI is extraordinary at.</p>
+of code: that's judgement, and it's exactly what the AI is extraordinary at.</p>
 <p>The mistake wasn't using AI. The mistake was using it for the wrong half.</p>
 
 <h2>The bit you can actually use</h2>
-<p>If you're building anything with AI — an app, a tool, an automation — it's worth going
+<p>If you're building anything with AI (an app, a tool, an automation), it's worth going
 through it and asking one question of each part:</p>
 <p><strong>Is this a judgement, or a lookup?</strong></p>
 <p>Judgement is anything where a thoughtful person could reasonably disagree. What does this
@@ -7257,7 +7253,7 @@ app do? Which of these problems is most urgent? How do I explain this to someone
 frightened? Give those to the AI. It's better at them than most people.</p>
 <p>Lookups are anything with a right answer that doesn't change. Does this string match a
 known pattern? Is this version number higher than that one? Is this date in the past? Write
-those as ordinary rules — or ask the AI to write the rules for you once, and then run the
+those as ordinary rules, or ask the AI to write the rules for you once, and then run the
 rules forever.</p>
 <p>You'll spend less, wait less, and get the same answer twice in a row.</p>
 <p>There's a version of this you may already be doing without noticing. If you've ever asked
@@ -7266,16 +7262,17 @@ in miniature. Arithmetic is a lookup. Don't ask for judgement on it.</p>
 
 <h2>One more thing, since I'm being honest</h2>
 <p>While I was in there, I found three real security holes in Verilay itself. In the security
-tool. Not theoretical ones — the sort that would have been worth writing up if I'd found them
+tool. Not theoretical ones: the sort that would have been worth writing up if I'd found them
 in someone else's app.</p>
-<p>They're fixed now, and I'll write about them separately, because they deserve more room
+<p>They're fixed now, and I wrote about them separately (<a href="/blog/free-tool-limit-wasnt-real">a limit that wasn't real</a>
+and <a href="/blog/part-of-my-tool-that-trusted-a-strangers-page">a page I shouldn't have trusted</a>), because they deserve more room
 than a footnote and because one of them is genuinely interesting: the dangerous part never
 went anywhere near the box where users type things, which is exactly why I hadn't spotted
 it.</p>
 <p>Verilay's code has always been public, at
 <a href="https://github.com/ekbm/verilay" target="_blank" rel="noopener">github.com/ekbm/verilay</a>.
 I've said before that a tool asking you to trust it should let you check. That cuts both ways.
-It means anyone can find what I missed — and someone finding it is a much better outcome than
+It means anyone can find what I missed, and someone finding it is a much better outcome than
 nobody looking.</p>
 """,
     },
@@ -7773,7 +7770,7 @@ def render_post(post):
 <meta property="og:image" content="https://verilay.dev/og-image.png?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary_large_image">""" + blogauthor.article_jsonld(post) + """
 <style>""" + BLOG_CSS + POST_CSS + SHARE_CSS + """</style>
 </head>
 <body>
@@ -7790,7 +7787,7 @@ def render_post(post):
       <span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;background:""" + bg + """;color:""" + fg + """\">""" + post.get("category", "") + """</span>
       <span style="font-size:12px;color:#6b6966">""" + post.get("date", "") + """ &middot; """ + post.get("read_time", "") + """</span>
     </div>
-    <h1 style="font-size:29px;font-weight:700;line-height:1.25;margin-bottom:1rem">""" + post["title"] + """</h1>
+    <h1 style="font-size:29px;font-weight:700;line-height:1.25;margin-bottom:1rem">""" + post["title"] + """</h1>""" + blogauthor.byline_html() + """
     <p style="font-size:17px;color:#6b6966;line-height:1.6">""" + post.get("excerpt", "") + """</p>
     """ + _share_bar(post) + """
     """ + blogseries.box_html(post["slug"], BLOG_POSTS) + """
