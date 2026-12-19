@@ -6650,12 +6650,12 @@ Also check the whole app for the same kind of problem, and list every place you 
         "title": "560,000 New Apps in Six Months. How Does Yours Get Noticed?",
         "date": "October 16, 2026",
         "category": "Story",
-        "excerpt": "Twice as many new apps, almost the same number of downloads. Why getting noticed is now the hard part of building with AI, and what I built to help.",
+        "excerpt": "Twice as many new apps, almost the same number of downloads. Why getting noticed is now the hard part of building with AI, and what we built to help.",
         "medium_url": None,
         "read_time": "5 min read",
         "featured": False,
         "body": """
-<p>Last week I wrote that when anyone can build an app in a weekend, most new apps will find no one. I said it was a guess.</p>
+<p>Last week we wrote that when anyone can build an app in a weekend, most new apps will find no one. We said it was a guess.</p>
 <p>It isn&rsquo;t really a guess any more.</p>
 
 <h2>Twice the apps, almost the same downloads</h2>
@@ -6670,16 +6670,16 @@ Also check the whole app for the same kind of problem, and list every place you 
 <p>They&rsquo;re right to hesitate. In a 2025 study, Veracode tested AI-generated code on security-sensitive tasks across more than 100 AI models, and 45% of the results contained a well-known kind of security flaw. The same year, a researcher scanned 1,645 apps built with Lovable and found about 1 in 10 let anyone read or change data they shouldn&rsquo;t have, including usernames, emails and payment status. (Lovable disputes treating that as a flaw in Lovable itself, and says each app&rsquo;s owner is responsible for protecting its data.)</p>
 <p>None of that means your app is unsafe. It means a stranger can&rsquo;t tell either way. And when they can&rsquo;t tell, most of them close the tab.</p>
 
-<h2>What I built: Checked apps</h2>
-<p>So I built two things into Verilay, and they work together.</p>
+<h2>What we built: Checked apps</h2>
+<p>So we built two things into Verilay, and they work together.</p>
 <p><strong>A directory of apps built with AI tools: <a href="/apps" style="color:#534AB7">Checked apps</a>.</strong> Every app in it has been through a Verilay scan. That&rsquo;s the only way in. Visitors can search by what they need (&ldquo;bookings&rdquo;, &ldquo;quotes&rdquo;, &ldquo;home build&rdquo;), filter by the tool it was built with, open the app, or contact the person who built it.</p>
 <p><strong>A stamp for apps that pass.</strong> If the scan finds no critical issues and grades your app A or B, your listing carries a green stamp, <em>Checked &middot; No critical issues</em>, with the date. You also get the same stamp to put on your own site, with copy-and-paste code for your footer or your GitHub README.</p>
 <p style="margin:1.25rem 0"><img src="/apps/buildbook/stamp.svg?v=2" alt="The Checked by Verilay stamp, as shown for BuildBook" width="190" height="86"></p>
-<p>A few details I cared about:</p>
+<p>A few details we cared about:</p>
 <ul>
 <li><strong>The stamp keeps itself honest.</strong> It&rsquo;s drawn live every time someone sees it. A check older than 90 days turns amber and says <em>Expired &middot; Due for a fresh check</em>. If a listing is removed, the stamp says so too. Nobody can show a green stamp for an app that&rsquo;s moved on.</li>
-<li><strong>Your email stays private.</strong> Your listing shows your name, never your email address. When someone uses &ldquo;Contact the builder&rdquo;, I email their message to you, and you reply to them directly.</li>
-<li><strong>Every listing is checked by a person before it appears.</strong> That&rsquo;s me, for now.</li>
+<li><strong>Your email stays private.</strong> Your listing shows your name, never your email address. When someone uses &ldquo;Contact the builder&rdquo;, we email their message to you, and you reply to them directly.</li>
+<li><strong>Every listing is checked by a person before it appears.</strong></li>
 <li><strong>It&rsquo;s free.</strong> The scan, the listing and the stamp.</li>
 </ul>
 
@@ -6688,11 +6688,11 @@ Also check the whole app for the same kind of problem, and list every place you 
 <li>Run a free scan of your app&rsquo;s public GitHub repository at <a href="/" style="color:#534AB7">verilay.dev</a>.</li>
 <li>If it finds issues, use the fix prompts in your report with your AI builder, then scan again. This is the part that actually makes your app safer. The stamp is just the proof you did it.</li>
 <li>When the scan finishes, click <strong>List my app</strong> and fill in the short form.</li>
-<li>Once it&rsquo;s approved, I&rsquo;ll email you the link to your app&rsquo;s page, with your stamp code if it passed.</li>
+<li>Once it&rsquo;s approved, we&rsquo;ll email you the link to your app&rsquo;s page, with your stamp code if it passed.</li>
 </ol>
 
 <h2>What the stamp is not</h2>
-<p>I want to be straight about this, because a badge that overpromises is worse than no badge.</p>
+<p>We want to be straight about this, because a badge that overpromises is worse than no badge.</p>
 <ul>
 <li><strong>It&rsquo;s not a certificate, a guarantee or a penetration test.</strong> It means a Verilay scan of your code found no critical issues on the date shown. Verilay&rsquo;s findings are written by AI and can vary between runs.</li>
 <li><strong>It checks your code, not everything around it.</strong> How your hosting is set up, settings that live outside your code, and how your app behaves under a real attack are not things a code scan can see.</li>
@@ -6701,8 +6701,8 @@ Also check the whole app for the same kind of problem, and list every place you 
 </ul>
 
 <h2>Be one of the first</h2>
-<p>My own apps are the first in the directory, and it&rsquo;s still small. That&rsquo;s fine. I&rsquo;d rather have ten real, checked apps than a thousand nobody looked at.</p>
-<p>If you&rsquo;ve built something with Lovable, Bolt, Replit, Cursor or any other AI tool, <a href="/" style="color:#534AB7">run a free scan</a> and list it. And if you think I&rsquo;ve got the stamp wrong, too strict, not strict enough, or missing something you&rsquo;d want to see, tell me at <a href="mailto:moses@verilay.dev" style="color:#534AB7">moses@verilay.dev</a>.</p>
+<p>Our own apps are the first in the directory, and it&rsquo;s still small. That&rsquo;s fine. We&rsquo;d rather have ten real, checked apps than a thousand nobody looked at.</p>
+<p>If you&rsquo;ve built something with Lovable, Bolt, Replit, Cursor or any other AI tool, <a href="/" style="color:#534AB7">run a free scan</a> and list it. And if you think we&rsquo;ve got the stamp wrong, too strict, not strict enough, or missing something you&rsquo;d want to see, tell us at <a href="mailto:moses@verilay.dev" style="color:#534AB7">moses@verilay.dev</a>.</p>
 
 <h2>Sources</h2>
 <ul>
@@ -6876,7 +6876,7 @@ Also check the whole app for the same kind of problem, and list every place you 
 <h2>"But the AI tool already checked it"</h2>
 <p>Many AI builders now include a security scan, and your colleague may well tell you their app "passed". That's a good start, but it isn't a review.</p>
 <p>Here's a public example. In April 2025, Lovable added a security scan to its platform. According to <a href="https://mattpalmer.io/posts/statement-on-CVE-2025-48757/" style="color:#534AB7">the researcher who reported the flaw</a>, the scan <strong>only checked whether database access rules existed, not whether they actually worked</strong>. Around the same time, a researcher found 303 exposed endpoints across 170 Lovable projects whose access rules weren't doing their job.</p>
-<p>I'm a non-developer who builds my own products with AI tools, and I've seen the same pattern first-hand: ask the tool that built an app whether the app is safe, and it tends to say yes. The honest issues usually surface when something <em>else</em> looks: a different tool, or a person reading the result critically.</p>
+<p>We build our own products with AI tools too, and we've seen the same pattern first-hand: ask the tool that built an app whether the app is safe, and it tends to say yes. The honest issues usually surface when something <em>else</em> looks: a different tool, or a person reading the result critically.</p>
 <p>That's not a criticism of any one platform. It's the reason the pattern matters: <strong>when the tool that built the app is also the tool grading it, nobody independent has looked.</strong> That's the gap an IT team fills: a second opinion from something that didn't write the code.</p>
 
 <h2>A practical first-pass process for IT teams</h2>
@@ -6903,7 +6903,7 @@ Also check the whole app for the same kind of problem, and list every place you 
 <p>Your colleague can upload their project as a ZIP, so it works without GitHub access. The code is read in memory only, and never saved.</p>
 
 <h2>What it doesn't do</h2>
-<p>The checklist's banner says <strong>"Risk reduced and reviewed &mdash; not certified safe"</strong>, and I mean it. It reads the code. It doesn't:</p>
+<p>The checklist's banner says <strong>"Risk reduced and reviewed &mdash; not certified safe"</strong>, and we mean it. It reads the code. It doesn't:</p>
 <ul>
 <li>test the live, running app or its hosting</li>
 <li>prove that one user can't see another user's data (that needs a two-account test)</li>
@@ -6919,7 +6919,7 @@ Also check the whole app for the same kind of problem, and list every place you 
 <li>Paste a GitHub link, or upload the project as a ZIP. Most AI builders have an "Export" or "Download ZIP" option.</li>
 <li>When the report is ready, open <strong>Share and approval checklist</strong>, click <strong>Approval checklist</strong>, then <strong>Print or save as PDF</strong>.</li>
 </ol>
-<p>It's free, and there's no account needed. If something you need is missing, email me at <a href="mailto:moses@verilay.dev" style="color:#534AB7">moses@verilay.dev</a>.</p>
+<p>It's free, and there's no account needed. If something you need is missing, email us at <a href="mailto:moses@verilay.dev" style="color:#534AB7">moses@verilay.dev</a>.</p>
 <p style="font-size:13px;color:#6b6966"><em>Verilay is open source: <a href="https://github.com/ekbm/verilay" style="color:#534AB7">github.com/ekbm/verilay</a>. AI-assisted analysis can contain false positives or miss issues, and is not a professional security audit. See the <a href="/ai-disclaimer" style="color:#534AB7">AI disclaimer</a>.</em></p>
 """,
     },
@@ -7787,7 +7787,7 @@ def render_post(post):
       <span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;background:""" + bg + """;color:""" + fg + """\">""" + post.get("category", "") + """</span>
       <span style="font-size:12px;color:#6b6966">""" + post.get("date", "") + """ &middot; """ + post.get("read_time", "") + """</span>
     </div>
-    <h1 style="font-size:29px;font-weight:700;line-height:1.25;margin-bottom:1rem">""" + post["title"] + """</h1>""" + blogauthor.byline_html() + """
+    <h1 style="font-size:29px;font-weight:700;line-height:1.25;margin-bottom:1rem">""" + post["title"] + """</h1>""" + blogauthor.byline_html(post) + """
     <p style="font-size:17px;color:#6b6966;line-height:1.6">""" + post.get("excerpt", "") + """</p>
     """ + _share_bar(post) + """
     """ + blogseries.box_html(post["slug"], BLOG_POSTS) + """

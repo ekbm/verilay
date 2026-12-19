@@ -117,7 +117,7 @@ POSTS = [
 <li><strong>More developers distrust AI accuracy (46%) than trust it (33%),</strong> according to Stack Overflow's 2025 developer survey. (<a href="https://stackoverflow.blog/2025/12/29/developers-remain-willing-but-reluctant-to-use-ai-the-2025-developer-survey-results-are-here/" target="_blank" {_A}>Stack Overflow</a>)</li>
 </ul>
 <p><em>(Sonar and Veracode sell code-checking tools, so keep that in mind, but their findings line up with each other and with Stack Overflow's.)</em></p>
-<p>If people who write code for a living feel this way, it's no surprise that people building their first app with AI do too. At an AI summit I attended this December, I met several builders with the same worry: <em>"It works, but is it safe?"</em> That question is exactly why I built Verilay, and why I wanted it to work while you build, not just at the end.</p>
+<p>If people who write code for a living feel this way, it's no surprise that people building their first app with AI do too. At an AI summit this December, we met several builders with the same worry: <em>"It works, but is it safe?"</em> That question is exactly why Verilay exists, and why we wanted it to work while you build, not just at the end.</p>
 <h2>Now you can check as you build</h2>
 <p>Most AI builders can now connect to outside tools while they build. This is called <strong>MCP</strong> (Model Context Protocol), or "custom connectors". It's a common way for AI tools to talk to each other.</p>
 <p>Verilay now works this way. Once connected, you can ask your AI builder:</p>
@@ -131,16 +131,16 @@ POSTS = [
 </ol>
 <p>You stay in charge. Verilay only reads and reports; your AI builder does the fixing, with your agreement.</p>
 <h2>What it looked like on a test app</h2>
-<p>I tried it inside Lovable on a test app of mine. Verilay gave it an <strong>F</strong>: a few serious problems, including a sign-in check that could be fooled. Lovable's AI explained the problem, even remembering why it had written the code that way, and asked before changing anything. I said yes.</p>
-<p>Then I asked it to check again. The sign-in problem was gone, and the grade went from <strong>F to D</strong>, with serious problems down from 6 to 3. The remaining ones were still on the list, ready to fix one by one.</p>
+<p>We tried it inside Lovable on one of our test apps. Verilay gave it an <strong>F</strong>: a few serious problems, including a sign-in check that could be fooled. Lovable's AI explained the problem, even remembering why it had written the code that way, and asked before changing anything. We said yes.</p>
+<p>Then we asked it to check again. The sign-in problem was gone, and the grade went from <strong>F to D</strong>, with serious problems down from 6 to 3. The remaining ones were still on the list, ready to fix one by one.</p>
 <p>That's the whole idea: <strong>check, fix, check again</strong>, without leaving your builder.</p>
 <h2>It also tells you which version it checked</h2>
-<p>One thing I learned while testing: your builder doesn't always save your latest changes to GitHub straight away. So every Verilay answer says exactly <strong>which version it checked</strong>, and warns you if that version is old. If you've made changes since, save them and check again.</p>
+<p>One thing we learned while testing: your builder doesn't always save your latest changes to GitHub straight away. So every Verilay answer says exactly <strong>which version it checked</strong>, and warns you if that version is old. If you've made changes since, save them and check again.</p>
 <h2>Which builders work?</h2>
 <p>Any builder that supports custom MCP connectors. As of December 2026, according to each builder's own documentation, that includes <strong>Lovable, Bolt, Replit, v0, Base44, Cursor, GitHub Copilot and Claude</strong>. Builders change their features often, so check your builder's own settings if something looks different.</p>
 <h2>The honest limits (it's a beta)</h2>
 <ul>
-<li><strong>Access is on request.</strong> You ask, and I send you a personal link.</li>
+<li><strong>Access is on request.</strong> You ask, and we send you a personal link.</li>
 <li><strong>Public GitHub repos only, for now.</strong> Private repos are planned.</li>
 <li><strong>5 free checks a month</strong> during the beta.</li>
 <li><strong>The free check reads up to 25 files,</strong> so bigger apps are only partly checked, and it tells you how much it read.</li>
@@ -150,10 +150,10 @@ POSTS = [
 <h2>How to try it</h2>
 <ol>
 <li>Read <a href="/mcp">how Verilay MCP works</a> and the <a href="/mcp/terms">terms</a>.</li>
-<li><strong>Ask for access</strong> on that page. I'll email you a personal link.</li>
+<li><strong>Ask for access</strong> on that page. We'll email you a personal link.</li>
 <li>Add it to your builder as a custom MCP connector, connect your app to GitHub, and ask: <em>"Check my app with Verilay."</em></li>
 </ol>
-<p>It's free during the beta. I'd love your honest feedback, good or bad.</p>
+<p>It's free during the beta. We'd love your honest feedback, good or bad.</p>
 """,
     },
     {

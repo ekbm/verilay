@@ -196,9 +196,9 @@ def render_blog_body():
     one_liners = "".join(f"<li>{_t(it['q'])}</li>" for it in ITEMS)
     fixed = [i + 1 for i, it in enumerate(ITEMS) if it["kind"] in ("fixed", "fixed_ai")]
     return (
-        "<p>I'm not a developer. I build apps with AI tools, and for a long time my plan for security was to hope the AI had handled it. "
-        "What I wanted was a short list of plain questions I could actually ask, and a way to check the answers without reading code.</p>"
-        "<p>So I wrote one. It's ten questions, and it's the list I now run through before real users or payments arrive.</p>"
+        "<p>Most people building apps with AI tools aren't developers, and the usual plan for security is to hope the AI handled it. "
+        "What's missing is a short list of plain questions you can actually ask, and a way to check the answers without reading code.</p>"
+        "<p>So we wrote one. It's ten questions, and it's the list we run through before real users or payments arrive.</p>"
         "<h2>The ten questions</h2>"
         f"<ol>{one_liners}</ol>"
         "<p>For each one, the <a href=\"/checklist\">full checklist</a> gives a plain reason it matters, a way to check it yourself or a question to put to your AI builder, "
@@ -219,5 +219,5 @@ def render_blog_body():
         "<h2>Try it</h2>"
         "<p>The <a href=\"/checklist\">checklist</a> is free to read, with no sign-up. If you'd like a first look at your own app, "
         "paste a public GitHub link or upload a ZIP at <a href=\"/\">verilay.dev</a>. It usually takes one to three minutes. "
-        "If anything on the list is unclear, or you think something is missing, tell me and I'll improve it.</p>"
+        "If anything on the list is unclear, or you think something is missing, tell us and we'll improve it.</p>"
         f"<p style=\"font-size:13px;color:#6b6966\">{_t(NOT_A_STANDARD)}</p>")
