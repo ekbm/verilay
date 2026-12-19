@@ -3,14 +3,12 @@
 Google's helpful-content guidance asks "is it clear who wrote this?". Moses decided (19 Dec 2026):
   * the two series (Building AI Apps Like an Engineer, Fix It With AI): "By Moses Ekbote", nothing more;
   * product and news posts (TEAM_SLUGS): "By the Verilay team" (their text says "we");
-  * personal story posts: no byline.
+  * personal story posts (written as "I"): "By Moses Ekbote" too (Moses, 19 Dec 2026, after seeing them without one).
 Search engines get the same answer as structured data (schema.org BlogPosting): a Person for the series, Verilay otherwise.
 """
 import html
 import json
 from datetime import datetime
-
-import verilay_blog_series as _series
 
 AUTHOR = "Moses Ekbote"
 ABOUT_URL = "https://verilay.dev/about"
@@ -23,11 +21,9 @@ TEAM_SLUGS = {
 
 
 def kind(post):
-    """'moses' (a series post), 'team' (a product post) or '' (a personal story: no byline)."""
+    """'team' for a product post, 'moses' for everything else (the series and the personal stories)."""
     slug = (post or {}).get("slug", "")
-    if _series.series_for(slug)[0] is not None:
-        return "moses"
-    return "team" if slug in TEAM_SLUGS else ""
+    return "team" if slug in TEAM_SLUGS else "moses"
 
 
 def byline_html(post):
